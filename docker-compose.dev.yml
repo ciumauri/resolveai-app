@@ -1,0 +1,32 @@
+version: '3.8'
+
+# Override para modo desenvolvimento (use: docker compose -f docker-compose.yml -f docker-compose.dev.yml up).
+# Sem Redis: fila Celery desligada no API (upload síncrono). Produção: docker-compose.resolveai.yml.
+
+services:
+  frontend:
+    build:
+      dockerfile: ./apps/frontend/Dockerfile.dev
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://backend:8000
+    volumes:
+      - ./apps/frontend:/app/apps/frontend
+      - ./package.json:/app/package.json
+      - ./pnpm-lock.yaml:/app/pnpm-lock.yaml
+      - ./pnpm-workspace.yaml:/app/pnpm-workspace.yaml
+      - ./tsconfig.json:/app/tsconfig.json
+      - /app/node_modules
+      - /app/apps/frontend/node_modules
+      - /app/apps/frontend/.next
+    command: sh -c "cd /app/apps/frontend && pnpm dev"
+
+  backend:
+    environment:
+      - DEBUG=true
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
+      - REFRESH_TOKEN_EXPIRE_DAYS=${REFRESH_TOKEN_EXPIRE_DAYS:-30}
+    volumes:
+      - ./apps/backend:/app
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --timeout-keep-alive 300"

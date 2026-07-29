@@ -336,7 +336,7 @@ Não desenvolver em cima do repositório do Registraaê em produção.
 |------|---------|--------------------|
 | **0a** | Repo `resolveai-app` criado | ✅ |
 | **0b** | Este estudo (`docs/ESTUDO_PRODUTO.md`) | ✅ |
-| **1** | Skeleton + strip + rebrand | App sobe local sem domínio de foto; marca resolveai-app |
+| **1** | Skeleton + strip + rebrand | ✅ (parcial — Alembic inicial e domínio de serviço na Fase 2) |
 | **2** | Domínio + pagamento + split | Pedido em Foz pago; wallets creditadas 80/10 |
 | **3** | Painéis web | Admin / gerente / prestador / contratante usáveis |
 | **4** | Mobile Expo | Fluxos principais no app |
