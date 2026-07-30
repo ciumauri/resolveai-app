@@ -27,14 +27,14 @@ export default function HomePage() {
         </p>
         <div className="flex flex-wrap gap-3">
           <Button asChild size="lg">
-            <Link href="/cadastro">Criar conta</Link>
+            <Link href="/solicitar">Solicitar serviço</Link>
           </Button>
           <Button asChild variant="outline" size="lg">
-            <Link href="/login">Entrar</Link>
+            <Link href="/cadastro">Criar conta</Link>
           </Button>
         </div>
         <p className="text-sm text-muted-foreground">
-          Skeleton Fase 1 — domínio de pedidos e app mobile nas próximas fases.
+          Fase 2 — solicitação, orçamento, pagamento na plataforma e split 10/10/80.
         </p>
       </section>
     </div>

@@ -1,0 +1,229 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { useParams, useRouter } from "next/navigation"
+import { useAuth } from "@/lib/contexts/auth-context"
+import { PageHero } from "@/components/page-hero"
+import { PageShell } from "@/components/page-shell"
+import { PAGE_CONTENT_MAX_CLASS, PAGE_GUTTER_CLASS } from "@/lib/page-layout"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  acceptQuote,
+  createQuote,
+  getOrderForRequest,
+  getServiceRequest,
+  listQuotes,
+  payManual,
+  type ServiceOrder,
+  type ServiceQuote,
+  type ServiceRequest,
+} from "@/lib/api/services"
+import { toast } from "@/lib/utils/toast"
+import { cn } from "@/lib/utils"
+
+export default function SolicitacaoDetailPage() {
+  const { id } = useParams<{ id: string }>()
+  const { user, isLoading: authLoading } = useAuth()
+  const router = useRouter()
+  const [req, setReq] = useState<ServiceRequest | null>(null)
+  const [quotes, setQuotes] = useState<ServiceQuote[]>([])
+  const [amount, setAmount] = useState("")
+  const [message, setMessage] = useState("")
+  const [order, setOrder] = useState<ServiceOrder | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const load = async () => {
+    const r = await getServiceRequest(id)
+    setReq(r)
+    const q = await listQuotes(id)
+    setQuotes(q)
+    if (r.status === "AWAITING_PAYMENT" || r.status === "PAID") {
+      try {
+        const o = await getOrderForRequest(id)
+        setOrder(o)
+      } catch {
+        /* pedido ainda não existe */
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (!authLoading && !user) router.push("/login")
+  }, [authLoading, user, router])
+
+  useEffect(() => {
+    if (!id || !user) return
+    load().catch((e) => toast.error("Erro", { description: e.message }))
+  }, [id, user])
+
+  const isContratante = user?.role === "CONTRATANTE" || user?.role === "ADMIN"
+  const isPrestador = user?.role === "PRESTADOR"
+
+  const onQuote = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setBusy(true)
+    try {
+      await createQuote(id, { amount: Number(amount), message: message || undefined })
+      toast.success("Orçamento enviado")
+      setAmount("")
+      setMessage("")
+      await load()
+    } catch (err) {
+      toast.error("Erro", { description: err instanceof Error ? err.message : "Falha" })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const onAccept = async (quoteId: string) => {
+    setBusy(true)
+    try {
+      const o = await acceptQuote(id, quoteId)
+      setOrder(o)
+      toast.success("Orçamento aceito — pague na plataforma")
+      await load()
+    } catch (err) {
+      toast.error("Erro", { description: err instanceof Error ? err.message : "Falha" })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const onPay = async () => {
+    if (!order) return
+    setBusy(true)
+    try {
+      const paid = await payManual(order.id)
+      setOrder(paid)
+      toast.success("Pagamento confirmado", {
+        description: `Split: plataforma R$ ${paid.platform_fee} · indicação R$ ${paid.referral_fee} · prestador R$ ${paid.provider_net}`,
+      })
+      await load()
+    } catch (err) {
+      toast.error("Erro", { description: err instanceof Error ? err.message : "Falha" })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!req) {
+    return (
+      <PageShell>
+        <PageHero title="Solicitação" description="Carregando…" />
+      </PageShell>
+    )
+  }
+
+  return (
+    <PageShell>
+      <PageHero
+        title={req.category_name || "Solicitação"}
+        description={`${req.city_name || ""} · ${req.status}`}
+      />
+      <div className={cn("mx-auto space-y-6 py-8", PAGE_CONTENT_MAX_CLASS, PAGE_GUTTER_CLASS)}>
+        <Card>
+          <CardHeader>
+            <CardTitle>Detalhes</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <p>
+              <strong>Endereço:</strong> {req.address_text}
+            </p>
+            <p>
+              <strong>Descrição:</strong> {req.description}
+            </p>
+          </CardContent>
+        </Card>
+
+        {isPrestador && (req.status === "OPEN" || req.status === "QUOTED") && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Enviar orçamento</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form className="space-y-3" onSubmit={onQuote}>
+                <div className="space-y-2">
+                  <Label>Valor (R$)</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    min="1"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Mensagem</Label>
+                  <Textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} />
+                </div>
+                <Button type="submit" disabled={busy}>
+                  Enviar
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        )}
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Orçamentos</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {quotes.length === 0 && <p className="text-sm text-muted-foreground">Nenhum orçamento ainda.</p>}
+            {quotes.map((q) => (
+              <div
+                key={q.id}
+                className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3 last:border-0"
+              >
+                <div className="text-sm">
+                  <p className="font-medium">R$ {Number(q.amount).toFixed(2)}</p>
+                  <p className="text-muted-foreground">
+                    {q.prestador_email || q.prestador_id} · {q.status}
+                  </p>
+                  {q.message && <p className="mt-1">{q.message}</p>}
+                </div>
+                {isContratante && q.status === "PENDING" && (
+                  <Button size="sm" disabled={busy} onClick={() => onAccept(q.id)}>
+                    Aceitar
+                  </Button>
+                )}
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        {(order || req.status === "AWAITING_PAYMENT" || req.status === "PAID") && isContratante && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Pagamento</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {order && (
+                <p className="text-sm">
+                  Total R$ {Number(order.gross_amount).toFixed(2)} · status {order.payment_status}
+                </p>
+              )}
+              {order?.payment_status === "PENDING" && (
+                <Button disabled={busy} onClick={onPay}>
+                  Pagar na plataforma (MVP manual)
+                </Button>
+              )}
+              {order?.payment_status === "PAID" && (
+                <p className="text-sm text-green-700">
+                  Pago. Plataforma R$ {Number(order.platform_fee).toFixed(2)} · Indicação R${" "}
+                  {Number(order.referral_fee).toFixed(2)} · Prestador R${" "}
+                  {Number(order.provider_net).toFixed(2)}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </PageShell>
+  )
+}

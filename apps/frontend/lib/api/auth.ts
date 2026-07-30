@@ -21,6 +21,8 @@ export interface RegisterData {
   email: string
   password: string
   role?: "CONTRATANTE" | "PRESTADOR" | "GERENTE"
+  referral_code?: string
+  city_id?: string
 }
 
 export interface LoginData {
@@ -97,6 +99,8 @@ export async function register(data: RegisterData): Promise<User> {
         email: data.email,
         password: data.password,
         role: data.role || "CONTRATANTE",
+        referral_code: data.referral_code || null,
+        city_id: data.city_id || null,
       }),
     })
 

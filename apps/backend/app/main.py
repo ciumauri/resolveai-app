@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import auth, admin, admin_finance, google_oauth, webhooks
+from app.api import auth, admin, admin_finance, google_oauth, webhooks, services
 from app.core.config import settings
 from app.core.rate_limit import RateLimitMiddleware
 from app.core.security_headers import SecurityHeadersMiddleware
@@ -74,6 +74,7 @@ app.add_middleware(RateLimitMiddleware)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.trusted_hosts_list)
 
 app.include_router(auth.router)
+app.include_router(services.router)
 app.include_router(admin.router)
 app.include_router(admin_finance.router, prefix="/api/admin")
 app.include_router(google_oauth.router)

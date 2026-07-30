@@ -24,7 +24,37 @@ export function Header() {
         )}
       >
         <SiteLogo href={HOME_PATH} size="header" />
-        <nav className="flex items-center gap-2">
+        <nav className="flex flex-wrap items-center justify-end gap-1 sm:gap-2">
+          {user?.role === "CONTRATANTE" && (
+            <>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/solicitar">Solicitar</Link>
+              </Button>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/minhas-solicitacoes">Minhas</Link>
+              </Button>
+            </>
+          )}
+          {user?.role === "PRESTADOR" && (
+            <>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/demandas">Demandas</Link>
+              </Button>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/carteira">Carteira</Link>
+              </Button>
+            </>
+          )}
+          {user?.role === "GERENTE" && (
+            <>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/indicacao">Indicação</Link>
+              </Button>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/carteira">Carteira</Link>
+              </Button>
+            </>
+          )}
           <Button
             type="button"
             variant="ghost"
@@ -37,7 +67,9 @@ export function Header() {
           </Button>
           {user ? (
             <>
-              <span className="hidden text-sm text-muted-foreground sm:inline">{user.email}</span>
+              <span className="hidden max-w-[10rem] truncate text-sm text-muted-foreground sm:inline">
+                {user.email}
+              </span>
               <Button type="button" variant="ghost" size="sm" onClick={() => logout()}>
                 <LogOut className="mr-1 h-4 w-4" />
                 Sair

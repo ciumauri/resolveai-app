@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "@/lib/utils/toast"
 import Link from "next/link"
@@ -14,75 +14,80 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { register } from "@/lib/api/auth"
-import { startGoogleOAuth } from "@/lib/google-oauth"
-import { Loader2, AlertCircle, Eye, EyeOff, Mail } from "lucide-react"
+import { listCities, type City } from "@/lib/api/services"
+import { Loader2, AlertCircle, Eye, EyeOff } from "lucide-react"
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
-  const [role, setRole] = useState<"CONTRATANTE" | "PRESTADOR">("CONTRATANTE")
+  const [role, setRole] = useState<"CONTRATANTE" | "PRESTADOR" | "GERENTE">("CONTRATANTE")
+  const [referralCode, setReferralCode] = useState("")
+  const [cityId, setCityId] = useState("")
+  const [cities, setCities] = useState<City[]>([])
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
+
+  useEffect(() => {
+    listCities()
+      .then((c) => {
+        setCities(c)
+        if (c[0]) setCityId(c[0].id)
+      })
+      .catch(() => {})
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
 
     if (password.length < 6) {
-      const errorMsg = "A senha deve ter pelo menos 6 caracteres"
-      setError(errorMsg)
-      toast.error("Erro de validação", {
-        description: errorMsg,
-      })
+      setError("A senha deve ter pelo menos 6 caracteres")
+      return
+    }
+    if (role === "PRESTADOR" && !referralCode.trim()) {
+      setError("Prestador precisa de código de indicação")
+      return
+    }
+    if (role === "PRESTADOR" && !cityId) {
+      setError("Prestador precisa escolher a cidade")
       return
     }
 
     setIsLoading(true)
-
     try {
-      await register({ email, password, role })
-      toast.success("Cadastro realizado com sucesso!", {
-        description: `Conta ${role === "PRESTADOR" ? "de prestador" : "de contratante"} criada. Faça login para continuar.`,
+      await register({
+        email,
+        password,
+        role,
+        referral_code: role === "PRESTADOR" ? referralCode.trim() : undefined,
+        city_id: role === "PRESTADOR" ? cityId : undefined,
+      })
+      toast.success("Cadastro realizado!", {
+        description: "Faça login para continuar.",
       })
       router.push("/login?registered=true")
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Erro ao cadastrar. Tente novamente."
-      setError(errorMessage)
-      toast.error("Erro ao cadastrar", {
-        description: errorMessage,
-      })
+      const msg = err instanceof Error ? err.message : "Erro ao cadastrar"
+      setError(msg)
+      toast.error("Erro ao cadastrar", { description: msg })
     } finally {
-      setIsLoading(false)
-    }
-  }
-
-  const handleGoogleRegister = async () => {
-    try {
-      setIsLoading(true)
-      await startGoogleOAuth({ intent: "register", role })
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Erro ao iniciar cadastro com Google"
-      setError(errorMessage)
-      toast.error("Erro ao cadastrar com Google", {
-        description: errorMessage,
-      })
       setIsLoading(false)
     }
   }
 
   return (
     <PageShell>
-      <PageHero size="compact" title="Cadastrar" description="Crie a sua conta para começar." />
+      <PageHero size="compact" title="Cadastrar" description="Crie sua conta no resolveai-app." />
       <main className={PAGE_MAIN_FORM_CLASS}>
         <Card className="w-full max-w-md">
-          <CardHeader className="space-y-1">
+          <CardHeader>
             <CardTitle className="text-2xl font-bold">Cadastrar</CardTitle>
-            <CardDescription>Crie sua conta para começar</CardDescription>
+            <CardDescription>Começando em Foz do Iguaçu</CardDescription>
           </CardHeader>
-          <div className="space-y-4">
-            <CardContent className="space-y-4 pt-6">
+          <form onSubmit={handleSubmit}>
+            <CardContent className="space-y-4">
               {error && (
                 <Alert variant="destructive">
                   <AlertCircle className="h-4 w-4" />
@@ -94,111 +99,102 @@ export default function RegisterPage() {
                 <Label>Tipo de conta</Label>
                 <RadioGroup
                   value={role}
-                  onValueChange={(value) => setRole(value as "CONTRATANTE" | "PRESTADOR")}
+                  onValueChange={(v) => setRole(v as typeof role)}
                   className="flex flex-col gap-2"
                   disabled={isLoading}
                 >
                   <label className="flex cursor-pointer items-center gap-2">
                     <RadioGroupItem value="CONTRATANTE" id="contratante" />
-                    Contratante
+                    Contratante — solicita serviços
                   </label>
                   <label className="flex cursor-pointer items-center gap-2">
                     <RadioGroupItem value="PRESTADOR" id="prestador" />
-                    Prestador
+                    Prestador — só com código de indicação
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2">
+                    <RadioGroupItem value="GERENTE" id="gerente" />
+                    Gerente — indica prestadores
                   </label>
                 </RadioGroup>
-                <p className="text-xs text-muted-foreground">
-                  Prestador com código de indicação obrigatório entra na Fase 2.
-                </p>
               </div>
 
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                onClick={() => void handleGoogleRegister()}
-                disabled={isLoading}
-              >
-                <Mail className="mr-2 h-4 w-4" />
-                Cadastrar com Google
-              </Button>
+              {role === "PRESTADOR" && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="referral">Código de indicação</Label>
+                    <Input
+                      id="referral"
+                      value={referralCode}
+                      onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                      placeholder="Ex: AB12CD34"
+                      required
+                      disabled={isLoading}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="city">Cidade de atuação</Label>
+                    <select
+                      id="city"
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                      value={cityId}
+                      onChange={(e) => setCityId(e.target.value)}
+                      disabled={isLoading}
+                    >
+                      {cities.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
+              )}
 
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-card px-2 text-muted-foreground">ou</span>
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">E-mail</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  disabled={isLoading}
+                />
               </div>
-            </CardContent>
-
-            <form onSubmit={handleSubmit}>
-              <CardContent className="space-y-4 pt-0">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
+              <div className="space-y-2">
+                <Label htmlFor="password">Senha</Label>
+                <div className="relative">
                   <Input
-                    id="email"
-                    type="email"
-                    placeholder="seu@email.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     required
                     disabled={isLoading}
                   />
+                  <button
+                    type="button"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    onClick={() => setShowPassword((s) => !s)}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password">Senha</Label>
-                  <div className="relative">
-                    <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      disabled={isLoading}
-                      minLength={6}
-                      className="pr-10"
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="absolute right-0 top-0 h-full px-3"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      disabled={isLoading}
-                      aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-              <CardFooter className="flex flex-col space-y-4">
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Cadastrando...
-                    </>
-                  ) : (
-                    "Cadastrar"
-                  )}
-                </Button>
-                <div className="text-center text-sm text-muted-foreground">
-                  Já tem uma conta?{" "}
-                  <Link href="/login" className="text-brand hover:underline">
-                    Entrar
-                  </Link>
-                </div>
-              </CardFooter>
-            </form>
-          </div>
+              </div>
+            </CardContent>
+            <CardFooter className="flex flex-col gap-3">
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                Criar conta
+              </Button>
+              <p className="text-sm text-muted-foreground">
+                Já tem conta?{" "}
+                <Link href="/login" className="underline">
+                  Entrar
+                </Link>
+              </p>
+            </CardFooter>
+          </form>
         </Card>
       </main>
     </PageShell>

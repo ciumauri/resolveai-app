@@ -29,7 +29,6 @@ class AuthService:
 
     def register_user(self, user_data: UserCreate) -> User:
         """Registra um novo usuário"""
-        # Verificar se email já existe
         existing_user = self.repository.get_by_email(user_data.email)
         if existing_user:
             raise HTTPException(
@@ -37,14 +36,51 @@ class AuthService:
                 detail="Email já cadastrado"
             )
 
+        if user_data.role == UserRole.ADMIN:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Não é permitido criar ADMIN pelo cadastro público",
+            )
+
+        referred_by_user_id = None
+        city_id = user_data.city_id
+        if user_data.role == UserRole.PRESTADOR:
+            from app.services.referral_service import resolve_referral_code
+            from app.services.catalog_service import get_city
+
+            rc = resolve_referral_code(self.repository.db, user_data.referral_code or "")
+            referred_by_user_id = rc.user_id
+            if not city_id:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Prestador deve informar city_id (cidade de atuação)",
+                )
+            city = get_city(self.repository.db, city_id)
+            if not city or not city.active:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Cidade inválida ou inativa",
+                )
+        elif user_data.role == UserRole.GERENTE:
+            # gerente pode nascer sem código; admin cria ou self-register em MVP
+            pass
+
         slug = self.repository.generate_unique_slug(user_data.email)
         user = User(
             email=user_data.email,
             password_hash=get_password_hash(user_data.password),
             role=user_data.role,
             slug=slug,
+            referred_by_user_id=referred_by_user_id,
+            city_id=city_id if user_data.role == UserRole.PRESTADOR else None,
         )
         created = self.repository.create(user)
+
+        if created.role == UserRole.GERENTE:
+            from app.services.referral_service import ensure_referral_code
+
+            ensure_referral_code(self.repository.db, created)
+
         _labels = {
             UserRole.PRESTADOR: "prestador",
             UserRole.GERENTE: "gerente",

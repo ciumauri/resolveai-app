@@ -13,15 +13,14 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     password: str
+    referral_code: str | None = None  # obrigatório se PRESTADOR
+    city_id: UUID | None = None  # cidade de atuação do prestador
 
     @field_validator('password')
     @classmethod
     def validate_password_length(cls, v: str) -> str:
-        """Valida tamanho mínimo da senha"""
         if len(v) < 6:
             raise ValueError("A senha deve ter pelo menos 6 caracteres")
-        # Nota: bcrypt tem limitação de 72 bytes, mas isso é tratado no auth.py
-        # Não truncamos aqui para não confundir o usuário
         return v
 
 
@@ -30,6 +29,7 @@ class UserResponse(UserBase):
     slug: str | None = None
     plan: UserPlan = UserPlan.FREE
     referred_by_user_id: UUID | None = None
+    city_id: UUID | None = None
     created_at: datetime
     payout_pix_key: str | None = None
     payout_pix_key_type: str | None = None

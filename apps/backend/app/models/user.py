@@ -52,7 +52,14 @@ class User(Base):
     is_blocked = Column(Boolean, nullable=False, default=False)
     block_reason = Column(String(500), nullable=True)
 
-    # Indicação: prestador aponta para o gerente (imutável após cadastro — Fase 2)
+    city_id = Column(
+        PG_UUID(as_uuid=True) if not _use_sqlite() else CompatUUID(),
+        ForeignKey("cities.id"),
+        nullable=True,
+        index=True,
+    )
+
+    # Indicação: prestador aponta para o gerente (imutável após cadastro)
     referred_by_user_id = Column(
         PG_UUID(as_uuid=True) if not _use_sqlite() else CompatUUID(),
         ForeignKey("users.id"),
@@ -71,3 +78,4 @@ class User(Base):
     deleted_at = Column(DateTime(timezone=True), nullable=True)
 
     referred_by = relationship("User", remote_side=[id], foreign_keys=[referred_by_user_id])
+    city = relationship("City", foreign_keys=[city_id])

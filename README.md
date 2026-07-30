@@ -21,22 +21,23 @@ Produto e repositório **independentes** do Registraaê. A base técnica (auth, 
 
 ## Fase atual
 
-**Fase 1 (skeleton):** monorepo, strip do domínio foto/evento, roles CONTRATANTE/PRESTADOR/GERENTE/ADMIN, auth + admin gateways, home resolveai-app.
+**Fase 2 (MVP web):** cidades/categorias, solicitação → orçamento → aceite → pagamento manual + ledger 10/10/80, código de indicação, carteiras.
 
-Próximo: **Fase 2** — City, categorias, solicitação/orçamento, pagamento, ledger 10/10/80.
-
-## Desenvolvimento
+## Subir local
 
 ```bash
-# API
+# DB + migrate + seed
+cp env.example .env   # ajuste DATABASE_URL
 cd apps/backend
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+alembic upgrade head
+python scripts/seed_resolveai.py   # imprime código do gerente
+
 uvicorn app.main:app --reload --port 8000
 
-# Web
-pnpm install
-pnpm dev:frontend
+# Web (outro terminal)
+cd ../.. && pnpm install && pnpm dev:frontend
 ```
 
-Ou Docker: `docker compose up` (ajuste `.env` a partir de `env.example`).
+Fluxo de teste: cadastre gerente (ou use seed) → copie código → cadastre prestador com código + Foz → contratante solicita → prestador orça → contratante aceita e paga.

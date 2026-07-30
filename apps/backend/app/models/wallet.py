@@ -20,7 +20,7 @@ class TransactionType(str, enum.Enum):
 
 
 class Wallet(Base):
-    """Carteira por usuário (prestador ou gerente). Fase 2: ledger 10/10/80."""
+    """Carteira por usuário (prestador ou gerente)."""
 
     __tablename__ = "wallets"
 
@@ -35,6 +35,8 @@ class Wallet(Base):
         unique=True,
         nullable=False,
     )
+    balance_available = Column(Numeric(12, 2), nullable=False, default=0)
+    balance_pending = Column(Numeric(12, 2), nullable=False, default=0)
 
     owner = relationship("User", backref="wallet", uselist=False)
     transactions = relationship(
@@ -57,11 +59,16 @@ class WalletTransaction(Base):
         ForeignKey("wallets.id"),
         nullable=False,
     )
-    amount = Column(Numeric(10, 2), nullable=False)
+    amount = Column(Numeric(12, 2), nullable=False)
     type = Column(SQLEnum(TransactionType, create_type=_use_sqlite()), nullable=False)
-    reason = Column(String(64), nullable=True)  # PROVIDER_EARNING | REFERRAL_COMMISSION | WITHDRAWAL | …
+    reason = Column(String(64), nullable=True)
     reference_id = Column(
         PG_UUID(as_uuid=True) if not _use_sqlite() else CompatUUID(),
+        nullable=True,
+    )
+    service_order_id = Column(
+        PG_UUID(as_uuid=True) if not _use_sqlite() else CompatUUID(),
+        ForeignKey("service_orders.id"),
         nullable=True,
     )
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
