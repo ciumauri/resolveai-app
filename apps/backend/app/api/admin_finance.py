@@ -1,18 +1,24 @@
-"""Financeiro admin — placeholder até ServiceOrder/ledger na Fase 2."""
+"""Financeiro admin — resumo real + saques."""
 
 from __future__ import annotations
 
-from decimal import Decimal
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.core.database import get_db
 from app.api.dependencies import require_role
+from app.core.database import get_db
 from app.models.user import User
-from app.core.config import settings
+from app.services import admin_finance_service, withdrawal_service
 
 router = APIRouter(tags=["admin-finance"])
+
+
+class AdminWithdrawalPatch(BaseModel):
+    status: str = Field(..., pattern="^(PAID|REJECTED)$")
+    admin_notes: str | None = Field(None, max_length=500)
 
 
 @router.get("/finance/summary")
@@ -20,26 +26,47 @@ def finance_summary(
     current_user: User = Depends(require_role(["ADMIN"])),
     db: Session = Depends(get_db),
 ):
-    fee = Decimal(str(settings.platform_fee_percent))
-    referral = Decimal(str(getattr(settings, "referral_fee_percent", 10.0)))
-    return {
-        "product": "resolveai-app",
-        "platform_fee_percent": fee,
-        "referral_fee_percent": referral,
-        "provider_net_percent": Decimal("100") - fee - referral,
-        "message": "Resumo financeiro completo na Fase 2 (ServiceOrder + split 10/10/80).",
-        "total_gross_brl": "0.00",
-        "total_platform_fee_brl": "0.00",
-        "total_referral_fee_brl": "0.00",
-        "total_provider_net_brl": "0.00",
-    }
+    return admin_finance_service.finance_summary(db)
+
+
+@router.get("/finance/orders")
+def finance_orders(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    items, total = admin_finance_service.list_paid_orders(db, skip=skip, limit=limit)
+    return {"items": items, "total": total, "skip": skip, "limit": limit}
 
 
 @router.get("/finance/withdrawals")
 def list_withdrawals(
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=100),
+    status_filter: str | None = Query(None, alias="status"),
     current_user: User = Depends(require_role(["ADMIN"])),
     db: Session = Depends(get_db),
 ):
-    return {"items": [], "total": 0, "skip": skip, "limit": limit, "message": "Saques na Fase 2"}
+    items, total = withdrawal_service.admin_list_withdrawal_requests(
+        db, skip=skip, limit=limit, status_filter=status_filter
+    )
+    return {"items": items, "total": total, "skip": skip, "limit": limit}
+
+
+@router.patch("/finance/withdrawals/{withdrawal_id}")
+def patch_withdrawal(
+    withdrawal_id: UUID,
+    data: AdminWithdrawalPatch,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    wr = withdrawal_service.admin_set_withdrawal_status(
+        db, withdrawal_id, data.status, data.admin_notes
+    )
+    return {
+        "id": wr.id,
+        "status": wr.status,
+        "admin_notes": wr.admin_notes,
+        "processed_at": wr.processed_at,
+    }

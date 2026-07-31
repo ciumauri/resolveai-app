@@ -338,7 +338,7 @@ Não desenvolver em cima do repositório do Registraaê em produção.
 | **0b** | Este estudo (`docs/ESTUDO_PRODUTO.md`) | ✅ |
 | **1** | Skeleton + strip + rebrand | ✅ (parcial — Alembic inicial e domínio de serviço na Fase 2) |
 | **2** | Domínio + pagamento + split | ✅ MVP web (pay-manual + ledger 10/10/80); PIX PSP na evolução |
-| **3** | Painéis web | Admin / gerente / prestador / contratante usáveis |
+| **3** | Painéis web | ✅ Admin financeiro/saques, gerente rede/comissões, carteira+saque, PIX MP |
 | **4** | Mobile Expo | Fluxos principais no app |
 | **5** | Multi-cidade | Ativar segunda cidade sem redeploy de schema |
 

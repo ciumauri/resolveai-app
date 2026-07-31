@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user, require_role
@@ -234,3 +236,84 @@ def my_wallet(
     wallet = get_or_create_wallet(db, current_user.id)
     db.commit()
     return WalletOut.model_validate(wallet)
+
+
+@router.get("/me/network")
+def my_network(
+    current_user: User = Depends(require_role(["GERENTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.services.admin_finance_service import gerente_network
+
+    return gerente_network(db, current_user)
+
+
+class WithdrawalCreateBody(BaseModel):
+    amount: Decimal = Field(gt=Decimal("0"))
+
+
+@router.post("/me/withdrawals", status_code=201)
+def create_withdrawal(
+    data: WithdrawalCreateBody,
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.services.withdrawal_service import request_withdrawal
+
+    wr = request_withdrawal(db, current_user, data.amount)
+    return {
+        "id": str(wr.id),
+        "amount_brl": str(wr.amount_brl),
+        "status": wr.status,
+        "created_at": wr.created_at.isoformat() if wr.created_at else None,
+    }
+
+
+@router.get("/me/withdrawals")
+def my_withdrawals(
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.services.withdrawal_service import list_my_withdrawals
+
+    items = list_my_withdrawals(db, current_user)
+    return {
+        "items": [
+            {
+                "id": str(w.id),
+                "amount_brl": str(w.amount_brl),
+                "status": w.status,
+                "created_at": w.created_at.isoformat() if w.created_at else None,
+                "processed_at": w.processed_at.isoformat() if w.processed_at else None,
+            }
+            for w in items
+        ]
+    }
+
+
+class PixCheckoutBody(BaseModel):
+    payer_first_name: str = Field(min_length=1, max_length=50)
+    payer_last_name: str = Field(min_length=1, max_length=50)
+    payer_document_type: str = Field(pattern="^(CPF|CNPJ|cpf|cnpj)$")
+    payer_document_number: str = Field(min_length=11, max_length=18)
+
+
+@router.post("/service-orders/{order_id}/checkout/pix")
+def checkout_pix(
+    order_id: UUID,
+    data: PixCheckoutBody,
+    current_user: User = Depends(require_role(["CONTRATANTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.services.service_checkout_service import create_pix_for_order
+
+    order = marketplace_service.get_order(db, order_id)
+    return create_pix_for_order(
+        db,
+        order,
+        current_user,
+        payer_first_name=data.payer_first_name,
+        payer_last_name=data.payer_last_name,
+        payer_document_type=data.payer_document_type.upper(),
+        payer_document_number=data.payer_document_number,
+    )

@@ -100,6 +100,110 @@ export const getOrderForRequest = (requestId: string) =>
 export const getOrder = (orderId: string) => api<ServiceOrder>(`/api/service-orders/${orderId}`)
 export const payManual = (orderId: string) =>
   api<ServiceOrder>(`/api/service-orders/${orderId}/pay-manual`, { method: "POST" })
+
+export const checkoutPix = (
+  orderId: string,
+  body: {
+    payer_first_name: string
+    payer_last_name: string
+    payer_document_type: string
+    payer_document_number: string
+  }
+) =>
+  api<{
+    order_id: string
+    payment_id: number | string
+    status: string
+    qr_code: string
+    qr_code_base64: string
+  }>(`/api/service-orders/${orderId}/checkout/pix`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  })
+
 export const getMyReferralCode = () => api<{ code: string; active: boolean }>("/api/me/referral-code")
 export const getMyWallet = () =>
   api<{ balance_available: string | number; balance_pending: string | number }>("/api/me/wallet")
+export const getMyNetwork = () =>
+  api<{
+    prestadores: Array<{ id: string; email: string; city_id?: string | null; created_at?: string | null }>
+    commissions: Array<{
+      order_id: string
+      prestador_email?: string | null
+      referral_fee: string
+      gross_amount: string
+      paid_at?: string | null
+    }>
+    total_commission_brl: string
+    prestadores_count: number
+  }>("/api/me/network")
+export const createWithdrawal = (amount: number) =>
+  api<{ id: string; amount_brl: string; status: string }>("/api/me/withdrawals", {
+    method: "POST",
+    body: JSON.stringify({ amount }),
+  })
+export const listMyWithdrawals = () =>
+  api<{
+    items: Array<{
+      id: string
+      amount_brl: string
+      status: string
+      created_at?: string | null
+      processed_at?: string | null
+    }>
+  }>("/api/me/withdrawals")
+
+// Admin
+export const adminFinanceSummary = () =>
+  api<{
+    total_gross_brl: string
+    total_platform_fee_brl: string
+    total_referral_fee_brl: string
+    total_provider_net_brl: string
+    paid_orders_count: number
+    platform_fee_percent: number | string
+    referral_fee_percent: number | string
+  }>("/api/admin/finance/summary")
+export const adminListWithdrawals = () =>
+  api<{
+    items: Array<{
+      id: string
+      user_email: string
+      user_role?: string
+      amount_brl: string | number
+      pix_key_snapshot: string
+      status: string
+      created_at: string
+    }>
+    total: number
+  }>("/api/admin/finance/withdrawals")
+export const adminPatchWithdrawal = (id: string, status: "PAID" | "REJECTED", admin_notes?: string) =>
+  api(`/api/admin/finance/withdrawals/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status, admin_notes }),
+  })
+export const adminListUsers = () =>
+  api<{
+    items: Array<{
+      id: string
+      email: string
+      role: string
+      is_blocked: boolean
+      created_at: string
+    }>
+    total: number
+  }>("/api/admin/users?limit=100")
+export const adminListOrders = () =>
+  api<{
+    items: Array<{
+      id: string
+      gross_amount: string
+      platform_fee: string
+      referral_fee: string
+      provider_net: string
+      contratante_email?: string
+      prestador_email?: string
+      paid_at?: string
+    }>
+    total: number
+  }>("/api/admin/finance/orders")

@@ -55,6 +55,11 @@ export function Header() {
               </Button>
             </>
           )}
+          {user?.role === "ADMIN" && (
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/admin">Admin</Link>
+            </Button>
+          )}
           <Button
             type="button"
             variant="ghost"

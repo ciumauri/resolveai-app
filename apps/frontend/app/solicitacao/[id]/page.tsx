@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   acceptQuote,
+  checkoutPix,
   createQuote,
   getOrderForRequest,
   getServiceRequest,
@@ -35,6 +36,11 @@ export default function SolicitacaoDetailPage() {
   const [message, setMessage] = useState("")
   const [order, setOrder] = useState<ServiceOrder | null>(null)
   const [busy, setBusy] = useState(false)
+  const [pixFirst, setPixFirst] = useState("")
+  const [pixLast, setPixLast] = useState("")
+  const [pixDoc, setPixDoc] = useState("")
+  const [pixQr, setPixQr] = useState<string | null>(null)
+  const [pixCopy, setPixCopy] = useState<string | null>(null)
 
   const load = async () => {
     const r = await getServiceRequest(id)
@@ -105,6 +111,29 @@ export default function SolicitacaoDetailPage() {
       await load()
     } catch (err) {
       toast.error("Erro", { description: err instanceof Error ? err.message : "Falha" })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const onPix = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!order) return
+    setBusy(true)
+    try {
+      const res = await checkoutPix(order.id, {
+        payer_first_name: pixFirst,
+        payer_last_name: pixLast,
+        payer_document_type: "CPF",
+        payer_document_number: pixDoc,
+      })
+      setPixQr(res.qr_code_base64 || null)
+      setPixCopy(res.qr_code || null)
+      toast.success("PIX gerado", { description: "Pague no app do banco. O status atualiza via webhook." })
+    } catch (err) {
+      toast.error("PIX indisponível", {
+        description: err instanceof Error ? err.message : "Use pagamento manual se o gateway não estiver configurado.",
+      })
     } finally {
       setBusy(false)
     }
@@ -202,16 +231,65 @@ export default function SolicitacaoDetailPage() {
             <CardHeader>
               <CardTitle>Pagamento</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-4">
               {order && (
                 <p className="text-sm">
                   Total R$ {Number(order.gross_amount).toFixed(2)} · status {order.payment_status}
                 </p>
               )}
               {order?.payment_status === "PENDING" && (
-                <Button disabled={busy} onClick={onPay}>
-                  Pagar na plataforma (MVP manual)
-                </Button>
+                <>
+                  <form className="space-y-3 rounded-md border border-border p-3" onSubmit={onPix}>
+                    <p className="text-sm font-medium">PIX (Mercado Pago)</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <Input
+                        placeholder="Nome"
+                        value={pixFirst}
+                        onChange={(e) => setPixFirst(e.target.value)}
+                        required
+                      />
+                      <Input
+                        placeholder="Sobrenome"
+                        value={pixLast}
+                        onChange={(e) => setPixLast(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <Input
+                      placeholder="CPF (somente números)"
+                      value={pixDoc}
+                      onChange={(e) => setPixDoc(e.target.value)}
+                      required
+                    />
+                    <Button type="submit" disabled={busy}>
+                      Gerar PIX
+                    </Button>
+                    {pixQr && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        alt="QR Code PIX"
+                        className="mx-auto h-48 w-48"
+                        src={`data:image/png;base64,${pixQr}`}
+                      />
+                    )}
+                    {pixCopy && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          void navigator.clipboard.writeText(pixCopy)
+                          toast.success("Código PIX copiado")
+                        }}
+                      >
+                        Copiar código PIX
+                      </Button>
+                    )}
+                  </form>
+                  <Button variant="secondary" disabled={busy} onClick={onPay}>
+                    Confirmar pagamento manual (sandbox)
+                  </Button>
+                </>
               )}
               {order?.payment_status === "PAID" && (
                 <p className="text-sm text-green-700">

@@ -64,7 +64,7 @@ export async function updatePayoutProfile(data: PayoutProfileUpdate): Promise<Us
   const token = getAccessToken()
   if (!token) throw new Error("Usuário não autenticado")
 
-  const response = await fetch(`${API_BASE_URL}/api/auth/payout-profile`, {
+  const response = await fetch(`${API_BASE_URL}/api/auth/me/payout`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
