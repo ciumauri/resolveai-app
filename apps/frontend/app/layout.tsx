@@ -10,7 +10,7 @@ import "./fonts.css"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "resolveai-app — Serviços na sua cidade",
+  title: "Resolveaí — Serviços na sua cidade",
   description:
     "Marketplace de manutenção, construção e instalação. Começando em Foz do Iguaçu.",
   icons: {

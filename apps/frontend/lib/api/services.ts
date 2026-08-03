@@ -42,13 +42,18 @@ export type ServiceRequest = {
   contratante_id: string
   city_id: string
   category_id: string
+  title?: string | null
   address_text: string
+  neighborhood?: string | null
   description: string
+  urgency?: string
   status: string
   accepted_quote_id?: string | null
   created_at: string
   city_name?: string | null
   category_name?: string | null
+  notified_count?: number
+  quotes_count?: number
 }
 export type ServiceQuote = {
   id: string
@@ -80,9 +85,34 @@ export const createServiceRequest = (body: {
   category_id: string
   address_text: string
   description: string
+  title?: string
+  neighborhood?: string
+  urgency?: "TODAY" | "THIS_WEEK" | "FLEX"
 }) => api<ServiceRequest>("/api/service-requests", { method: "POST", body: JSON.stringify(body) })
 export const listMyRequests = () => api<ServiceRequest[]>("/api/service-requests/mine")
-export const listOpenRequests = () => api<ServiceRequest[]>("/api/service-requests/open")
+export const listOpenRequests = (params?: {
+  urgency?: string
+  bairro?: string
+  category_id?: string
+}) => {
+  const q = new URLSearchParams()
+  if (params?.urgency) q.set("urgency", params.urgency)
+  if (params?.bairro) q.set("bairro", params.bairro)
+  if (params?.category_id) q.set("category_id", params.category_id)
+  const qs = q.toString()
+  return api<ServiceRequest[]>(`/api/service-requests/open${qs ? `?${qs}` : ""}`)
+}
+export const previewFee = (amount: number) =>
+  api<{
+    gross: string
+    platform_fee: string
+    referral_fee: string
+    provider_net: string
+    platform_fee_percent: string
+    referral_fee_percent: string
+  }>(`/api/fees/preview?amount=${amount}`)
+export const getMyInvite = () =>
+  api<{ code: string; message: string; whatsapp_url: string }>("/api/me/invite")
 export const getServiceRequest = (id: string) => api<ServiceRequest>(`/api/service-requests/${id}`)
 export const createQuote = (requestId: string, body: { amount: number; message?: string }) =>
   api<ServiceQuote>(`/api/service-requests/${requestId}/quotes`, {

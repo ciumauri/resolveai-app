@@ -39,14 +39,19 @@ export default function MinhasSolicitacoesPage() {
           <Link
             key={r.id}
             href={`/solicitacao/${r.id}`}
-            className="block rounded-lg border border-border p-4 hover:bg-muted/40"
+            className="resolve-card block p-4 hover:bg-sand/40"
           >
-            <p className="font-medium">
-              {r.category_name} · {r.city_name}
+            <p className="font-display font-semibold">
+              {r.title || r.category_name} · {r.city_name}
             </p>
             <p className="text-sm text-muted-foreground">
               {r.status} — {r.address_text}
             </p>
+            {typeof r.notified_count === "number" && (
+              <p className="mt-1 text-xs text-forest">
+                {r.notified_count} notificados · {r.quotes_count ?? 0} orçamentos
+              </p>
+            )}
           </Link>
         ))}
         {items.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma solicitação.</p>}

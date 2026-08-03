@@ -4,104 +4,96 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Marca: Paleta Variada 2 (Seu Laranja Solar Escolhido) */
-  --brand: #F29100;
-  --brand-hover: #FFA51F;
-  --brand-foreground: #FBFBF2;
-  
-  /* Paleta Light */
-  --background: #FBFBF2;
-  --foreground: #171614;
-  
-  --card: #FBFBF2;
-  --card-foreground: #171614;
-  --popover: #FBFBF2;
-  --popover-foreground: #171614;
-  
-  /* Primary assume o papel do Cinza Chumbo Escuro no tema Light */
-  --primary: #171614; 
-  --primary-foreground: #FBFBF2;
-  --primary-hover: #2a2926;
-  
-  /* Superfícies claras (inputs, chips, tabs) — não usar o chumbo escuro no light */
-  --secondary: color-mix(in srgb, #171614 7%, #FBFBF2);
-  --secondary-foreground: #171614;
-  
-  --muted: color-mix(in srgb, #171614 5%, #FBFBF2);
-  --muted-foreground: color-mix(in srgb, #171614 55%, transparent);
-  
+  /* Resolveaí design system */
+  --ink: #16130F;
+  --brand: #FF5B22;
+  --brand-hover: #E54E1A;
+  --brand-foreground: #FBF8F3;
+  --forest: #0E6B4F;
+  --sand: #E7E2D9;
+  --cream: #F2EEE7;
+
+  --background: #F2EEE7;
+  --foreground: #16130F;
+
+  --card: #FBF8F3;
+  --card-foreground: #16130F;
+  --popover: #FBF8F3;
+  --popover-foreground: #16130F;
+
+  --primary: #16130F;
+  --primary-foreground: #FBF8F3;
+  --primary-hover: #2A2620;
+
+  --secondary: color-mix(in srgb, #16130F 8%, #F2EEE7);
+  --secondary-foreground: #16130F;
+
+  --muted: #E7E2D9;
+  --muted-foreground: color-mix(in srgb, #16130F 55%, transparent);
+
   --accent: var(--brand);
-  --accent-foreground: #FBFBF2;
-  
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: #FBFBF2;
-  --border: color-mix(in srgb, #171614 15%, transparent);
-  --input: color-mix(in srgb, #171614 10%, transparent);
+  --accent-foreground: #FBF8F3;
+
+  --destructive: oklch(0.55 0.22 27);
+  --destructive-foreground: #FBF8F3;
+  --border: color-mix(in srgb, #16130F 18%, transparent);
+  --input: color-mix(in srgb, #16130F 12%, transparent);
   --ring: var(--brand);
-  
-  /* Cantos mais arredondados (estilo vitrine tipo Banlek) */
-  --radius: 1rem;
-  
-  --sidebar: #FBFBF2;
-  --sidebar-foreground: #171614;
-  --sidebar-primary: #171614;
-  --sidebar-primary-foreground: #FBFBF2;
-  --sidebar-accent: #1E1F1E;
-  --sidebar-accent-foreground: #FBFBF2;
-  --sidebar-border: color-mix(in srgb, #171614 15%, transparent);
+
+  --radius: 0.75rem;
+
+  --sidebar: #16130F;
+  --sidebar-foreground: #F2EEE7;
+  --sidebar-primary: #FF5B22;
+  --sidebar-primary-foreground: #FBF8F3;
+  --sidebar-accent: #2A2620;
+  --sidebar-accent-foreground: #F2EEE7;
+  --sidebar-border: color-mix(in srgb, #F2EEE7 15%, transparent);
   --sidebar-ring: var(--brand);
-  
-  --success: oklch(0.62 0.17 145);
-  --success-foreground: #FBFBF2;
+
+  --success: #0E6B4F;
+  --success-foreground: #FBF8F3;
   --warning: oklch(0.75 0.15 85);
-  --warning-foreground: #171614;
-  
+  --warning-foreground: #16130F;
+
   --surface: var(--card);
-  --surface-raised: #FBFBF2;
-  --foreground-subtle: color-mix(in srgb, #171614 60%, transparent);
+  --surface-raised: #FBF8F3;
+  --foreground-subtle: color-mix(in srgb, #16130F 58%, transparent);
 }
 
 .dark {
-  /* Inversão para o Modo Escuro utilizando o Cinza Chumbo Profundo */
-  --background: #171614;
-  --foreground: #FBFBF2;
-  
-  --card: #1E1F1E;
-  --card-foreground: #FBFBF2;
-  --popover: #1E1F1E;
-  --popover-foreground: #FBFBF2;
-  
-  --primary: #FBFBF2;
-  --primary-foreground: #171614;
-  --primary-hover: #FFA51F;
-  
-  --secondary: #1E1F1E;
-  --secondary-foreground: #FBFBF2;
-  
-  --muted: #1E1F1E;
-  --muted-foreground: color-mix(in srgb, #FBFBF2 50%, transparent);
-  --foreground-subtle: color-mix(in srgb, #FBFBF2 60%, transparent);
-  
+  --background: #16130F;
+  --foreground: #F2EEE7;
+  --card: #221E19;
+  --card-foreground: #F2EEE7;
+  --popover: #221E19;
+  --popover-foreground: #F2EEE7;
+  --primary: #F2EEE7;
+  --primary-foreground: #16130F;
+  --primary-hover: #FF5B22;
+  --secondary: #2A2620;
+  --secondary-foreground: #F2EEE7;
+  --muted: #2A2620;
+  --muted-foreground: color-mix(in srgb, #F2EEE7 55%, transparent);
+  --foreground-subtle: color-mix(in srgb, #F2EEE7 60%, transparent);
   --accent: var(--brand);
-  --accent-foreground: #FBFBF2;
-  
-  --border: color-mix(in srgb, #FBFBF2 20%, transparent);
-  --input: color-mix(in srgb, #FBFBF2 15%, transparent);
+  --accent-foreground: #FBF8F3;
+  --border: color-mix(in srgb, #F2EEE7 18%, transparent);
+  --input: color-mix(in srgb, #F2EEE7 12%, transparent);
   --ring: var(--brand);
-  
-  --sidebar: #171614;
-  --sidebar-foreground: #FBFBF2;
-  --sidebar-primary: #FBFBF2;
-  --sidebar-primary-foreground: #171614;
-  --sidebar-accent: #1E1F1E;
-  --sidebar-accent-foreground: #FBFBF2;
-  --sidebar-border: color-mix(in srgb, #FBFBF2 20%, transparent);
+  --sidebar: #0F0D0B;
+  --sidebar-foreground: #F2EEE7;
+  --sidebar-primary: #FF5B22;
+  --sidebar-primary-foreground: #FBF8F3;
+  --sidebar-accent: #221E19;
+  --sidebar-accent-foreground: #F2EEE7;
+  --sidebar-border: color-mix(in srgb, #F2EEE7 15%, transparent);
   --sidebar-ring: var(--brand);
 }
 
 @theme inline {
-  --font-inter: 'Inter', system-ui, sans-serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: 'Archivo', system-ui, sans-serif;
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --font-mono: 'Courier New', monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -122,12 +114,12 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: 0.75rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.25rem;
-  --radius-2xl: 1.5rem;
-  --radius-3xl: 1.75rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -147,9 +139,14 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-hover: var(--brand-hover);
+  --color-ink: var(--ink);
+  --color-forest: var(--forest);
+  --color-sand: var(--sand);
+  --color-cream: var(--cream);
 }
 
 @layer utilities {
+  .font-display { font-family: var(--font-display); }
   .bg-brand\/10 { background-color: color-mix(in srgb, var(--brand) 10%, transparent); }
   .bg-brand\/20 { background-color: color-mix(in srgb, var(--brand) 20%, transparent); }
   .bg-brand\/50 { background-color: color-mix(in srgb, var(--brand) 50%, transparent); }
@@ -157,6 +154,15 @@
   .border-brand\/20 { border-color: color-mix(in srgb, var(--brand) 20%, transparent); }
   .border-brand\/50 { border-color: color-mix(in srgb, var(--brand) 50%, transparent); }
   .text-brand\/80 { color: color-mix(in srgb, var(--brand) 80%, transparent); }
+  .panel-ink {
+    background-color: var(--ink);
+    color: var(--cream);
+  }
+  .resolve-card {
+    border: 1.5px solid var(--ink);
+    background: var(--card);
+    border-radius: var(--radius);
+  }
 }
 
 @layer base {
@@ -169,5 +175,9 @@
   body {
     background-color: var(--background);
     color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
   }
 }

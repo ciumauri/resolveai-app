@@ -3,11 +3,9 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/contexts/auth-context"
-import { PageHero } from "@/components/page-hero"
 import { PageShell } from "@/components/page-shell"
 import { PAGE_CONTENT_MAX_CLASS, PAGE_GUTTER_CLASS } from "@/lib/page-layout"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   adminFinanceSummary,
   adminListOrders,
@@ -43,6 +41,7 @@ export default function AdminPage() {
       status: string
     }>
   >([])
+  const [tab, setTab] = useState<"dashboard" | "saques" | "usuarios" | "pedidos">("dashboard")
 
   const load = async () => {
     const [s, u, o, w] = await Promise.all([
@@ -76,55 +75,65 @@ export default function AdminPage() {
     }
   }
 
+  const tabs = [
+    { id: "dashboard" as const, label: "Dashboard" },
+    { id: "saques" as const, label: "Saques" },
+    { id: "pedidos" as const, label: "Pedidos" },
+    { id: "usuarios" as const, label: "Usuários" },
+  ]
+
   return (
     <PageShell>
-      <PageHero title="Admin" description="Operação resolveai-app — financeiro, usuários e saques." />
-      <div className={cn("mx-auto space-y-6 py-8", PAGE_CONTENT_MAX_CLASS, PAGE_GUTTER_CLASS)}>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Bruto pago</CardTitle>
-            </CardHeader>
-            <CardContent className="text-2xl font-semibold">
-              R$ {summary?.total_gross_brl ?? "—"}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Plataforma 10%</CardTitle>
-            </CardHeader>
-            <CardContent className="text-2xl font-semibold">
-              R$ {summary?.total_platform_fee_brl ?? "—"}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Indicações 10%</CardTitle>
-            </CardHeader>
-            <CardContent className="text-2xl font-semibold">
-              R$ {summary?.total_referral_fee_brl ?? "—"}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Pedidos pagos</CardTitle>
-            </CardHeader>
-            <CardContent className="text-2xl font-semibold">{summary?.paid_orders_count ?? "—"}</CardContent>
-          </Card>
+      <div className="panel-ink">
+        <div className={cn("mx-auto py-10", PAGE_CONTENT_MAX_CLASS, PAGE_GUTTER_CLASS)}>
+          <p className="text-sm uppercase tracking-[0.18em] text-brand">Admin</p>
+          <h1 className="font-display mt-2 text-3xl font-bold sm:text-4xl">Operação Resolveaí</h1>
+          <p className="mt-2 text-cream/80">Financeiro, saques, cidades e usuários.</p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id)}
+                className={cn(
+                  "rounded-md px-3 py-1.5 text-sm",
+                  tab === t.id ? "bg-brand text-brand-foreground" : "bg-white/10 text-cream"
+                )}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
         </div>
+      </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Saques pendentes / recentes</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
+      <div className={cn("mx-auto space-y-6 py-8", PAGE_CONTENT_MAX_CLASS, PAGE_GUTTER_CLASS)}>
+        {tab === "dashboard" && (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { label: "Bruto pago", value: `R$ ${summary?.total_gross_brl ?? "—"}` },
+              { label: "Plataforma 10%", value: `R$ ${summary?.total_platform_fee_brl ?? "—"}` },
+              { label: "Indicações 10%", value: `R$ ${summary?.total_referral_fee_brl ?? "—"}` },
+              { label: "Pedidos pagos", value: String(summary?.paid_orders_count ?? "—") },
+            ].map((m) => (
+              <div key={m.label} className="resolve-card p-4">
+                <p className="text-sm text-muted-foreground">{m.label}</p>
+                <p className="font-display mt-1 text-2xl font-semibold">{m.value}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tab === "saques" && (
+          <section className="resolve-card space-y-3 p-6">
+            <h2 className="font-display text-lg font-semibold">Saques</h2>
             {withdrawals.length === 0 && (
               <p className="text-sm text-muted-foreground">Nenhum saque.</p>
             )}
             {withdrawals.map((w) => (
               <div
                 key={w.id}
-                className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3 last:border-0"
+                className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/15 py-3 last:border-0"
               >
                 <div className="text-sm">
                   <p className="font-medium">
@@ -136,26 +145,24 @@ export default function AdminPage() {
                 </div>
                 {w.status === "PENDING" && (
                   <div className="flex gap-2">
-                    <Button size="sm" onClick={() => onWithdrawal(w.id, "PAID")}>
+                    <Button size="sm" className="bg-forest" onClick={() => onWithdrawal(w.id, "PAID")}>
                       Marcar pago
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => onWithdrawal(w.id, "REJECTED")}>
+                    <Button size="sm" variant="outline" className="border-ink" onClick={() => onWithdrawal(w.id, "REJECTED")}>
                       Rejeitar
                     </Button>
                   </div>
                 )}
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </section>
+        )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Pedidos pagos</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
+        {tab === "pedidos" && (
+          <section className="resolve-card space-y-2 p-6 text-sm">
+            <h2 className="font-display mb-3 text-lg font-semibold">Pedidos pagos</h2>
             {orders.map((o) => (
-              <div key={o.id} className="border-b border-border py-2 last:border-0">
+              <div key={o.id} className="border-b border-ink/15 py-2 last:border-0">
                 <p>
                   R$ {Number(o.gross_amount).toFixed(2)} · plat {o.platform_fee} · ind {o.referral_fee} ·
                   prest {o.provider_net}
@@ -166,16 +173,14 @@ export default function AdminPage() {
               </div>
             ))}
             {orders.length === 0 && <p className="text-muted-foreground">Nenhum pedido pago.</p>}
-          </CardContent>
-        </Card>
+          </section>
+        )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Usuários ({users.length})</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
+        {tab === "usuarios" && (
+          <section className="resolve-card space-y-2 p-6 text-sm">
+            <h2 className="font-display mb-3 text-lg font-semibold">Usuários ({users.length})</h2>
             {users.map((u) => (
-              <div key={u.id} className="flex justify-between border-b border-border py-2 last:border-0">
+              <div key={u.id} className="flex justify-between border-b border-ink/15 py-2 last:border-0">
                 <span>{u.email}</span>
                 <span className="text-muted-foreground">
                   {u.role}
@@ -183,8 +188,8 @@ export default function AdminPage() {
                 </span>
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </section>
+        )}
       </div>
     </PageShell>
   )

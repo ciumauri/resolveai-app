@@ -60,7 +60,7 @@ export function SiteLogo({
     <span className={cn(!isHeader && "inline-flex shrink-0 items-center", styles.wrapper)}>
       <Image
         src={logoSrc}
-        alt="Registraaê"
+        alt="Resolveaí"
         width={logoSrc.width}
         height={logoSrc.height}
         priority={priority}

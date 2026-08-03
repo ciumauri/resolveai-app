@@ -12,17 +12,11 @@ from sqlalchemy.orm import Session, joinedload
 from app.core.config import settings
 from app.models.service_order import ServiceOrder, ServiceOrderPaymentStatus
 from app.models.service_quote import ServiceQuote, ServiceQuoteStatus
-from app.models.service_request import ServiceRequest, ServiceRequestStatus
+from app.models.service_request import ServiceRequest, ServiceRequestStatus, ServiceUrgency
 from app.models.user import User, UserRole
 from app.services.catalog_service import get_category, get_city
+from app.services import matching_service
 from app.services.platform_fee import split_service_gross
-
-
-def _request_out_extras(req: ServiceRequest) -> dict:
-    return {
-        "city_name": req.city.name if req.city else None,
-        "category_name": req.category.name if req.category else None,
-    }
 
 
 def create_request(db: Session, contratante: User, data) -> ServiceRequest:
@@ -35,15 +29,24 @@ def create_request(db: Session, contratante: User, data) -> ServiceRequest:
     if not category or not category.active:
         raise HTTPException(status_code=400, detail="Categoria inválida ou inativa")
 
+    urgency = getattr(data, "urgency", None) or ServiceUrgency.FLEX.value
+    title = (getattr(data, "title", None) or "").strip() or None
+    neighborhood = (getattr(data, "neighborhood", None) or "").strip() or None
+
     req = ServiceRequest(
         contratante_id=contratante.id,
         city_id=data.city_id,
         category_id=data.category_id,
+        title=title,
         address_text=data.address_text.strip(),
+        neighborhood=neighborhood,
         description=data.description.strip(),
+        urgency=urgency,
         status=ServiceRequestStatus.OPEN.value,
     )
     db.add(req)
+    db.flush()
+    matching_service.notify_eligible(db, req)
     db.commit()
     db.refresh(req)
     return db.scalar(
@@ -53,7 +56,14 @@ def create_request(db: Session, contratante: User, data) -> ServiceRequest:
     )
 
 
-def list_open_for_prestador(db: Session, prestador: User) -> list[ServiceRequest]:
+def list_open_for_prestador(
+    db: Session,
+    prestador: User,
+    *,
+    urgency: str | None = None,
+    neighborhood: str | None = None,
+    category_id: UUID | None = None,
+) -> list[ServiceRequest]:
     if prestador.role not in (UserRole.PRESTADOR, UserRole.ADMIN):
         raise HTTPException(status_code=403, detail="Apenas prestador")
     q = (
@@ -63,8 +73,24 @@ def list_open_for_prestador(db: Session, prestador: User) -> list[ServiceRequest
     )
     if prestador.city_id:
         q = q.where(ServiceRequest.city_id == prestador.city_id)
-    q = q.order_by(ServiceRequest.created_at.desc())
-    return list(db.scalars(q).unique().all())
+    if urgency:
+        q = q.where(ServiceRequest.urgency == urgency.upper())
+    if neighborhood:
+        q = q.where(ServiceRequest.neighborhood.ilike(f"%{neighborhood.strip()}%"))
+    if category_id:
+        q = q.where(ServiceRequest.category_id == category_id)
+
+    # Ranking: TODAY primeiro, depois THIS_WEEK, depois FLEX; depois mais recentes
+    urgency_order = {
+        ServiceUrgency.TODAY.value: 0,
+        ServiceUrgency.THIS_WEEK.value: 1,
+        ServiceUrgency.FLEX.value: 2,
+    }
+    items = list(db.scalars(q).unique().all())
+    items.sort(
+        key=lambda r: (urgency_order.get(r.urgency, 9), -(r.created_at.timestamp() if r.created_at else 0))
+    )
+    return items
 
 
 def list_mine_contratante(db: Session, user: User) -> list[ServiceRequest]:

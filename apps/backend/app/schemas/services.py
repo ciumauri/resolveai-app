@@ -1,8 +1,11 @@
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
+
+UrgencyLiteral = Literal["TODAY", "THIS_WEEK", "FLEX"]
 
 
 class CityOut(BaseModel):
@@ -31,6 +34,9 @@ class ServiceRequestCreate(BaseModel):
     category_id: UUID
     address_text: str = Field(min_length=5, max_length=500)
     description: str = Field(min_length=10, max_length=5000)
+    title: str | None = Field(None, max_length=200)
+    neighborhood: str | None = Field(None, max_length=120)
+    urgency: UrgencyLiteral = "FLEX"
 
 
 class ServiceRequestOut(BaseModel):
@@ -38,13 +44,18 @@ class ServiceRequestOut(BaseModel):
     contratante_id: UUID
     city_id: UUID
     category_id: UUID
+    title: str | None = None
     address_text: str
+    neighborhood: str | None = None
     description: str
+    urgency: str = "FLEX"
     status: str
     accepted_quote_id: UUID | None = None
     created_at: datetime
     city_name: str | None = None
     category_name: str | None = None
+    notified_count: int = 0
+    quotes_count: int = 0
 
     class Config:
         from_attributes = True
@@ -69,6 +80,7 @@ class ServiceQuoteOut(BaseModel):
     status: str
     created_at: datetime
     prestador_email: str | None = None
+    prestador_slug: str | None = None
 
     class Config:
         from_attributes = True
@@ -108,3 +120,30 @@ class WalletOut(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class FeePreviewOut(BaseModel):
+    gross: Decimal
+    platform_fee: Decimal
+    referral_fee: Decimal
+    provider_net: Decimal
+    platform_fee_percent: Decimal
+    referral_fee_percent: Decimal
+
+
+class PrestadorProfileOut(BaseModel):
+    id: UUID
+    email: str
+    slug: str | None = None
+    city_id: UUID | None = None
+    city_name: str | None = None
+    paid_jobs: int = 0
+    rating: float = 4.8
+    avg_response_hours: int = 2
+    category_ids: list[UUID] = []
+
+
+class InviteLinkOut(BaseModel):
+    code: str
+    message: str
+    whatsapp_url: str

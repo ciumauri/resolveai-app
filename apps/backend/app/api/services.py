@@ -3,17 +3,25 @@
 from __future__ import annotations
 
 from decimal import Decimal
+from urllib.parse import quote
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user, require_role
+from app.core.config import settings
 from app.core.database import get_db
+from app.models.service_order import ServiceOrder, ServiceOrderPaymentStatus
+from app.models.service_quote import ServiceQuote
 from app.models.user import User, UserRole
 from app.schemas.services import (
     CityOut,
+    FeePreviewOut,
+    InviteLinkOut,
+    PrestadorProfileOut,
     ReferralCodeOut,
     ServiceCategoryOut,
     ServiceOrderOut,
@@ -23,12 +31,34 @@ from app.schemas.services import (
     ServiceRequestOut,
     WalletOut,
 )
-from app.services import catalog_service, marketplace_service, referral_service
+from app.services import catalog_service, marketplace_service, matching_service, referral_service
 from app.services.ledger_service import get_or_create_wallet
+from app.services.platform_fee import split_service_gross
 from app.services.service_order_payment import mark_order_paid_by_id
 from app.schemas.services import ServiceOrderOut as OrderOut
 
 router = APIRouter(prefix="/api", tags=["services"])
+
+
+def _quotes_count(db: Session, request_id) -> int:
+    return (
+        db.scalar(
+            select(func.count()).select_from(ServiceQuote).where(ServiceQuote.request_id == request_id)
+        )
+        or 0
+    )
+
+
+def _request_out(db: Session, req) -> ServiceRequestOut:
+    base = ServiceRequestOut.model_validate(req)
+    return base.model_copy(
+        update={
+            "city_name": req.city.name if req.city else None,
+            "category_name": req.category.name if req.category else None,
+            "notified_count": matching_service.notified_count(db, req.id),
+            "quotes_count": _quotes_count(db, req.id),
+        }
+    )
 
 
 @router.get("/cities", response_model=list[CityOut])
@@ -41,6 +71,24 @@ def categories(db: Session = Depends(get_db)):
     return catalog_service.list_active_categories(db)
 
 
+@router.get("/fees/preview", response_model=FeePreviewOut)
+def fee_preview(amount: Decimal = Query(..., gt=Decimal("0"))):
+    gross = Decimal(str(amount)).quantize(Decimal("0.01"))
+    split = split_service_gross(
+        gross,
+        Decimal(str(settings.platform_fee_percent)),
+        Decimal(str(settings.referral_fee_percent)),
+    )
+    return FeePreviewOut(
+        gross=gross,
+        platform_fee=split.platform,
+        referral_fee=split.referral,
+        provider_net=split.provider,
+        platform_fee_percent=Decimal(str(settings.platform_fee_percent)),
+        referral_fee_percent=Decimal(str(settings.referral_fee_percent)),
+    )
+
+
 @router.post("/service-requests", response_model=ServiceRequestOut, status_code=201)
 def create_service_request(
     data: ServiceRequestCreate,
@@ -48,13 +96,7 @@ def create_service_request(
     db: Session = Depends(get_db),
 ):
     req = marketplace_service.create_request(db, current_user, data)
-    base = ServiceRequestOut.model_validate(req)
-    return base.model_copy(
-        update={
-            "city_name": req.city.name if req.city else None,
-            "category_name": req.category.name if req.category else None,
-        }
-    )
+    return _request_out(db, req)
 
 
 @router.get("/service-requests/mine", response_model=list[ServiceRequestOut])
@@ -63,38 +105,25 @@ def my_requests(
     db: Session = Depends(get_db),
 ):
     items = marketplace_service.list_mine_contratante(db, current_user)
-    out = []
-    for req in items:
-        base = ServiceRequestOut.model_validate(req)
-        out.append(
-            base.model_copy(
-                update={
-                    "city_name": req.city.name if req.city else None,
-                    "category_name": req.category.name if req.category else None,
-                }
-            )
-        )
-    return out
+    return [_request_out(db, req) for req in items]
 
 
 @router.get("/service-requests/open", response_model=list[ServiceRequestOut])
 def open_requests(
+    urgency: str | None = Query(None),
+    bairro: str | None = Query(None),
+    category_id: UUID | None = Query(None),
     current_user: User = Depends(require_role(["PRESTADOR", "ADMIN"])),
     db: Session = Depends(get_db),
 ):
-    items = marketplace_service.list_open_for_prestador(db, current_user)
-    out = []
-    for req in items:
-        base = ServiceRequestOut.model_validate(req)
-        out.append(
-            base.model_copy(
-                update={
-                    "city_name": req.city.name if req.city else None,
-                    "category_name": req.category.name if req.category else None,
-                }
-            )
-        )
-    return out
+    items = marketplace_service.list_open_for_prestador(
+        db,
+        current_user,
+        urgency=urgency,
+        neighborhood=bairro,
+        category_id=category_id,
+    )
+    return [_request_out(db, req) for req in items]
 
 
 @router.get("/service-requests/{request_id}", response_model=ServiceRequestOut)
@@ -106,13 +135,7 @@ def get_request(
     req = marketplace_service.get_request(db, request_id)
     if current_user.role not in (UserRole.ADMIN, UserRole.PRESTADOR) and req.contratante_id != current_user.id:
         raise HTTPException(status_code=403, detail="Sem acesso")
-    base = ServiceRequestOut.model_validate(req)
-    return base.model_copy(
-        update={
-            "city_name": req.city.name if req.city else None,
-            "category_name": req.category.name if req.category else None,
-        }
-    )
+    return _request_out(db, req)
 
 
 @router.post("/service-requests/{request_id}/quotes", response_model=ServiceQuoteOut, status_code=201)
@@ -226,6 +249,83 @@ def my_referral_code(
 ):
     rc = referral_service.ensure_referral_code(db, current_user)
     return ReferralCodeOut.model_validate(rc)
+
+
+@router.get("/me/invite", response_model=InviteLinkOut)
+def my_invite(
+    current_user: User = Depends(require_role(["GERENTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    rc = referral_service.ensure_referral_code(db, current_user)
+    base = (settings.frontend_url or "https://resolveai.app").rstrip("/")
+    deep = f"{base}/entrar?codigo={rc.code}"
+    message = (
+        f"Olá! Quero te indicar no Resolveaí. Use o código {rc.code} no cadastro de prestador: {deep}"
+    )
+    return InviteLinkOut(
+        code=rc.code,
+        message=message,
+        whatsapp_url=f"https://wa.me/?text={quote(message)}",
+    )
+
+
+class PrestadorCategoriesBody(BaseModel):
+    category_ids: list[UUID] = Field(default_factory=list)
+
+
+@router.get("/me/prestador-categories", response_model=list[UUID])
+def get_my_prestador_categories(
+    current_user: User = Depends(require_role(["PRESTADOR", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    return matching_service.list_prestador_category_ids(db, current_user.id)
+
+
+@router.put("/me/prestador-categories", response_model=list[UUID])
+def put_my_prestador_categories(
+    data: PrestadorCategoriesBody,
+    current_user: User = Depends(require_role(["PRESTADOR", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    return matching_service.set_prestador_categories(db, current_user, data.category_ids)
+
+
+@router.get("/prestadores/{user_id}/profile", response_model=PrestadorProfileOut)
+def prestador_profile(
+    user_id: UUID,
+    db: Session = Depends(get_db),
+):
+    user = db.get(User, user_id)
+    if not user or user.role != UserRole.PRESTADOR or user.deleted_at is not None:
+        raise HTTPException(status_code=404, detail="Prestador não encontrado")
+    paid_jobs = (
+        db.scalar(
+            select(func.count())
+            .select_from(ServiceOrder)
+            .where(
+                ServiceOrder.prestador_id == user_id,
+                ServiceOrder.payment_status == ServiceOrderPaymentStatus.PAID.value,
+            )
+        )
+        or 0
+    )
+    city_name = None
+    if user.city_id:
+        from app.models.city import City
+
+        city = db.get(City, user.city_id)
+        city_name = city.name if city else None
+    return PrestadorProfileOut(
+        id=user.id,
+        email=user.email,
+        slug=getattr(user, "slug", None),
+        city_id=user.city_id,
+        city_name=city_name,
+        paid_jobs=paid_jobs,
+        rating=4.8,
+        avg_response_hours=2,
+        category_ids=matching_service.list_prestador_category_ids(db, user.id),
+    )
 
 
 @router.get("/me/wallet", response_model=WalletOut)

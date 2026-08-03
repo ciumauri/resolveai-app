@@ -15,7 +15,7 @@ export function Header() {
   const { theme, setTheme } = useTheme()
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-ink/15 bg-cream/95 backdrop-blur">
       <div
         className={cn(
           "mx-auto flex h-14 items-center justify-between gap-4",

@@ -1,0 +1,211 @@
+import Constants from "expo-constants";
+
+const hostUri =
+  Constants.expoConfig?.hostUri ||
+  (Constants as { manifest2?: { extra?: { expoGo?: { debuggerHost?: string } } } }).manifest2?.extra
+    ?.expoGo?.debuggerHost ||
+  "";
+
+function defaultApiUrl(): string {
+  if (process.env.EXPO_PUBLIC_API_URL) return process.env.EXPO_PUBLIC_API_URL.replace(/\/$/, "");
+  const host = hostUri.split(":")[0];
+  if (host && host !== "localhost") return `http://${host}:8000`;
+  return "http://localhost:8000";
+}
+
+export const API_BASE_URL = defaultApiUrl();
+
+export type User = {
+  id: string;
+  email: string;
+  role: "CONTRATANTE" | "PRESTADOR" | "GERENTE" | "ADMIN";
+  slug?: string | null;
+  city_id?: string | null;
+};
+
+export type City = { id: string; slug: string; name: string; active: boolean };
+export type Category = {
+  id: string;
+  slug: string;
+  name: string;
+  description?: string | null;
+  active: boolean;
+};
+export type ServiceRequest = {
+  id: string;
+  contratante_id: string;
+  city_id: string;
+  category_id: string;
+  title?: string | null;
+  address_text: string;
+  neighborhood?: string | null;
+  description: string;
+  urgency?: string;
+  status: string;
+  created_at: string;
+  city_name?: string | null;
+  category_name?: string | null;
+  notified_count?: number;
+  quotes_count?: number;
+};
+export type ServiceQuote = {
+  id: string;
+  request_id: string;
+  prestador_id: string;
+  amount: string | number;
+  message?: string | null;
+  status: string;
+  prestador_email?: string | null;
+};
+export type ServiceOrder = {
+  id: string;
+  request_id: string;
+  gross_amount: string | number;
+  platform_fee: string | number;
+  referral_fee: string | number;
+  provider_net: string | number;
+  payment_status: string;
+};
+
+let accessToken: string | null = null;
+
+export function setAccessToken(token: string | null) {
+  accessToken = token;
+}
+
+export function getAccessToken() {
+  return accessToken;
+}
+
+async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(init?.headers as Record<string, string> | undefined),
+  };
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+
+  const res = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
+  if (!res.ok) {
+    let detail = "Erro na API";
+    try {
+      const body = await res.json();
+      detail = body.detail || detail;
+      if (Array.isArray(detail)) detail = detail.map((d: { msg?: string }) => d.msg).join(", ");
+    } catch {
+      /* ignore */
+    }
+    throw new Error(typeof detail === "string" ? detail : "Erro na API");
+  }
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
+}
+
+export const login = (email: string, password: string) =>
+  api<{ access_token: string; refresh_token: string; user: User }>("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+
+export const register = (body: {
+  email: string;
+  password: string;
+  role?: string;
+  referral_code?: string;
+  city_id?: string;
+}) =>
+  api<User>("/api/auth/register", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+export const me = () => api<User>("/api/auth/me");
+
+export const listCities = () => api<City[]>("/api/cities");
+export const listCategories = () => api<Category[]>("/api/categories");
+
+export const createServiceRequest = (body: {
+  city_id: string;
+  category_id: string;
+  address_text: string;
+  description: string;
+  title?: string;
+  neighborhood?: string;
+  urgency?: string;
+}) =>
+  api<ServiceRequest>("/api/service-requests", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+export const listMyRequests = () => api<ServiceRequest[]>("/api/service-requests/mine");
+export const listOpenRequests = (params?: { urgency?: string; bairro?: string }) => {
+  const q = new URLSearchParams();
+  if (params?.urgency) q.set("urgency", params.urgency);
+  if (params?.bairro) q.set("bairro", params.bairro);
+  const qs = q.toString();
+  return api<ServiceRequest[]>(`/api/service-requests/open${qs ? `?${qs}` : ""}`);
+};
+
+export const getServiceRequest = (id: string) => api<ServiceRequest>(`/api/service-requests/${id}`);
+export const listQuotes = (id: string) => api<ServiceQuote[]>(`/api/service-requests/${id}/quotes`);
+export const createQuote = (id: string, body: { amount: number; message?: string }) =>
+  api<ServiceQuote>(`/api/service-requests/${id}/quotes`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+export const acceptQuote = (requestId: string, quoteId: string) =>
+  api<ServiceOrder>(`/api/service-requests/${requestId}/quotes/${quoteId}/accept`, {
+    method: "POST",
+  });
+export const getOrderForRequest = (id: string) =>
+  api<ServiceOrder>(`/api/service-requests/${id}/order`);
+export const payManual = (orderId: string) =>
+  api<ServiceOrder>(`/api/service-orders/${orderId}/pay-manual`, { method: "POST" });
+export const checkoutPix = (
+  orderId: string,
+  body: {
+    payer_first_name: string;
+    payer_last_name: string;
+    payer_document_type: string;
+    payer_document_number: string;
+  }
+) =>
+  api<{
+    qr_code: string;
+    qr_code_base64: string;
+    status: string;
+  }>(`/api/service-orders/${orderId}/checkout/pix`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+export const previewFee = (amount: number) =>
+  api<{
+    gross: string;
+    platform_fee: string;
+    referral_fee: string;
+    provider_net: string;
+  }>(`/api/fees/preview?amount=${amount}`);
+
+export const getMyWallet = () =>
+  api<{ balance_available: string | number; balance_pending: string | number }>("/api/me/wallet");
+
+export const createWithdrawal = (amount: number) =>
+  api<{ id: string; amount_brl: string; status: string }>("/api/me/withdrawals", {
+    method: "POST",
+    body: JSON.stringify({ amount }),
+  });
+
+export const listMyWithdrawals = () =>
+  api<{
+    items: Array<{ id: string; amount_brl: string; status: string; created_at?: string }>;
+  }>("/api/me/withdrawals");
+
+export const getPrestadorProfile = (userId: string) =>
+  api<{
+    id: string;
+    email: string;
+    paid_jobs: number;
+    rating: number;
+    avg_response_hours: number;
+  }>(`/api/prestadores/${userId}/profile`);

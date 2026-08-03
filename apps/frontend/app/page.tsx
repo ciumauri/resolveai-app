@@ -7,7 +7,7 @@ export default function HomePage() {
   return (
     <div className="relative overflow-hidden">
       <div
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky-100 via-background to-amber-50"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-[#FF5B22]/25 via-background to-[#0E6B4F]/15"
         aria-hidden
       />
       <section
@@ -17,25 +17,22 @@ export default function HomePage() {
           PAGE_GUTTER_CLASS
         )}
       >
-        <p className="text-sm font-medium uppercase tracking-widest text-sky-800">Foz do Iguaçu</p>
-        <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
-          resolveai-app
+        <p className="text-sm font-medium uppercase tracking-[0.2em] text-forest">Foz do Iguaçu</p>
+        <h1 className="font-display max-w-2xl text-5xl font-extrabold tracking-tight text-ink sm:text-6xl">
+          Resolveaí
         </h1>
         <p className="max-w-xl text-lg text-muted-foreground">
-          Serviços de manutenção, construção e instalação — com pagamento na plataforma e rede por
-          indicação.
+          Peça um serviço, receba orçamentos de prestadores da cidade e pague na plataforma — split
+          transparente 10/10/80.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Button asChild size="lg">
+          <Button asChild size="lg" className="bg-brand text-brand-foreground hover:bg-brand-hover">
             <Link href="/solicitar">Solicitar serviço</Link>
           </Button>
-          <Button asChild variant="outline" size="lg">
+          <Button asChild variant="outline" size="lg" className="border-ink">
             <Link href="/cadastro">Criar conta</Link>
           </Button>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Fase 2 — solicitação, orçamento, pagamento na plataforma e split 10/10/80.
-        </p>
       </section>
     </div>
   )

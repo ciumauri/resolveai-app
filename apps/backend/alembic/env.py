@@ -19,6 +19,8 @@ from app.models import (  # noqa: F401 — register metadata
     PlatformMercadoPagoSettings,
     PlatformPaymentRouting,
     WithdrawalRequest,
+    PrestadorCategory,
+    ServiceRequestNotification,
 )
 
 config = context.config

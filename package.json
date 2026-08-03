@@ -4,11 +4,13 @@
   "private": true,
   "packageManager": "pnpm@10.8.1",
   "workspaces": [
-    "apps/*"
+    "apps/frontend",
+    "apps/backend"
   ],
   "scripts": {
     "dev:frontend": "pnpm --filter frontend dev",
     "dev:backend": "pnpm --filter backend dev",
+    "dev:mobile": "npm --prefix apps/mobile start",
     "dev": "pnpm --parallel --filter './apps/frontend' --filter './apps/backend' dev",
     "build:frontend": "pnpm --filter frontend build",
     "build:backend": "pnpm --filter backend build",

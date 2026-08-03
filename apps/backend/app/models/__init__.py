@@ -3,7 +3,7 @@ from app.models.user import User, UserRole, UserPlan
 from app.models.city import City
 from app.models.service_category import ServiceCategory
 from app.models.referral_code import ReferralCode
-from app.models.service_request import ServiceRequest, ServiceRequestStatus
+from app.models.service_request import ServiceRequest, ServiceRequestStatus, ServiceUrgency
 from app.models.service_quote import ServiceQuote, ServiceQuoteStatus
 from app.models.service_order import ServiceOrder, ServiceOrderPaymentStatus
 from app.models.wallet import Wallet, WalletTransaction, TransactionType
@@ -11,6 +11,8 @@ from app.models.platform_stripe_settings import PlatformStripeSettings
 from app.models.platform_mercado_pago_settings import PlatformMercadoPagoSettings
 from app.models.platform_payment_routing import PlatformPaymentRouting
 from app.models.withdrawal_request import WithdrawalRequest, WithdrawalRequestStatus
+from app.models.prestador_category import PrestadorCategory
+from app.models.service_request_notification import ServiceRequestNotification
 
 __all__ = [
     "Base",
@@ -22,6 +24,7 @@ __all__ = [
     "ReferralCode",
     "ServiceRequest",
     "ServiceRequestStatus",
+    "ServiceUrgency",
     "ServiceQuote",
     "ServiceQuoteStatus",
     "ServiceOrder",
@@ -34,4 +37,6 @@ __all__ = [
     "PlatformPaymentRouting",
     "WithdrawalRequest",
     "WithdrawalRequestStatus",
+    "PrestadorCategory",
+    "ServiceRequestNotification",
 ]

@@ -19,6 +19,7 @@ import {
   getServiceRequest,
   listQuotes,
   payManual,
+  previewFee,
   type ServiceOrder,
   type ServiceQuote,
   type ServiceRequest,
@@ -41,6 +42,11 @@ export default function SolicitacaoDetailPage() {
   const [pixDoc, setPixDoc] = useState("")
   const [pixQr, setPixQr] = useState<string | null>(null)
   const [pixCopy, setPixCopy] = useState<string | null>(null)
+  const [feePreview, setFeePreview] = useState<{
+    platform_fee: string
+    referral_fee: string
+    provider_net: string
+  } | null>(null)
 
   const load = async () => {
     const r = await getServiceRequest(id)
@@ -65,6 +71,26 @@ export default function SolicitacaoDetailPage() {
     if (!id || !user) return
     load().catch((e) => toast.error("Erro", { description: e.message }))
   }, [id, user])
+
+  useEffect(() => {
+    const n = Number(amount)
+    if (!n || n <= 0) {
+      setFeePreview(null)
+      return
+    }
+    const t = setTimeout(() => {
+      previewFee(n)
+        .then((f) =>
+          setFeePreview({
+            platform_fee: String(f.platform_fee),
+            referral_fee: String(f.referral_fee),
+            provider_net: String(f.provider_net),
+          })
+        )
+        .catch(() => setFeePreview(null))
+    }, 300)
+    return () => clearTimeout(t)
+  }, [amount])
 
   const isContratante = user?.role === "CONTRATANTE" || user?.role === "ADMIN"
   const isPrestador = user?.role === "PRESTADOR"
@@ -159,12 +185,27 @@ export default function SolicitacaoDetailPage() {
             <CardTitle>Detalhes</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
+            {req.title && (
+              <p>
+                <strong>Título:</strong> {req.title}
+              </p>
+            )}
             <p>
               <strong>Endereço:</strong> {req.address_text}
+              {req.neighborhood ? ` · ${req.neighborhood}` : ""}
+            </p>
+            <p>
+              <strong>Urgência:</strong>{" "}
+              {req.urgency === "TODAY" ? "Hoje" : req.urgency === "THIS_WEEK" ? "Esta semana" : "Flexível"}
             </p>
             <p>
               <strong>Descrição:</strong> {req.description}
             </p>
+            {typeof req.notified_count === "number" && (
+              <p className="text-forest">
+                {req.notified_count} prestador(es) notificado(s)
+              </p>
+            )}
           </CardContent>
         </Card>
 
@@ -190,7 +231,16 @@ export default function SolicitacaoDetailPage() {
                   <Label>Mensagem</Label>
                   <Textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} />
                 </div>
-                <Button type="submit" disabled={busy}>
+                {feePreview && (
+                  <div className="rounded-md border border-ink/20 bg-sand/40 p-3 text-xs space-y-1">
+                    <p>Você recebe: R$ {Number(feePreview.provider_net).toFixed(2)}</p>
+                    <p className="text-muted-foreground">
+                      Plataforma R$ {Number(feePreview.platform_fee).toFixed(2)} · Indicação R${" "}
+                      {Number(feePreview.referral_fee).toFixed(2)}
+                    </p>
+                  </div>
+                )}
+                <Button type="submit" disabled={busy} className="bg-brand hover:bg-brand-hover">
                   Enviar
                 </Button>
               </form>
