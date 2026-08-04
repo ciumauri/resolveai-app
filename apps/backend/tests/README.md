@@ -4,12 +4,12 @@ Suite pytest com SQLite in-memory (`tests/conftest.py`).
 
 ```bash
 cd apps/backend
-export DATABASE_URL=sqlite://
-export RATE_LIMIT_ENABLED=false
-pytest tests/ -v
+pytest -q
 # ou
 ./run_tests.sh
 ```
+
+`pythonpath = ["."]` no `pyproject.toml` (e fallback no `conftest.py`) fazem o pacote `app` ser importável sem `PYTHONPATH` manual.
 
 Cobertura principal:
 

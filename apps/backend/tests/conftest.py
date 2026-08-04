@@ -6,6 +6,13 @@ DATABASE_URL deve ser definido ANTES de importar app.* (models leem o env na def
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
+
+# Garante que `import app` funcione mesmo sem PYTHONPATH (pytest a partir de apps/backend)
+_ROOT = Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["SECRET_KEY"] = "pytest-secret-key-not-for-production"

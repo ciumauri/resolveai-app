@@ -12,6 +12,7 @@ export DATABASE_URL="${DATABASE_URL:-sqlite://}"
 export SECRET_KEY="${SECRET_KEY:-pytest-secret-key}"
 export RATE_LIMIT_ENABLED=false
 export ENVIRONMENT=development
+export PYTHONPATH="${PYTHONPATH:-.}"
 
 echo "Executando pytest..."
 pytest tests/ -v --tb=short --cov=app --cov-report=term-missing "$@"

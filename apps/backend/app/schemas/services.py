@@ -3,19 +3,18 @@ from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 UrgencyLiteral = Literal["TODAY", "THIS_WEEK", "FLEX"]
 
 
 class CityOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     slug: str
     name: str
     active: bool
-
-    class Config:
-        from_attributes = True
 
 
 class AdminCityOut(CityOut):
@@ -27,14 +26,13 @@ class AdminCityOut(CityOut):
 
 
 class ServiceCategoryOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     slug: str
     name: str
     description: str | None = None
     active: bool
-
-    class Config:
-        from_attributes = True
 
 
 class AdminCategoryOut(ServiceCategoryOut):
@@ -52,6 +50,8 @@ class ServiceRequestCreate(BaseModel):
 
 
 class ServiceRequestOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     contratante_id: UUID
     city_id: UUID
@@ -69,9 +69,6 @@ class ServiceRequestOut(BaseModel):
     notified_count: int = 0
     quotes_count: int = 0
 
-    class Config:
-        from_attributes = True
-
 
 class ServiceQuoteCreate(BaseModel):
     amount: Decimal = Field(gt=Decimal("0"))
@@ -84,6 +81,8 @@ class ServiceQuoteCreate(BaseModel):
 
 
 class ServiceQuoteOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     request_id: UUID
     prestador_id: UUID
@@ -94,11 +93,10 @@ class ServiceQuoteOut(BaseModel):
     prestador_email: str | None = None
     prestador_slug: str | None = None
 
-    class Config:
-        from_attributes = True
-
 
 class ServiceOrderOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     request_id: UUID
     quote_id: UUID
@@ -114,24 +112,19 @@ class ServiceOrderOut(BaseModel):
     created_at: datetime
     paid_at: datetime | None = None
 
-    class Config:
-        from_attributes = True
-
 
 class ReferralCodeOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     code: str
     active: bool
 
-    class Config:
-        from_attributes = True
-
 
 class WalletOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     balance_available: Decimal
     balance_pending: Decimal
-
-    class Config:
-        from_attributes = True
 
 
 class FeePreviewOut(BaseModel):

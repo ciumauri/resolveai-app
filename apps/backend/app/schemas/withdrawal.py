@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Literal, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class UserPayoutProfileUpdate(BaseModel):
@@ -42,14 +42,13 @@ class WithdrawalCreate(BaseModel):
 
 
 class WithdrawalRequestResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     amount_brl: Decimal
     status: str
     pix_key_snapshot: str
     created_at: datetime
-
-    class Config:
-        from_attributes = True
 
 
 class AdminWithdrawalRequestItem(BaseModel):

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, field_validator
 from datetime import datetime
 from uuid import UUID
 
@@ -25,6 +25,8 @@ class UserCreate(UserBase):
 
 
 class UserResponse(UserBase):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     slug: str | None = None
     plan: UserPlan = UserPlan.FREE
@@ -34,9 +36,6 @@ class UserResponse(UserBase):
     payout_pix_key: str | None = None
     payout_pix_key_type: str | None = None
     payout_account_holder: str | None = None
-
-    class Config:
-        from_attributes = True
 
 
 class UserUpdateSlug(BaseModel):
@@ -84,6 +83,9 @@ class MessageResponse(BaseModel):
 
 class AdminUserResponse(BaseModel):
     """Resposta de usuário para painel admin (inclui bloqueio e plano)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     email: str
     role: UserRole
@@ -94,9 +96,6 @@ class AdminUserResponse(BaseModel):
     created_at: datetime
     referral_code: str | None = None
     city_id: UUID | None = None
-
-    class Config:
-        from_attributes = True
 
 
 class AdminCreateGerente(BaseModel):
