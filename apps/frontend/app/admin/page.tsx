@@ -16,8 +16,12 @@ import {
 } from "@/lib/api/services"
 import { toast } from "@/lib/utils/toast"
 
-function monthLabel() {
-  return new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
+function monthLabel(year?: number, month?: number) {
+  const d =
+    year && month
+      ? new Date(year, month - 1, 1)
+      : new Date()
+  return d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
 }
 
 function FunnelRow({
@@ -106,7 +110,7 @@ export default function AdminDashboardPage() {
   return (
     <>
       <PanelTopBar
-        title={`Operação · ${monthLabel()}`}
+        title={`Operação · ${monthLabel(summary?.period_year, summary?.period_month)}`}
         actions={
           <>
             <StatusPill label={mpOk ? "MP · online" : "MP · off"} tone={mpOk ? "ok" : "off"} />

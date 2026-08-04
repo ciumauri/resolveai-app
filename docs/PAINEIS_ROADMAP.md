@@ -21,9 +21,9 @@ Web = só **GERENTE** e **ADMIN**. CONTRATANTE / PRESTADOR → app mobile.
 |------|------|--------|
 | `/admin` | D1 | KPIs, funil, ledger 10/10/80, pills gateway |
 | `/admin/pedidos` | — | Pedidos pagos + split |
-| `/admin/usuarios` | — | Lista, filtro, bloquear (sem criar gerente) |
+| `/admin/usuarios` | — | Lista, filtro, criar/promover gerente, regenerar código, bloquear |
 | `/admin/saques` | D2 | Aprovar / recusar PIX |
-| `/admin/cidades` | D3 | Criar, toggle, stats |
+| `/admin/cidades` | D3 | Criar, toggle, stats + GMV do mês |
 | `/admin/categorias` | D4 | Criar, toggle |
 | `/admin/gateways` | D5 | Routing + credenciais Stripe / MP |
 
@@ -53,9 +53,9 @@ Shell compartilhado: [`apps/frontend/components/panel-shell.tsx`](../apps/fronte
 
 ### 3b.2 — Métricas honestas
 
-- [ ] **Filtro temporal** em `finance_summary` / dashboard: labels “do mês” = mês calendário corrente (timezone BR).
+- [x] **Filtro temporal** em `finance_summary` / dashboard: labels “do mês” = mês calendário corrente (timezone BR).
   - Pronto: GMV, funil e ledger do dashboard batem com o mês selecionado (default = mês atual).
-- [ ] **GMV do mês** por cidade em `/admin/cidades` (mock D3), não lifetime.
+- [x] **GMV do mês** por cidade em `/admin/cidades` (mock D3), não lifetime.
   - Pronto: coluna/card “GMV mês” usa o mesmo recorte temporal.
 
 ### 3b.3 — Gerente = mock C1–C3

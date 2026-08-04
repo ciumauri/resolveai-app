@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.time_br import month_bounds
 from app.models.city import City
 from app.models.service_category import ServiceCategory
 from app.models.service_order import ServiceOrder, ServiceOrderPaymentStatus
@@ -30,7 +31,14 @@ def list_all_cities(db: Session) -> list[City]:
     return list(db.scalars(select(City).order_by(City.name)).all())
 
 
-def list_cities_admin(db: Session) -> list[dict]:
+def list_cities_admin(
+    db: Session,
+    *,
+    year: int | None = None,
+    month: int | None = None,
+) -> list[dict]:
+    start, end, y, m = month_bounds(year, month)
+    paid_ts = func.coalesce(ServiceOrder.paid_at, ServiceOrder.created_at)
     cities = list_all_cities(db)
     out: list[dict] = []
     for city in cities:
@@ -65,6 +73,8 @@ def list_cities_admin(db: Session) -> list[dict]:
             .where(
                 ServiceRequest.city_id == city.id,
                 ServiceOrder.payment_status == ServiceOrderPaymentStatus.PAID.value,
+                paid_ts >= start,
+                paid_ts < end,
             )
         )
         out.append(
@@ -76,6 +86,8 @@ def list_cities_admin(db: Session) -> list[dict]:
                 "prestadores_count": int(prestadores),
                 "gerentes_count": int(gerentes),
                 "gmv_brl": str(gmv or 0),
+                "period_year": y,
+                "period_month": m,
             }
         )
     return out

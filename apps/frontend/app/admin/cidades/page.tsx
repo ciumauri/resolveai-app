@@ -32,7 +32,7 @@ export default function AdminCidadesPage() {
     <>
       <PanelTopBar
         title="Cidades"
-        subtitle="Ativar uma cidade libera cadastro de prestador e pedidos naquela praça"
+        subtitle="Ativar uma cidade libera cadastro de prestador e pedidos naquela praça · GMV = mês corrente (America/Sao_Paulo)"
         actions={
           creating ? null : (
             <Button className="bg-brand hover:bg-brand-hover" onClick={() => setCreating(true)}>
@@ -129,12 +129,12 @@ export default function AdminCidadesPage() {
                 <p className="mt-0.5 font-semibold tabular-nums">{c.gerentes_count ?? 0}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
-                  GMV
-                </p>
-                <p className="mt-0.5 font-semibold tabular-nums">
-                  {c.active && Number(c.gmv_brl || 0) > 0 ? brl(c.gmv_brl) : "—"}
-                </p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+                    GMV mês
+                  </p>
+                  <p className="mt-0.5 font-semibold tabular-nums">
+                    {c.active && Number(c.gmv_brl || 0) > 0 ? brl(c.gmv_brl) : "—"}
+                  </p>
               </div>
             </div>
 

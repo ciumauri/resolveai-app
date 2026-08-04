@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.time_br import month_bounds
 from app.models.service_order import ServiceOrder, ServiceOrderPaymentStatus
 from app.models.service_quote import ServiceQuote
 from app.models.service_request import ServiceRequest, ServiceRequestStatus
@@ -15,9 +16,26 @@ from app.models.user import User, UserRole
 from app.models.withdrawal_request import WithdrawalRequest, WithdrawalRequestStatus
 
 
-def finance_summary(db: Session) -> dict:
+def _paid_in_period(start, end):
+    """Pedido PAID cuja data de pagamento (ou created_at) cai no período."""
+    paid_ts = func.coalesce(ServiceOrder.paid_at, ServiceOrder.created_at)
+    return and_(
+        ServiceOrder.payment_status == ServiceOrderPaymentStatus.PAID.value,
+        paid_ts >= start,
+        paid_ts < end,
+    )
+
+
+def finance_summary(
+    db: Session,
+    *,
+    year: int | None = None,
+    month: int | None = None,
+) -> dict:
     fee = Decimal(str(settings.platform_fee_percent))
     referral = Decimal(str(settings.referral_fee_percent))
+    start, end, y, m = month_bounds(year, month)
+
     rows = db.execute(
         select(
             func.coalesce(func.sum(ServiceOrder.gross_amount), 0),
@@ -25,13 +43,22 @@ def finance_summary(db: Session) -> dict:
             func.coalesce(func.sum(ServiceOrder.referral_fee), 0),
             func.coalesce(func.sum(ServiceOrder.provider_net), 0),
             func.count(ServiceOrder.id),
-        ).where(ServiceOrder.payment_status == ServiceOrderPaymentStatus.PAID.value)
+        ).where(_paid_in_period(start, end))
     ).one()
 
-    published = db.scalar(select(func.count()).select_from(ServiceRequest)) or 0
+    published = (
+        db.scalar(
+            select(func.count())
+            .select_from(ServiceRequest)
+            .where(ServiceRequest.created_at >= start, ServiceRequest.created_at < end)
+        )
+        or 0
+    )
     with_quote = (
         db.scalar(
-            select(func.count(func.distinct(ServiceQuote.request_id))).select_from(ServiceQuote)
+            select(func.count(func.distinct(ServiceQuote.request_id)))
+            .select_from(ServiceQuote)
+            .where(ServiceQuote.created_at >= start, ServiceQuote.created_at < end)
         )
         or 0
     )
@@ -40,6 +67,8 @@ def finance_summary(db: Session) -> dict:
             select(func.count())
             .select_from(ServiceRequest)
             .where(
+                ServiceRequest.created_at >= start,
+                ServiceRequest.created_at < end,
                 ServiceRequest.status.in_(
                     [
                         ServiceRequestStatus.ACCEPTED.value,
@@ -48,7 +77,7 @@ def finance_summary(db: Session) -> dict:
                         ServiceRequestStatus.PAID.value,
                         ServiceRequestStatus.DONE.value,
                     ]
-                )
+                ),
             )
         )
         or 0
@@ -58,9 +87,11 @@ def finance_summary(db: Session) -> dict:
             select(func.count())
             .select_from(ServiceRequest)
             .where(
+                ServiceRequest.created_at >= start,
+                ServiceRequest.created_at < end,
                 ServiceRequest.status.in_(
                     [ServiceRequestStatus.PAID.value, ServiceRequestStatus.DONE.value]
-                )
+                ),
             )
         )
         or 0
@@ -69,10 +100,15 @@ def finance_summary(db: Session) -> dict:
         db.scalar(
             select(func.count())
             .select_from(ServiceRequest)
-            .where(ServiceRequest.status == ServiceRequestStatus.DONE.value)
+            .where(
+                ServiceRequest.created_at >= start,
+                ServiceRequest.created_at < end,
+                ServiceRequest.status == ServiceRequestStatus.DONE.value,
+            )
         )
         or 0
     )
+    # Saques pendentes = fila operacional atual (não filtrada por mês)
     pending_withdrawals = (
         db.scalar(
             select(func.count())
@@ -82,12 +118,18 @@ def finance_summary(db: Session) -> dict:
         or 0
     )
 
+    paid_orders = int(rows[4] or 0)
     return {
         "product": "resolveai-app",
+        "timezone": "America/Sao_Paulo",
+        "period_year": y,
+        "period_month": m,
+        "period_start": start.isoformat(),
+        "period_end": end.isoformat(),
         "platform_fee_percent": fee,
         "referral_fee_percent": referral,
         "provider_net_percent": Decimal("100") - fee - referral,
-        "paid_orders_count": int(rows[4] or 0),
+        "paid_orders_count": paid_orders,
         "total_gross_brl": str(Decimal(str(rows[0])).quantize(Decimal("0.01"))),
         "total_platform_fee_brl": str(Decimal(str(rows[1])).quantize(Decimal("0.01"))),
         "total_referral_fee_brl": str(Decimal(str(rows[2])).quantize(Decimal("0.01"))),
@@ -97,8 +139,8 @@ def finance_summary(db: Session) -> dict:
             "published": int(published),
             "with_quote": int(with_quote),
             "accepted": int(accepted),
-            "paid": int(paid_reqs) if paid_reqs else int(rows[4] or 0),
-            "done": int(done) if done else int(rows[4] or 0),
+            "paid": int(paid_reqs) if paid_reqs else paid_orders,
+            "done": int(done),
         },
     }
 

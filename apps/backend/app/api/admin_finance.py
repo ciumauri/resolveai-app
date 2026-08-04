@@ -23,10 +23,15 @@ class AdminWithdrawalPatch(BaseModel):
 
 @router.get("/finance/summary")
 def finance_summary(
+    year: int | None = Query(None, ge=2000, le=2100),
+    month: int | None = Query(None, ge=1, le=12),
     current_user: User = Depends(require_role(["ADMIN"])),
     db: Session = Depends(get_db),
 ):
-    return admin_finance_service.finance_summary(db)
+    try:
+        return admin_finance_service.finance_summary(db, year=year, month=month)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/finance/orders")

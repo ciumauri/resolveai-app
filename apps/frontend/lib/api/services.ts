@@ -37,6 +37,8 @@ export type City = {
   prestadores_count?: number
   gerentes_count?: number
   gmv_brl?: string
+  period_year?: number
+  period_month?: number
 }
 
 export type Category = {
@@ -193,8 +195,12 @@ export const listMyWithdrawals = () =>
   }>("/api/me/withdrawals")
 
 // Admin
-export const adminFinanceSummary = () =>
-  api<{
+export const adminFinanceSummary = (params?: { year?: number; month?: number }) => {
+  const q = new URLSearchParams()
+  if (params?.year) q.set("year", String(params.year))
+  if (params?.month) q.set("month", String(params.month))
+  const qs = q.toString()
+  return api<{
     total_gross_brl: string
     total_platform_fee_brl: string
     total_referral_fee_brl: string
@@ -203,6 +209,9 @@ export const adminFinanceSummary = () =>
     platform_fee_percent: number | string
     referral_fee_percent: number | string
     pending_withdrawals_count?: number
+    period_year?: number
+    period_month?: number
+    timezone?: string
     funnel?: {
       published: number
       with_quote: number
@@ -210,7 +219,8 @@ export const adminFinanceSummary = () =>
       paid: number
       done: number
     }
-  }>("/api/admin/finance/summary")
+  }>(`/api/admin/finance/summary${qs ? `?${qs}` : ""}`)
+}
 export const adminListWithdrawals = () =>
   api<{
     items: Array<{
@@ -273,7 +283,13 @@ export const adminListOrders = () =>
     total: number
   }>("/api/admin/finance/orders")
 
-export const adminListCities = () => api<City[]>("/api/admin/cities")
+export const adminListCities = (params?: { year?: number; month?: number }) => {
+  const q = new URLSearchParams()
+  if (params?.year) q.set("year", String(params.year))
+  if (params?.month) q.set("month", String(params.month))
+  const qs = q.toString()
+  return api<City[]>(`/api/admin/cities${qs ? `?${qs}` : ""}`)
+}
 export const adminCreateCity = (body: { name: string; slug?: string; active?: boolean }) =>
   api<City>("/api/admin/cities", { method: "POST", body: JSON.stringify(body) })
 export const adminPatchCity = (id: string, body: { name?: string; active?: boolean }) =>

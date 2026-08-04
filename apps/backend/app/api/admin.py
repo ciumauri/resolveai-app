@@ -212,10 +212,15 @@ class CategoryPatchBody(BaseModel):
 
 @router.get("/cities", response_model=list[AdminCityOut])
 def admin_list_cities(
+    year: int | None = Query(None, ge=2000, le=2100),
+    month: int | None = Query(None, ge=1, le=12),
     current_user: User = Depends(require_role(["ADMIN"])),
     db: Session = Depends(get_db),
 ):
-    return catalog_service.list_cities_admin(db)
+    try:
+        return catalog_service.list_cities_admin(db, year=year, month=month)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/cities", response_model=CityOut, status_code=201)

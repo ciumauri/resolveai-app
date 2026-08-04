@@ -22,6 +22,8 @@ class AdminCityOut(CityOut):
     prestadores_count: int = 0
     gerentes_count: int = 0
     gmv_brl: str = "0"
+    period_year: int | None = None
+    period_month: int | None = None
 
 
 class ServiceCategoryOut(BaseModel):
