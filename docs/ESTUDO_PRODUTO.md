@@ -365,8 +365,8 @@ Critério visual da **3b:** telas C1–C4 e D1–D5 em [`docs/Design do projeto 
 
 ## 17. Próximo passo imediato
 
-**Fase 3b:** fechar gaps do painel (criar/promover gerente, métricas “do mês” honestas, fidelidade gerente C1–C3 e polish admin) conforme [PAINEIS_ROADMAP.md](./PAINEIS_ROADMAP.md). Em paralelo, consolidar **Fase 4** (mobile Expo).
+**Fase 3b** do painel está fechada (gaps §8 + fidelidade C/D + nice-to-haves: seletor de mês, CSV, vínculo prestador↔categorias no admin, log de webhooks). Próximo foco: consolidar **Fase 4** (mobile Expo — fluxos A/B) e, depois, **Fase 5** (multi-cidade operacional).
 
 ---
 
-*Documento gerado na abertura do projeto resolveai-app. Fonte de análise: photo-events-platform (Registraaê). Atualizado com status pós-Fase 3 e backlog 3b.*
+*Documento gerado na abertura do projeto resolveai-app. Fonte de análise: photo-events-platform (Registraaê). Atualizado com status pós-Fase 3b.*

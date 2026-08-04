@@ -6,6 +6,7 @@ import {
   adminGetMercadoPago,
   adminGetPaymentRouting,
   adminGetStripe,
+  adminListWebhooks,
   adminPutMercadoPago,
   adminPutPaymentRouting,
   adminPutStripe,
@@ -25,10 +26,19 @@ export default function AdminGatewaysPage() {
   const [pixProvider, setPixProvider] = useState("mercado_pago")
   const [cardProvider, setCardProvider] = useState("stripe")
   const [meta, setMeta] = useState({ stripeSecret: false, mpToken: false })
+  const [webhooks, setWebhooks] = useState<
+    Awaited<ReturnType<typeof adminListWebhooks>>["items"]
+  >([])
+  const [webhookTotal, setWebhookTotal] = useState(0)
 
   useEffect(() => {
-    Promise.all([adminGetStripe(), adminGetMercadoPago(), adminGetPaymentRouting()])
-      .then(([s, m, r]) => {
+    Promise.all([
+      adminGetStripe(),
+      adminGetMercadoPago(),
+      adminGetPaymentRouting(),
+      adminListWebhooks({ limit: 40 }).catch(() => ({ items: [], total: 0 })),
+    ])
+      .then(([s, m, r, wh]) => {
         setStripeMode(s.stripe_mode || "test")
         setStripePub(
           (s.stripe_mode === "live"
@@ -52,6 +62,8 @@ export default function AdminGatewaysPage() {
         }))
         setPixProvider(r.pix_provider)
         setCardProvider(r.card_provider)
+        setWebhooks(wh.items)
+        setWebhookTotal(wh.total)
       })
       .catch((e) => toast.error("Erro", { description: e.message }))
   }, [])
@@ -133,14 +145,32 @@ export default function AdminGatewaysPage() {
           </Button>
         </PanelSurface>
 
-        <PanelSurface className="space-y-3 p-5">
-          <h2 className="font-display text-lg font-extrabold">Webhooks</h2>
-          <p className="text-sm leading-relaxed text-[#8A827A]">
-            Ainda não há log persistido de webhooks PSP neste painel. Eventos chegam em{" "}
-            <code className="text-xs">/api/webhooks/*</code> e atualizam pedidos; health aqui
-            reflete só se as credenciais ativas estão configuradas.
-          </p>
-          <ul className="space-y-2 text-sm">
+        <PanelSurface className="space-y-3 p-5 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg font-extrabold">Webhooks</h2>
+              <p className="text-xs text-[#8A827A]">
+                Últimos eventos em <code className="text-[11px]">/api/webhooks/*</code>
+                {webhookTotal > 0 ? ` · ${webhookTotal} no total` : ""}
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-[#D4CDC2] bg-white"
+              onClick={() =>
+                adminListWebhooks({ limit: 40 })
+                  .then((r) => {
+                    setWebhooks(r.items)
+                    setWebhookTotal(r.total)
+                  })
+                  .catch((e) => toast.error("Erro", { description: e.message }))
+              }
+            >
+              Atualizar
+            </Button>
+          </div>
+          <ul className="mb-3 space-y-2 text-sm">
             <li className="flex items-center justify-between rounded-lg border border-dashed border-[#D4CDC2] px-3 py-2">
               <span>Mercado Pago</span>
               <StatusPill
@@ -156,6 +186,52 @@ export default function AdminGatewaysPage() {
               />
             </li>
           </ul>
+          {webhooks.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-[#D4CDC2] px-3 py-6 text-center text-sm text-[#8A827A]">
+              Nenhum webhook registrado ainda. Quando o PSP notificar, os eventos aparecem aqui.
+            </p>
+          ) : (
+            <div className="max-h-72 overflow-auto rounded-lg border border-[#E0D9CD]">
+              <table className="w-full text-left text-xs">
+                <thead className="sticky top-0 bg-[#F7F3EC] text-[10px] font-bold uppercase tracking-wide text-[#8A827A]">
+                  <tr>
+                    <th className="px-3 py-2">Quando</th>
+                    <th className="px-3 py-2">PSP</th>
+                    <th className="px-3 py-2">Status</th>
+                    <th className="px-3 py-2">Detalhe</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {webhooks.map((w) => (
+                    <tr key={w.id} className="border-t border-[#E0D9CD] bg-white">
+                      <td className="whitespace-nowrap px-3 py-2 text-[#8A827A]">
+                        {w.created_at
+                          ? new Date(w.created_at).toLocaleString("pt-BR")
+                          : "—"}
+                      </td>
+                      <td className="px-3 py-2 font-medium">{w.provider}</td>
+                      <td className="px-3 py-2">
+                        <StatusPill
+                          label={w.status}
+                          tone={
+                            w.status === "processed"
+                              ? "ok"
+                              : w.status === "error"
+                                ? "warn"
+                                : "off"
+                          }
+                        />
+                      </td>
+                      <td className="max-w-[280px] truncate px-3 py-2 text-[#8A827A]" title={w.detail || ""}>
+                        {w.topic ? `${w.topic} · ` : ""}
+                        {w.detail || w.external_id || "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </PanelSurface>
 
         <PanelSurface className="space-y-4 p-5">

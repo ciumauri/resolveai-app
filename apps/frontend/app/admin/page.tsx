@@ -14,15 +14,8 @@ import {
   adminGetStripe,
   adminListWithdrawals,
 } from "@/lib/api/services"
+import { recentMonthOptions } from "@/lib/csv"
 import { toast } from "@/lib/utils/toast"
-
-function monthLabel(year?: number, month?: number) {
-  const d =
-    year && month
-      ? new Date(year, month - 1, 1)
-      : new Date()
-  return d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
-}
 
 function FunnelRow({
   label,
@@ -52,7 +45,11 @@ function FunnelRow({
   )
 }
 
+const MONTHS = recentMonthOptions(12)
+
 export default function AdminDashboardPage() {
+  const [year, setYear] = useState(MONTHS[0].year)
+  const [month, setMonth] = useState(MONTHS[0].month)
   const [summary, setSummary] = useState<Awaited<ReturnType<typeof adminFinanceSummary>> | null>(
     null
   )
@@ -62,7 +59,7 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     Promise.all([
-      adminFinanceSummary(),
+      adminFinanceSummary({ year, month }),
       adminListWithdrawals().catch(() => ({ items: [], total: 0 })),
       adminGetMercadoPago().catch(() => null),
       adminGetStripe().catch(() => null),
@@ -91,7 +88,7 @@ export default function AdminDashboardPage() {
         )
       })
       .catch((e) => toast.error("Erro", { description: e.message }))
-  }, [])
+  }, [year, month])
 
   const funnel = summary?.funnel || {
     published: 0,
@@ -106,13 +103,33 @@ export default function AdminDashboardPage() {
   const referral = Number(summary?.total_referral_fee_brl || 0)
   const provider = Number(summary?.total_provider_net_brl || 0)
   const ledgerTotal = platform + referral + provider || 1
+  const periodKey = `${year}-${month}`
+  const periodLabel =
+    MONTHS.find((m) => m.year === year && m.month === month)?.label ||
+    `${month}/${year}`
 
   return (
     <>
       <PanelTopBar
-        title={`Operação · ${monthLabel(summary?.period_year, summary?.period_month)}`}
+        title={`Operação · ${periodLabel}`}
         actions={
           <>
+            <select
+              className="h-9 rounded-md border border-[#D4CDC2] bg-white px-2 text-sm capitalize"
+              value={periodKey}
+              onChange={(e) => {
+                const [y, m] = e.target.value.split("-").map(Number)
+                setYear(y)
+                setMonth(m)
+              }}
+              aria-label="Mês do dashboard"
+            >
+              {MONTHS.map((m) => (
+                <option key={`${m.year}-${m.month}`} value={`${m.year}-${m.month}`}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
             <StatusPill label={mpOk ? "MP · online" : "MP · off"} tone={mpOk ? "ok" : "off"} />
             <StatusPill
               label={stripeOk ? "Stripe · online" : "Stripe · off"}

@@ -13,6 +13,7 @@ from app.models.platform_payment_routing import PlatformPaymentRouting
 from app.models.withdrawal_request import WithdrawalRequest, WithdrawalRequestStatus
 from app.models.prestador_category import PrestadorCategory
 from app.models.service_request_notification import ServiceRequestNotification
+from app.models.webhook_event import WebhookEvent
 
 __all__ = [
     "Base",
@@ -39,4 +40,5 @@ __all__ = [
     "WithdrawalRequestStatus",
     "PrestadorCategory",
     "ServiceRequestNotification",
+    "WebhookEvent",
 ]

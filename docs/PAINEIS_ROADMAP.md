@@ -25,7 +25,7 @@ Web = só **GERENTE** e **ADMIN**. CONTRATANTE / PRESTADOR → app mobile.
 | `/admin/saques` | D2 | Filtro status, ref, notas, aprovar/recusar |
 | `/admin/cidades` | D3 | Criar, toggle, stats + GMV do mês |
 | `/admin/categorias` | D4 | Cards, editar, #prestadores, toggle |
-| `/admin/gateways` | D5 | Routing, credenciais, status + empty webhooks |
+| `/admin/gateways` | D5 | Routing, credenciais, status + log de webhooks |
 
 ### Gerente (`/gerente`)
 
@@ -77,22 +77,31 @@ Shell compartilhado: [`apps/frontend/components/panel-shell.tsx`](../apps/fronte
 
 ---
 
+## Nice-to-haves pós-3b (feitos)
+
+- [x] **Seletor de mês** no dashboard e GMV de cidades (`year`/`month`).
+- [x] **Export CSV** client-side em pedidos, saques e usuários.
+- [x] **Admin vincula prestador ↔ categorias** (`GET/PUT /api/admin/users/{id}/categories`).
+- [x] **Log de webhooks PSP** (`webhook_events` + `GET /api/admin/webhooks` no painel Gateways).
+
+---
+
 ## Fora de escopo da 3b
 
 | Tema | Onde |
 |------|------|
 | Multi-cidade real (2ª praça operacional) | Fase **5** |
 | Split automático no PSP / Connect | Decisão travada: ledger + saque manual |
-| Export CSV | Nice-to-have pós-3b |
 | Chat, avaliação, disputa, agenda | Fase posterior (estudo §5) |
 
 ---
 
 ## Ordem sugerida de execução
 
-1. **3b.1** (requisito explícito do estudo)
-2. **3b.2** (corrige risco operacional de métrica all-time rotulada como “mês”)
-3. **3b.3** (gerente atrás do admin em UI)
-4. **3b.4** (polish admin restante)
+1. **3b.1** (requisito explícito do estudo) — feito
+2. **3b.2** (métricas “do mês”) — feito
+3. **3b.3** (gerente C1–C3) — feito
+4. **3b.4** (polish admin) — feito
+5. Nice-to-haves pós-3b (mês / CSV / categorias admin / webhooks) — feito
 
 Atualizar checkboxes neste arquivo conforme as tasks forem concluídas.

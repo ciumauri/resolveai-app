@@ -366,3 +366,32 @@ export const adminPutPaymentRouting = (body: {
   pix_provider?: string
   card_provider?: string
 }) => api("/api/admin/payment-routing", { method: "PUT", body: JSON.stringify(body) })
+
+export const adminGetPrestadorCategories = (userId: string) =>
+  api<string[]>(`/api/admin/users/${userId}/categories`)
+export const adminPutPrestadorCategories = (userId: string, category_ids: string[]) =>
+  api<string[]>(`/api/admin/users/${userId}/categories`, {
+    method: "PUT",
+    body: JSON.stringify({ category_ids }),
+  })
+
+export const adminListWebhooks = (params?: { skip?: number; limit?: number }) => {
+  const q = new URLSearchParams()
+  if (params?.skip != null) q.set("skip", String(params.skip))
+  if (params?.limit != null) q.set("limit", String(params.limit))
+  const qs = q.toString()
+  return api<{
+    items: Array<{
+      id: string
+      provider: string
+      topic: string | null
+      external_id: string | null
+      status: string
+      detail: string | null
+      http_status: number | null
+      payload_preview: string | null
+      created_at: string | null
+    }>
+    total: number
+  }>(`/api/admin/webhooks${qs ? `?${qs}` : ""}`)
+}

@@ -9,12 +9,17 @@ import {
 } from "@/components/panel-shell"
 import {
   adminCreateGerente,
+  adminGetPrestadorCategories,
+  adminListCategories,
   adminListUsers,
   adminPatchUser,
   adminPromoteGerente,
+  adminPutPrestadorCategories,
   adminRegenerateReferralCode,
   type AdminUser,
+  type Category,
 } from "@/lib/api/services"
+import { downloadCsv } from "@/lib/csv"
 import { toast } from "@/lib/utils/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -30,6 +35,10 @@ export default function AdminUsuariosPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [busy, setBusy] = useState(false)
+  const [allCategories, setAllCategories] = useState<Category[]>([])
+  const [catUser, setCatUser] = useState<AdminUser | null>(null)
+  const [selectedCats, setSelectedCats] = useState<string[]>([])
+  const [savingCats, setSavingCats] = useState(false)
 
   const load = (opts?: { role?: string; search_email?: string }) =>
     adminListUsers({
@@ -44,9 +53,22 @@ export default function AdminUsuariosPage() {
 
   useEffect(() => {
     load({ role })
+    adminListCategories()
+      .then(setAllCategories)
+      .catch(() => setAllCategories([]))
   }, [role])
 
   const refresh = () => load({ role, search_email: search.trim() || undefined })
+
+  const openCategories = async (u: AdminUser) => {
+    try {
+      const ids = await adminGetPrestadorCategories(u.id)
+      setSelectedCats(ids.map(String))
+      setCatUser(u)
+    } catch (e) {
+      toast.error("Erro", { description: e instanceof Error ? e.message : "Falha" })
+    }
+  }
 
   return (
     <>
@@ -54,11 +76,34 @@ export default function AdminUsuariosPage() {
         title="Usuários"
         subtitle={`${total} cadastrados na plataforma`}
         actions={
-          creating ? null : (
-            <Button className="bg-brand hover:bg-brand-hover" onClick={() => setCreating(true)}>
-              + Novo gerente
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              className="border-[#D4CDC2] bg-white"
+              disabled={items.length === 0}
+              onClick={() =>
+                downloadCsv(
+                  `usuarios-${new Date().toISOString().slice(0, 10)}.csv`,
+                  ["id", "email", "papel", "codigo", "bloqueado", "criado_em"],
+                  items.map((u) => [
+                    u.id,
+                    u.email,
+                    u.role,
+                    u.referral_code || "",
+                    u.is_blocked ? "sim" : "nao",
+                    u.created_at,
+                  ])
+                )
+              }
+            >
+              Exportar CSV
             </Button>
-          )
+            {creating ? null : (
+              <Button className="bg-brand hover:bg-brand-hover" onClick={() => setCreating(true)}>
+                + Novo gerente
+              </Button>
+            )}
+          </div>
         }
       />
 
@@ -122,6 +167,72 @@ export default function AdminUsuariosPage() {
             Cancelar
           </Button>
         </form>
+      )}
+
+      {catUser && (
+        <PanelSurface className="mb-4 space-y-3 p-5">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg font-extrabold">Categorias · {catUser.email}</h2>
+              <p className="text-xs text-[#8A827A]">
+                Define em quais demandas o prestador entra no matching
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-[#D4CDC2] bg-white"
+              onClick={() => setCatUser(null)}
+            >
+              Fechar
+            </Button>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {allCategories
+              .filter((c) => c.active !== false)
+              .map((c) => {
+                const checked = selectedCats.includes(c.id)
+                return (
+                  <label
+                    key={c.id}
+                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#E0D9CD] bg-white px-3 py-2 text-sm"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() =>
+                        setSelectedCats((prev) =>
+                          checked ? prev.filter((id) => id !== c.id) : [...prev, c.id]
+                        )
+                      }
+                    />
+                    <span>{c.name}</span>
+                  </label>
+                )
+              })}
+          </div>
+          {allCategories.filter((c) => c.active !== false).length === 0 && (
+            <p className="text-sm text-[#8A827A]">Nenhuma categoria ativa.</p>
+          )}
+          <Button
+            className="bg-brand hover:bg-brand-hover"
+            disabled={savingCats}
+            onClick={async () => {
+              setSavingCats(true)
+              try {
+                await adminPutPrestadorCategories(catUser.id, selectedCats)
+                toast.success("Categorias atualizadas")
+                setCatUser(null)
+              } catch (e) {
+                toast.error("Erro", { description: e instanceof Error ? e.message : "Falha" })
+              } finally {
+                setSavingCats(false)
+              }
+            }}
+          >
+            {savingCats ? "Salvando…" : "Salvar categorias"}
+          </Button>
+        </PanelSurface>
       )}
 
       <form
@@ -203,6 +314,16 @@ export default function AdminUsuariosPage() {
                 </td>
                 <td className="px-5 py-4">
                   <div className="flex flex-wrap gap-2">
+                    {u.role === "PRESTADOR" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-[#D4CDC2] bg-white"
+                        onClick={() => openCategories(u)}
+                      >
+                        Categorias
+                      </Button>
+                    )}
                     {u.role === "CONTRATANTE" && (
                       <Button
                         size="sm"

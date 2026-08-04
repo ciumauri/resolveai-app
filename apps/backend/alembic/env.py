@@ -21,6 +21,7 @@ from app.models import (  # noqa: F401 — register metadata
     WithdrawalRequest,
     PrestadorCategory,
     ServiceRequestNotification,
+    WebhookEvent,
 )
 
 config = context.config

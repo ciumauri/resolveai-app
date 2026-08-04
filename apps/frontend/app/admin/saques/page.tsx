@@ -9,6 +9,7 @@ import {
   initialsFromEmail,
 } from "@/components/panel-shell"
 import { adminListWithdrawals, adminPatchWithdrawal } from "@/lib/api/services"
+import { downloadCsv } from "@/lib/csv"
 import { toast } from "@/lib/utils/toast"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -45,7 +46,7 @@ export default function AdminSaquesPage() {
         title="Solicitações de saque"
         subtitle="Aprovação manual · transferência PIX pela conta da plataforma"
         actions={
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
                 ["PENDING", "Pendentes"],
@@ -69,6 +70,31 @@ export default function AdminSaquesPage() {
                 {value === "PENDING" && total > 0 && filter === "PENDING" ? ` · ${total}` : ""}
               </button>
             ))}
+            <Button
+              variant="outline"
+              size="sm"
+              className="ml-1 border-[#D4CDC2] bg-white"
+              disabled={items.length === 0}
+              onClick={() =>
+                downloadCsv(
+                  `saques-${new Date().toISOString().slice(0, 10)}.csv`,
+                  ["id", "email", "papel", "pix", "valor", "ref", "status", "notas", "criado_em"],
+                  items.map((w) => [
+                    w.id,
+                    w.user_email,
+                    w.user_role || "",
+                    w.pix_key_snapshot,
+                    w.amount_brl,
+                    w.ref || "",
+                    w.status,
+                    w.admin_notes || "",
+                    w.created_at,
+                  ])
+                )
+              }
+            >
+              CSV
+            </Button>
           </div>
         }
       />

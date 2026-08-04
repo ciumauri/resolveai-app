@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react"
 import { PanelSurface, PanelTopBar, brl } from "@/components/panel-shell"
 import { adminListOrders } from "@/lib/api/services"
+import { downloadCsv } from "@/lib/csv"
 import { toast } from "@/lib/utils/toast"
+import { Button } from "@/components/ui/button"
 
 export default function AdminPedidosPage() {
   const [items, setItems] = useState<Awaited<ReturnType<typeof adminListOrders>>["items"]>([])
@@ -23,6 +25,42 @@ export default function AdminPedidosPage() {
       <PanelTopBar
         title="Pedidos"
         subtitle={`${total} pagos · split 10 / 10 / 80`}
+        actions={
+          <Button
+            variant="outline"
+            className="border-[#D4CDC2] bg-white"
+            disabled={items.length === 0}
+            onClick={() =>
+              downloadCsv(
+                `pedidos-${new Date().toISOString().slice(0, 10)}.csv`,
+                [
+                  "id",
+                  "contratante",
+                  "prestador",
+                  "bruto",
+                  "plataforma",
+                  "indicacao",
+                  "liquido",
+                  "pago_em",
+                  "psp",
+                ],
+                items.map((o) => [
+                  o.id,
+                  o.contratante_email,
+                  o.prestador_email,
+                  o.gross_amount,
+                  o.platform_fee,
+                  o.referral_fee,
+                  o.provider_net,
+                  o.paid_at || "",
+                  o.psp_provider || "",
+                ])
+              )
+            }
+          >
+            Exportar CSV
+          </Button>
+        }
       />
 
       <PanelSurface className="overflow-hidden">

@@ -279,3 +279,54 @@ def admin_patch_category(
         description=data.description,
         active=data.active,
     )
+
+
+# --- Prestador ↔ categorias + webhooks ---
+
+
+class PrestadorCategoriesBody(BaseModel):
+    category_ids: list[UUID] = Field(default_factory=list)
+
+
+@router.get("/users/{user_id}/categories", response_model=list[UUID], summary="Categorias do prestador")
+def admin_get_prestador_categories(
+    user_id: UUID,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.models.user import UserRole
+    from app.services import matching_service
+
+    user = db.get(User, user_id)
+    if not user or user.role != UserRole.PRESTADOR:
+        raise HTTPException(status_code=404, detail="Prestador não encontrado")
+    return matching_service.list_prestador_category_ids(db, user_id)
+
+
+@router.put("/users/{user_id}/categories", response_model=list[UUID], summary="Vincular categorias ao prestador")
+def admin_put_prestador_categories(
+    user_id: UUID,
+    data: PrestadorCategoriesBody,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.models.user import UserRole
+    from app.services import matching_service
+
+    user = db.get(User, user_id)
+    if not user or user.role != UserRole.PRESTADOR:
+        raise HTTPException(status_code=404, detail="Prestador não encontrado")
+    return matching_service.set_prestador_categories(db, user, data.category_ids)
+
+
+@router.get("/webhooks", response_model=dict, summary="Log de webhooks PSP")
+def admin_list_webhooks(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.services import webhook_log_service
+
+    items, total = webhook_log_service.list_webhook_events(db, skip=skip, limit=limit)
+    return {"items": items, "total": total, "skip": skip, "limit": limit}

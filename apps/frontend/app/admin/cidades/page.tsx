@@ -3,10 +3,13 @@
 import { useEffect, useState } from "react"
 import { PanelSurface, PanelTopBar, brl } from "@/components/panel-shell"
 import { adminCreateCity, adminListCities, adminPatchCity, type City } from "@/lib/api/services"
+import { recentMonthOptions } from "@/lib/csv"
 import { toast } from "@/lib/utils/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+
+const MONTHS = recentMonthOptions(12)
 
 function cityAbbr(city: City) {
   const parts = city.name.split(/\s+/).filter(Boolean)
@@ -18,27 +21,51 @@ export default function AdminCidadesPage() {
   const [items, setItems] = useState<City[]>([])
   const [name, setName] = useState("")
   const [creating, setCreating] = useState(false)
+  const [year, setYear] = useState(MONTHS[0].year)
+  const [month, setMonth] = useState(MONTHS[0].month)
 
-  const load = () =>
-    adminListCities()
+  const load = (y = year, m = month) =>
+    adminListCities({ year: y, month: m })
       .then(setItems)
       .catch((e) => toast.error("Erro", { description: e.message }))
 
   useEffect(() => {
-    load()
-  }, [])
+    load(year, month)
+  }, [year, month])
+
+  const periodKey = `${year}-${month}`
+  const periodLabel =
+    MONTHS.find((m) => m.year === year && m.month === month)?.label || `${month}/${year}`
 
   return (
     <>
       <PanelTopBar
         title="Cidades"
-        subtitle="Ativar uma cidade libera cadastro de prestador e pedidos naquela praça · GMV = mês corrente (America/Sao_Paulo)"
+        subtitle={`Ativar uma cidade libera cadastro · GMV = ${periodLabel} (America/Sao_Paulo)`}
         actions={
-          creating ? null : (
-            <Button className="bg-brand hover:bg-brand-hover" onClick={() => setCreating(true)}>
-              + Nova cidade
-            </Button>
-          )
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              className="h-9 rounded-md border border-[#D4CDC2] bg-white px-2 text-sm capitalize"
+              value={periodKey}
+              onChange={(e) => {
+                const [y, m] = e.target.value.split("-").map(Number)
+                setYear(y)
+                setMonth(m)
+              }}
+              aria-label="Mês do GMV"
+            >
+              {MONTHS.map((m) => (
+                <option key={`${m.year}-${m.month}`} value={`${m.year}-${m.month}`}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+            {creating ? null : (
+              <Button className="bg-brand hover:bg-brand-hover" onClick={() => setCreating(true)}>
+                + Nova cidade
+              </Button>
+            )}
+          </div>
         }
       />
 
