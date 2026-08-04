@@ -8,20 +8,23 @@ Produto e repositório **independentes** do Registraaê. A base técnica (auth, 
 ## Documentação
 
 - [Estudo de produto (Fase 0)](docs/ESTUDO_PRODUTO.md)
+- [Roadmap dos painéis Admin / Gerente (Fase 3b)](docs/PAINEIS_ROADMAP.md)
+- Design hi-fi: `docs/Design do projeto de matching híbrido/`
 - Migrations: `apps/backend/alembic/README_RESOLVEAI.md`
 
 ## Stack
 
 | Camada | Tech |
 |--------|------|
-| Web | Next.js (`apps/frontend`) |
+| Web | Next.js (`apps/frontend`) — painéis GERENTE / ADMIN |
 | API | FastAPI (`apps/backend`) |
-| Mobile | Placeholder Expo (`apps/mobile`) — Fase 4 |
+| Mobile | Expo (`apps/mobile`) — CONTRATANTE / PRESTADOR |
 | DB | PostgreSQL |
 
 ## Fase atual
 
-**Fase 2 (MVP web):** cidades/categorias, solicitação → orçamento → aceite → pagamento manual + ledger 10/10/80, código de indicação, carteiras.
+**3b (painéis v2)** em paralelo com **4 (mobile Expo)**.  
+MVP de domínio/split (Fase 2) e painéis mínimos (Fase 3) já entregues. Detalhe das tasks: [PAINEIS_ROADMAP.md](docs/PAINEIS_ROADMAP.md).
 
 ## Subir local
 
@@ -38,6 +41,9 @@ uvicorn app.main:app --reload --port 8000
 
 # Web (outro terminal)
 cd ../.. && pnpm install && pnpm dev:frontend
+
+# Mobile (outro terminal)
+cd apps/mobile && npm install && npm start
 ```
 
-Fluxo de teste: cadastre gerente (ou use seed) → copie código → cadastre prestador com código + Foz → contratante solicita → prestador orça → contratante aceita e paga.
+Fluxo de teste: use seed (admin/gerente) no painel web → cadastre prestador no mobile com código + Foz → contratante solicita → prestador orça → contratante aceita e paga.

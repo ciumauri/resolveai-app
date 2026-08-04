@@ -128,9 +128,11 @@ O que se herda é o **esqueleto de plataforma**: auth, pagamentos MP/Stripe, Doc
 | **CONTRATANTE** | Solicita serviço, confirma orçamento, paga na plataforma |
 | **PRESTADOR** | Cadastro só com código; atende demandas da(s) cidade(s); recebe 80% |
 | **GERENTE** | Gera código de indicação; acompanha rede; recebe 10% vitalício |
-| **ADMIN** | Cidades, categorias, usuários, saques, gateways, operação |
+| **ADMIN** | Cidades, categorias, usuários (incl. criar/promover gerentes), saques, gateways, operação |
 
 Um usuário pode ter um role principal no MVP. Evolução (multi-role) fica fora da Fase 1.
+
+Web = painel interno (GERENTE + ADMIN). CONTRATANTE e PRESTADOR usam o app mobile. Detalhe do backlog de painéis: [PAINEIS_ROADMAP.md](./PAINEIS_ROADMAP.md).
 
 ---
 
@@ -191,7 +193,7 @@ def split_service_gross(gross: Decimal, platform_pct: Decimal, referral_pct: Dec
 2. Cadastro de prestador exige código válido e ativo.
 3. Persistência: `users.referred_by_user_id` → gerente; **imutável** após criação.
 4. Todo `ServiceOrder` PAID do prestador gera crédito de indicação para esse gerente.
-5. Admin pode criar gerentes e (opcionalmente) regenerar códigos; não transferir histórico de indicação no MVP.
+5. Admin pode criar gerentes e (opcionalmente) regenerar códigos; não transferir histórico de indicação no MVP. **Requisito explícito** — na Fase 3 o admin lista/bloqueia usuários; criar/promover gerente + regenerar código entra na **Fase 3b** (ver [PAINEIS_ROADMAP.md](./PAINEIS_ROADMAP.md)).
 
 Contrato de produto: a comissão de 10% é sobre o **prestador indicado**, não sobre o contratante.
 
@@ -336,11 +338,14 @@ Não desenvolver em cima do repositório do Registraaê em produção.
 |------|---------|--------------------|
 | **0a** | Repo `resolveai-app` criado | ✅ |
 | **0b** | Este estudo (`docs/ESTUDO_PRODUTO.md`) | ✅ |
-| **1** | Skeleton + strip + rebrand | ✅ (parcial — Alembic inicial e domínio de serviço na Fase 2) |
-| **2** | Domínio + pagamento + split | ✅ MVP web (pay-manual + ledger 10/10/80); PIX PSP na evolução |
-| **3** | Painéis web | ✅ Admin financeiro/saques, gerente rede/comissões, carteira+saque, PIX MP |
-| **4** | Mobile Expo | Fluxos principais no app |
+| **1** | Skeleton + strip + rebrand | ✅ |
+| **2** | Domínio + pagamento + split | ✅ MVP (pay-manual + ledger 10/10/80); PIX PSP na evolução |
+| **3** | Painéis web (MVP) | ✅ Shell admin/gerente; D1–D5 + C1–C4 + carteira; web só GERENTE/ADMIN |
+| **3b** | Painéis v2 | Gaps de produto (§8 item 5) + fidelidade ao hi-fi C1–C4/D1–D5 — ver [PAINEIS_ROADMAP.md](./PAINEIS_ROADMAP.md) |
+| **4** | Mobile Expo | Fluxos A/B no app (em paralelo à 3b) |
 | **5** | Multi-cidade | Ativar segunda cidade sem redeploy de schema |
+
+Critério visual da **3b:** telas C1–C4 e D1–D5 em [`docs/Design do projeto de matching híbrido/Resolveai App.dc.html`](./Design%20do%20projeto%20de%20matching%20híbrido/Resolveai%20App.dc.html) são aceitação de UI (não só referência opcional).
 
 ---
 
@@ -353,14 +358,15 @@ Não desenvolver em cima do repositório do Registraaê em produção.
 | Comissão sobre contratante | Não no MVP |
 | Multi-tenant white-label | Não; uma plataforma, várias cidades |
 | Mobile stack | Expo / React Native |
+| Web vs mobile | Web = painéis GERENTE/ADMIN; A/B no Expo |
 | Nome | resolveai-app |
 
 ---
 
 ## 17. Próximo passo imediato
 
-**Fase 1:** montar skeleton monorepo neste repositório com cópia seletiva (auth, payments, Docker, UI kit), strip de foto/evento e rebrand resolveai-app.
+**Fase 3b:** fechar gaps do painel (criar/promover gerente, métricas “do mês” honestas, fidelidade gerente C1–C3 e polish admin) conforme [PAINEIS_ROADMAP.md](./PAINEIS_ROADMAP.md). Em paralelo, consolidar **Fase 4** (mobile Expo).
 
 ---
 
-*Documento gerado na abertura do projeto resolveai-app. Fonte de análise: photo-events-platform (Registraaê).*
+*Documento gerado na abertura do projeto resolveai-app. Fonte de análise: photo-events-platform (Registraaê). Atualizado com status pós-Fase 3 e backlog 3b.*
