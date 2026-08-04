@@ -188,28 +188,69 @@ def gerente_network(db: Session, gerente: User) -> dict:
             )
         ).all()
     )
-    prestador_ids = [p.id for p in prestadores]
     commissions = []
     total_commission = Decimal("0")
-    if prestador_ids:
-        orders = db.scalars(
-            select(ServiceOrder).where(
-                ServiceOrder.referred_by_user_id == gerente.id,
-                ServiceOrder.payment_status == ServiceOrderPaymentStatus.PAID.value,
-            )
-        ).all()
-        for o in orders:
-            total_commission += Decimal(str(o.referral_fee))
-            prestador = db.get(User, o.prestador_id)
-            commissions.append(
-                {
-                    "order_id": str(o.id),
-                    "prestador_email": prestador.email if prestador else None,
-                    "referral_fee": str(o.referral_fee),
-                    "gross_amount": str(o.gross_amount),
-                    "paid_at": o.paid_at.isoformat() if o.paid_at else None,
-                }
-            )
+    stats_by_prestador: dict[str, dict] = {
+        str(p.id): {"jobs": 0, "commission": Decimal("0"), "gross": Decimal("0")} for p in prestadores
+    }
+    orders = db.scalars(
+        select(ServiceOrder).where(
+            ServiceOrder.referred_by_user_id == gerente.id,
+            ServiceOrder.payment_status == ServiceOrderPaymentStatus.PAID.value,
+        )
+    ).all()
+    for o in orders:
+        total_commission += Decimal(str(o.referral_fee))
+        prestador = db.get(User, o.prestador_id)
+        pid = str(o.prestador_id)
+        if pid in stats_by_prestador:
+            stats_by_prestador[pid]["jobs"] += 1
+            stats_by_prestador[pid]["commission"] += Decimal(str(o.referral_fee))
+            stats_by_prestador[pid]["gross"] += Decimal(str(o.gross_amount))
+        commissions.append(
+            {
+                "order_id": str(o.id),
+                "prestador_id": pid,
+                "prestador_email": prestador.email if prestador else None,
+                "referral_fee": str(o.referral_fee),
+                "gross_amount": str(o.gross_amount),
+                "paid_at": o.paid_at.isoformat() if o.paid_at else None,
+                "status": "creditado",
+            }
+        )
+
+    # série últimos 6 meses (calendário BR) para gráfico C1
+    _, _, y_now, m_now = month_bounds()
+    from datetime import datetime
+
+    series = []
+    for i in range(5, -1, -1):
+        m = m_now - i
+        y = y_now
+        while m <= 0:
+            m += 12
+            y -= 1
+        s, e, yy, mm = month_bounds(y, m)
+        total_m = Decimal("0")
+        for c in commissions:
+            if not c["paid_at"]:
+                continue
+            paid = datetime.fromisoformat(c["paid_at"].replace("Z", "+00:00"))
+            if s <= paid < e:
+                total_m += Decimal(c["referral_fee"])
+        series.append(
+            {
+                "year": yy,
+                "month": mm,
+                "label": ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][
+                    mm - 1
+                ],
+                "commission_brl": str(total_m.quantize(Decimal("0.01"))),
+            }
+        )
+
+    ativos = sum(1 for s in stats_by_prestador.values() if s["jobs"] > 0)
+
     return {
         "prestadores": [
             {
@@ -217,10 +258,18 @@ def gerente_network(db: Session, gerente: User) -> dict:
                 "email": p.email,
                 "city_id": str(p.city_id) if p.city_id else None,
                 "created_at": p.created_at.isoformat() if p.created_at else None,
+                "paid_jobs": int(stats_by_prestador[str(p.id)]["jobs"]),
+                "commission_brl": str(
+                    stats_by_prestador[str(p.id)]["commission"].quantize(Decimal("0.01"))
+                ),
+                "gross_brl": str(stats_by_prestador[str(p.id)]["gross"].quantize(Decimal("0.01"))),
+                "status": "ativo" if stats_by_prestador[str(p.id)]["jobs"] > 0 else "indicado",
             }
             for p in prestadores
         ],
         "commissions": commissions,
         "total_commission_brl": str(total_commission.quantize(Decimal("0.01"))),
         "prestadores_count": len(prestadores),
+        "ativos_count": ativos,
+        "commission_series": series,
     }

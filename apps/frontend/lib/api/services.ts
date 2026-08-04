@@ -167,16 +167,34 @@ export const getMyWallet = () =>
   api<{ balance_available: string | number; balance_pending: string | number }>("/api/me/wallet")
 export const getMyNetwork = () =>
   api<{
-    prestadores: Array<{ id: string; email: string; city_id?: string | null; created_at?: string | null }>
+    prestadores: Array<{
+      id: string
+      email: string
+      city_id?: string | null
+      created_at?: string | null
+      paid_jobs?: number
+      commission_brl?: string
+      gross_brl?: string
+      status?: string
+    }>
     commissions: Array<{
       order_id: string
+      prestador_id?: string
       prestador_email?: string | null
       referral_fee: string
       gross_amount: string
       paid_at?: string | null
+      status?: string
     }>
     total_commission_brl: string
     prestadores_count: number
+    ativos_count?: number
+    commission_series?: Array<{
+      year: number
+      month: number
+      label: string
+      commission_brl: string
+    }>
   }>("/api/me/network")
 export const createWithdrawal = (amount: number) =>
   api<{ id: string; amount_brl: string; status: string }>("/api/me/withdrawals", {

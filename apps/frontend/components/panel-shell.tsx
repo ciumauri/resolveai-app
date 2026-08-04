@@ -4,9 +4,10 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useState, type ReactNode } from "react"
 import { useAuth } from "@/lib/contexts/auth-context"
-import { getMyReferralCode } from "@/lib/api/services"
+import { getMyInvite, getMyReferralCode } from "@/lib/api/services"
 import { cn } from "@/lib/utils"
 import { LogOut } from "lucide-react"
+import { toast } from "@/lib/utils/toast"
 
 export type NavItem = { href: string; label: string; badge?: number }
 
@@ -216,12 +217,26 @@ export function PanelShell({ children, role, nav }: PanelShellProps) {
               Seu código
             </p>
             <p className="font-display text-xl font-black tracking-[0.16em]">{code || "…"}</p>
-            <Link
-              href="/gerente/convidar"
-              className="mt-2 block text-xs text-cream/65 hover:text-cream"
+            <button
+              type="button"
+              className="mt-2 block text-left text-xs text-cream/65 hover:text-cream"
+              onClick={async () => {
+                try {
+                  const inv = await getMyInvite()
+                  const link =
+                    inv.message.match(/https?:\/\/\S+/)?.[0] ||
+                    `${typeof window !== "undefined" ? window.location.origin : ""}/entrar?codigo=${inv.code}`
+                  await navigator.clipboard.writeText(link)
+                  toast.success("Link copiado")
+                } catch (e) {
+                  toast.error("Erro", {
+                    description: e instanceof Error ? e.message : "Não foi possível copiar",
+                  })
+                }
+              }}
             >
               Copiar link ↗
-            </Link>
+            </button>
           </div>
         )}
 

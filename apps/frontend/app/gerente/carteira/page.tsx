@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { PanelTopBar } from "@/components/panel-shell"
+import { PanelSurface, PanelTopBar, brl } from "@/components/panel-shell"
 import { createWithdrawal, getMyWallet, listMyWithdrawals } from "@/lib/api/services"
 import { updatePayoutProfile } from "@/lib/api/auth"
 import { useAuth } from "@/lib/contexts/auth-context"
@@ -37,10 +37,10 @@ export default function GerenteCarteiraPage() {
       <PanelTopBar title="Carteira" subtitle="Saldo e saques PIX" />
 
       <div className="grid gap-4 md:grid-cols-2">
-        <section className="resolve-card !rounded-[14px] space-y-3 p-5">
+        <PanelSurface className="space-y-3 p-5">
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">Saldo</p>
-          <p className="font-display text-3xl font-black">R$ {available}</p>
-          <p className="text-sm text-[#8A827A]">Pendente em saque: R$ {pending}</p>
+          <p className="font-display text-3xl font-black">{brl(available)}</p>
+          <p className="text-sm text-[#8A827A]">Pendente em saque: {brl(pending)}</p>
           <div className="space-y-2 pt-2">
             <Label>Valor do saque</Label>
             <Input
@@ -49,6 +49,7 @@ export default function GerenteCarteiraPage() {
               min="1"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
+              className="border-[#D4CDC2] bg-white"
             />
             <Button
               className="bg-forest"
@@ -67,16 +68,21 @@ export default function GerenteCarteiraPage() {
               Solicitar saque PIX
             </Button>
           </div>
-        </section>
+        </PanelSurface>
 
-        <section className="resolve-card !rounded-[14px] space-y-3 p-5">
+        <PanelSurface className="space-y-3 p-5">
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">
             Chave PIX
           </p>
-          <Input value={pixKey} onChange={(e) => setPixKey(e.target.value)} placeholder="sua-chave" />
+          <Input
+            value={pixKey}
+            onChange={(e) => setPixKey(e.target.value)}
+            placeholder="sua-chave"
+            className="border-[#D4CDC2] bg-white"
+          />
           <Button
             variant="outline"
-            className="border-ink"
+            className="border-ink bg-white"
             onClick={async () => {
               try {
                 await updatePayoutProfile({ payout_pix_key: pixKey, payout_pix_key_type: "random" })
@@ -89,23 +95,23 @@ export default function GerenteCarteiraPage() {
           >
             Salvar PIX
           </Button>
-        </section>
+        </PanelSurface>
 
-        <section className="resolve-card !rounded-[14px] p-5 md:col-span-2">
+        <PanelSurface className="p-5 md:col-span-2">
           <h2 className="font-display mb-3 text-lg font-extrabold">Histórico de saques</h2>
           {withdrawals.map((w) => (
             <div
               key={w.id}
               className="flex justify-between border-b border-[#E0D9CD] py-2.5 text-sm last:border-0"
             >
-              <span>R$ {Number(w.amount_brl).toFixed(2)}</span>
+              <span>{brl(w.amount_brl)}</span>
               <span className="text-[#8A827A]">{w.status}</span>
             </div>
           ))}
           {withdrawals.length === 0 && (
             <p className="text-sm text-[#8A827A]">Nenhum saque ainda.</p>
           )}
-        </section>
+        </PanelSurface>
       </div>
     </>
   )

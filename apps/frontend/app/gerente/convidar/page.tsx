@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { PanelTopBar } from "@/components/panel-shell"
+import { PanelSurface, PanelTopBar } from "@/components/panel-shell"
 import { getMyInvite } from "@/lib/api/services"
 import { toast } from "@/lib/utils/toast"
 import { Button } from "@/components/ui/button"
@@ -23,16 +23,16 @@ export default function GerenteConvidarPage() {
 
   return (
     <>
-      <PanelTopBar title="Convidar prestador" subtitle="WhatsApp + código" />
+      <PanelTopBar title="Convidar prestador" subtitle="WhatsApp + código de indicação" />
 
       <div className="mx-auto max-w-xl space-y-4">
-        <section className="resolve-card !rounded-[14px] space-y-3 p-6">
+        <PanelSurface className="space-y-3 p-6">
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">Código</p>
           <p className="font-display text-4xl font-black tracking-[0.16em]">{code || "…"}</p>
           <Button
             type="button"
             variant="outline"
-            className="border-ink"
+            className="border-ink bg-white"
             onClick={() => {
               if (code) {
                 void navigator.clipboard.writeText(code)
@@ -42,9 +42,9 @@ export default function GerenteConvidarPage() {
           >
             Copiar código
           </Button>
-        </section>
+        </PanelSurface>
 
-        <section className="resolve-card !rounded-[14px] space-y-3 p-6">
+        <PanelSurface className="space-y-3 p-6">
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">
             Mensagem
           </p>
@@ -53,7 +53,7 @@ export default function GerenteConvidarPage() {
             <Button
               type="button"
               variant="outline"
-              className="border-ink"
+              className="border-ink bg-white"
               onClick={() => {
                 if (message) {
                   void navigator.clipboard.writeText(message)
@@ -63,6 +63,22 @@ export default function GerenteConvidarPage() {
             >
               Copiar texto
             </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="border-ink bg-white"
+              onClick={() => {
+                const link =
+                  message.match(/https?:\/\/\S+/)?.[0] ||
+                  (code ? `${window.location.origin}/entrar?codigo=${code}` : "")
+                if (link) {
+                  void navigator.clipboard.writeText(link)
+                  toast.success("Link copiado")
+                }
+              }}
+            >
+              Copiar link
+            </Button>
             {whatsapp && (
               <Button asChild className="bg-forest hover:bg-forest/90">
                 <a href={whatsapp} target="_blank" rel="noreferrer">
@@ -71,7 +87,7 @@ export default function GerenteConvidarPage() {
               </Button>
             )}
           </div>
-        </section>
+        </PanelSurface>
       </div>
     </>
   )

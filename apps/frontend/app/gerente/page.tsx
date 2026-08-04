@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { PanelTopBar } from "@/components/panel-shell"
+import { PanelSurface, PanelTopBar, brl, initialsFromEmail } from "@/components/panel-shell"
 import { getMyNetwork, getMyWallet } from "@/lib/api/services"
 import { toast } from "@/lib/utils/toast"
 import { useAuth } from "@/lib/contexts/auth-context"
@@ -22,12 +22,17 @@ export default function GerenteHomePage() {
   }, [])
 
   const name = user?.email?.split("@")[0] || "Gerente"
-  const paidJobs = network?.commissions.length ?? 0
+  const series = network?.commission_series || []
+  const maxSeries = Math.max(...series.map((s) => Number(s.commission_brl) || 0), 1)
+  const monthCommission = series.length ? Number(series[series.length - 1].commission_brl) : 0
+  const top = [...(network?.prestadores || [])]
+    .sort((a, b) => Number(b.commission_brl || 0) - Number(a.commission_brl || 0))
+    .slice(0, 5)
 
   return (
     <>
       <PanelTopBar
-        subtitle="Foz do Iguaçu"
+        subtitle="Rede de indicação"
         title={name}
         actions={
           <Link
@@ -42,85 +47,95 @@ export default function GerenteHomePage() {
       <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-[14px] bg-ink p-[18px] text-cream">
           <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-brand">
-            Comissão total
+            Comissão do mês
           </p>
-          <p className="font-display text-[32px] font-black tracking-tight">
-            R$ {network?.total_commission_brl ?? "0.00"}
-          </p>
-          <p className="mt-1.5 text-xs text-cream/65">acumulado na rede</p>
+          <p className="font-display text-[32px] font-black tracking-tight">{brl(monthCommission)}</p>
+          <p className="mt-1.5 text-xs text-cream/65">mês corrente · 10%</p>
         </div>
-        <div className="resolve-card !rounded-[14px] p-[18px]">
+        <PanelSurface className="p-[18px]">
           <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">
-            Prestadores indicados
+            Indicados
           </p>
           <p className="font-display text-[32px] font-black tracking-tight">
             {network?.prestadores_count ?? 0}
           </p>
-          <p className="mt-1.5 text-xs text-[#8A827A]">na sua rede</p>
-        </div>
-        <div className="resolve-card !rounded-[14px] p-[18px]">
-          <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">
-            Serviços pagos
+          <p className="mt-1.5 text-xs text-[#8A827A]">
+            {network?.ativos_count ?? 0} ativos com job pago
           </p>
-          <p className="font-display text-[32px] font-black tracking-tight">{paidJobs}</p>
-          <p className="mt-1.5 text-xs text-[#8A827A]">comissões geradas</p>
-        </div>
-        <div className="resolve-card !rounded-[14px] p-[18px]">
+        </PanelSurface>
+        <PanelSurface className="p-[18px]">
+          <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">
+            Comissão total
+          </p>
+          <p className="font-display text-[32px] font-black tracking-tight">
+            {brl(network?.total_commission_brl)}
+          </p>
+          <p className="mt-1.5 text-xs text-[#8A827A]">acumulado na rede</p>
+        </PanelSurface>
+        <PanelSurface className="p-[18px]">
           <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">
             Saldo em carteira
           </p>
           <p className="font-display text-[32px] font-black tracking-tight text-forest">
-            R$ {wallet}
+            {brl(wallet)}
           </p>
           <p className="mt-1.5 text-xs text-[#8A827A]">disponível</p>
-        </div>
+        </PanelSurface>
       </div>
 
       <div className="mt-6 grid gap-3.5 lg:grid-cols-[1.5fr_1fr]">
-        <section className="resolve-card !rounded-[14px] p-5">
-          <h2 className="font-display mb-4 text-lg font-extrabold">Últimas comissões</h2>
-          <div className="space-y-3">
-            {(network?.commissions || []).slice(0, 6).map((c) => (
-              <div
-                key={c.order_id}
-                className="flex items-center justify-between border-b border-[#E0D9CD] pb-3 last:border-0"
-              >
-                <div>
-                  <p className="text-sm font-semibold">{c.prestador_email || c.order_id}</p>
-                  <p className="text-xs text-[#8A827A]">
-                    Bruto R$ {Number(c.gross_amount).toFixed(2)}
-                  </p>
+        <PanelSurface className="p-5">
+          <h2 className="font-display mb-1 text-lg font-extrabold">Comissão por mês</h2>
+          <p className="mb-4 text-xs text-[#8A827A]">Últimos 6 meses</p>
+          <div className="flex h-40 items-end gap-2">
+            {series.map((s) => {
+              const v = Number(s.commission_brl) || 0
+              const h = Math.max(8, Math.round((v / maxSeries) * 100))
+              return (
+                <div key={`${s.year}-${s.month}`} className="flex flex-1 flex-col items-center gap-1">
+                  <span className="text-[10px] font-semibold tabular-nums text-[#8A827A]">
+                    {v > 0 ? v.toFixed(0) : ""}
+                  </span>
+                  <div className="flex w-full items-end justify-center" style={{ height: 110 }}>
+                    <div
+                      className="w-full max-w-[36px] rounded-t-md bg-brand"
+                      style={{ height: `${h}%` }}
+                      title={brl(v)}
+                    />
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wide text-[#8A827A]">
+                    {s.label}
+                  </span>
                 </div>
-                <p className="font-display text-sm font-extrabold text-forest">
-                  R$ {Number(c.referral_fee).toFixed(2)}
-                </p>
-              </div>
-            ))}
-            {!network?.commissions.length && (
-              <p className="text-sm text-[#8A827A]">Nenhuma comissão ainda.</p>
+              )
+            })}
+            {series.length === 0 && (
+              <p className="text-sm text-[#8A827A]">Sem dados de comissão ainda.</p>
             )}
           </div>
-        </section>
+        </PanelSurface>
 
-        <section className="resolve-card !rounded-[14px] p-5">
+        <PanelSurface className="p-5">
           <h2 className="font-display mb-4 text-lg font-extrabold">Top indicados</h2>
           <div className="space-y-3.5">
-            {(network?.prestadores || []).slice(0, 5).map((p) => (
+            {top.map((p) => (
               <div key={p.id} className="flex items-center gap-3">
                 <div className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-[#DCD5C8] font-display text-xs font-extrabold">
-                  {p.email.slice(0, 2).toUpperCase()}
+                  {initialsFromEmail(p.email)}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{p.email}</p>
-                  <p className="text-xs text-[#8A827A]">prestador</p>
+                  <p className="text-xs text-[#8A827A]">
+                    {p.paid_jobs ?? 0} jobs · {brl(p.commission_brl)}
+                  </p>
                 </div>
               </div>
             ))}
-            {!network?.prestadores.length && (
+            {!top.length && (
               <p className="text-sm text-[#8A827A]">Convide prestadores para começar.</p>
             )}
           </div>
-        </section>
+        </PanelSurface>
       </div>
     </>
   )

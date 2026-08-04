@@ -31,10 +31,10 @@ Web = só **GERENTE** e **ADMIN**. CONTRATANTE / PRESTADOR → app mobile.
 
 | Rota | Mock | Status |
 |------|------|--------|
-| `/gerente` | C1 | KPIs básicos (ainda `resolve-card`) |
-| `/gerente/indicados` | C2 | Lista + busca e-mail |
-| `/gerente/comissoes` | C3 | Extrato thin |
-| `/gerente/convidar` | C4 | Código + WhatsApp |
+| `/gerente` | C1 | KPIs mês, série 6m, top indicados |
+| `/gerente/indicados` | C2 | Status, jobs, comissão |
+| `/gerente/comissoes` | C3 | Resumo + extrato |
+| `/gerente/convidar` | C4 | Código + WhatsApp + copiar link |
 | `/gerente/carteira` | — | Saldo, PIX, saque |
 
 Shell compartilhado: [`apps/frontend/components/panel-shell.tsx`](../apps/frontend/components/panel-shell.tsx).
@@ -60,13 +60,13 @@ Shell compartilhado: [`apps/frontend/components/panel-shell.tsx`](../apps/fronte
 
 ### 3b.3 — Gerente = mock C1–C3
 
-- [ ] Migrar telas gerente de `resolve-card` para `PanelSurface` / tokens do shell admin.
-- [ ] **C1:** série/gráfico de comissão no tempo; ativos vs indicados (conforme mock).
+- [x] Migrar telas gerente de `resolve-card` para `PanelSurface` / tokens do shell admin.
+- [x] **C1:** série/gráfico de comissão no tempo; ativos vs indicados (conforme mock).
   - Pronto: home `/gerente` alinhada visualmente a C1 com dados reais ou empty states claros.
-- [ ] **C2:** colunas/status do mock (não só e-mail).
+- [x] **C2:** colunas/status do mock (não só e-mail).
   - Pronto: lista de indicados com campos do design ou N/A explícito se dado não existir.
-- [ ] **C3:** resumo (bruto / % / creditado) + extrato com status por linha.
-- [ ] Sidebar **“Copiar link”** copia o link de convite (não só navega para `/convidar`).
+- [x] **C3:** resumo (bruto / % / creditado) + extrato com status por linha.
+- [x] Sidebar **“Copiar link”** copia o link de convite (não só navega para `/convidar`).
 
 ### 3b.4 — Polish admin D2 / D4 / D5
 
