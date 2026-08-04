@@ -47,6 +47,7 @@ export type Category = {
   name: string
   description?: string | null
   active: boolean
+  prestadores_count?: number
 }
 export type ServiceRequest = {
   id: string
@@ -239,8 +240,17 @@ export const adminFinanceSummary = (params?: { year?: number; month?: number }) 
     }
   }>(`/api/admin/finance/summary${qs ? `?${qs}` : ""}`)
 }
-export const adminListWithdrawals = () =>
-  api<{
+export const adminListWithdrawals = (params?: {
+  status?: string
+  skip?: number
+  limit?: number
+}) => {
+  const q = new URLSearchParams()
+  if (params?.status) q.set("status", params.status)
+  if (params?.skip != null) q.set("skip", String(params.skip))
+  if (params?.limit != null) q.set("limit", String(params.limit))
+  const qs = q.toString()
+  return api<{
     items: Array<{
       id: string
       user_email: string
@@ -248,10 +258,13 @@ export const adminListWithdrawals = () =>
       amount_brl: string | number
       pix_key_snapshot: string
       status: string
+      admin_notes?: string | null
+      ref?: string
       created_at: string
     }>
     total: number
-  }>("/api/admin/finance/withdrawals")
+  }>(`/api/admin/finance/withdrawals${qs ? `?${qs}` : ""}`)
+}
 export const adminPatchWithdrawal = (id: string, status: "PAID" | "REJECTED", admin_notes?: string) =>
   api(`/api/admin/finance/withdrawals/${id}`, {
     method: "PATCH",

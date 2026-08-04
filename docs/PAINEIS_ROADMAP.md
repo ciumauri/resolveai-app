@@ -22,10 +22,10 @@ Web = só **GERENTE** e **ADMIN**. CONTRATANTE / PRESTADOR → app mobile.
 | `/admin` | D1 | KPIs, funil, ledger 10/10/80, pills gateway |
 | `/admin/pedidos` | — | Pedidos pagos + split |
 | `/admin/usuarios` | — | Lista, filtro, criar/promover gerente, regenerar código, bloquear |
-| `/admin/saques` | D2 | Aprovar / recusar PIX |
+| `/admin/saques` | D2 | Filtro status, ref, notas, aprovar/recusar |
 | `/admin/cidades` | D3 | Criar, toggle, stats + GMV do mês |
-| `/admin/categorias` | D4 | Criar, toggle |
-| `/admin/gateways` | D5 | Routing + credenciais Stripe / MP |
+| `/admin/categorias` | D4 | Cards, editar, #prestadores, toggle |
+| `/admin/gateways` | D5 | Routing, credenciais, status + empty webhooks |
 
 ### Gerente (`/gerente`)
 
@@ -70,10 +70,10 @@ Shell compartilhado: [`apps/frontend/components/panel-shell.tsx`](../apps/fronte
 
 ### 3b.4 — Polish admin D2 / D4 / D5
 
-- [ ] **Saques (D2):** filtro PENDING/histórico; coluna ref; `admin_notes` na recusa/aprovação.
+- [x] **Saques (D2):** filtro PENDING/histórico; coluna ref; `admin_notes` na recusa/aprovação.
   - Pronto: API `status`/`skip`/`limit` usadas na UI.
-- [ ] **Categorias (D4):** editar nome/descrição; cards mais próximos do mock (contagens se disponíveis).
-- [ ] **Gateways (D5):** status online/off consistente; painel mínimo de health/webhooks se houver dados; senão empty state honesto.
+- [x] **Categorias (D4):** editar nome/descrição; cards mais próximos do mock (contagens se disponíveis).
+- [x] **Gateways (D5):** status online/off consistente; painel mínimo de health/webhooks se houver dados; senão empty state honesto.
 
 ---
 

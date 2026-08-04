@@ -37,6 +37,10 @@ class ServiceCategoryOut(BaseModel):
         from_attributes = True
 
 
+class AdminCategoryOut(ServiceCategoryOut):
+    prestadores_count: int = 0
+
+
 class ServiceRequestCreate(BaseModel):
     city_id: UUID
     category_id: UUID

@@ -105,6 +105,33 @@ def list_all_categories(db: Session) -> list[ServiceCategory]:
     return list(db.scalars(select(ServiceCategory).order_by(ServiceCategory.name)).all())
 
 
+def list_categories_admin(db: Session) -> list[dict]:
+    from app.models.prestador_category import PrestadorCategory
+
+    cats = list_all_categories(db)
+    out: list[dict] = []
+    for cat in cats:
+        prestadores = (
+            db.scalar(
+                select(func.count(func.distinct(PrestadorCategory.user_id))).where(
+                    PrestadorCategory.category_id == cat.id
+                )
+            )
+            or 0
+        )
+        out.append(
+            {
+                "id": str(cat.id),
+                "slug": cat.slug,
+                "name": cat.name,
+                "description": cat.description,
+                "active": cat.active,
+                "prestadores_count": int(prestadores),
+            }
+        )
+    return out
+
+
 def get_city(db: Session, city_id) -> City | None:
     return db.get(City, city_id)
 

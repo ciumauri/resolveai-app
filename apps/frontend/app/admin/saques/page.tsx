@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import {
   PanelSurface,
   PanelTopBar,
@@ -11,29 +11,66 @@ import {
 import { adminListWithdrawals, adminPatchWithdrawal } from "@/lib/api/services"
 import { toast } from "@/lib/utils/toast"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+
+type Filter = "" | "PENDING" | "PAID" | "REJECTED"
 
 export default function AdminSaquesPage() {
   const [items, setItems] = useState<
     Awaited<ReturnType<typeof adminListWithdrawals>>["items"]
   >([])
+  const [total, setTotal] = useState(0)
+  const [filter, setFilter] = useState<Filter>("PENDING")
+  const [busyId, setBusyId] = useState<string | null>(null)
 
-  const load = () =>
-    adminListWithdrawals()
-      .then((w) => setItems(w.items))
+  const load = useCallback(() => {
+    adminListWithdrawals({
+      status: filter || undefined,
+      limit: 100,
+    })
+      .then((w) => {
+        setItems(w.items)
+        setTotal(w.total)
+      })
       .catch((e) => toast.error("Erro", { description: e.message }))
+  }, [filter])
 
   useEffect(() => {
     load()
-  }, [])
-
-  const pending = items.filter((i) => i.status === "PENDING")
-  const rows = pending.length ? pending : items
+  }, [load])
 
   return (
     <>
       <PanelTopBar
         title="Solicitações de saque"
         subtitle="Aprovação manual · transferência PIX pela conta da plataforma"
+        actions={
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                ["PENDING", "Pendentes"],
+                ["", "Todos"],
+                ["PAID", "Pagos"],
+                ["REJECTED", "Recusados"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value || "all"}
+                type="button"
+                onClick={() => setFilter(value)}
+                className={cn(
+                  "rounded-full px-3 py-1.5 text-xs font-bold transition",
+                  filter === value
+                    ? "bg-ink text-cream"
+                    : "border border-[#D4CDC2] bg-white text-[#8A827A] hover:text-ink"
+                )}
+              >
+                {label}
+                {value === "PENDING" && total > 0 && filter === "PENDING" ? ` · ${total}` : ""}
+              </button>
+            ))}
+          </div>
+        }
       />
 
       <PanelSurface className="overflow-hidden">
@@ -44,12 +81,13 @@ export default function AdminSaquesPage() {
               <th className="px-5 py-3.5">Papel</th>
               <th className="px-5 py-3.5">Chave PIX</th>
               <th className="px-5 py-3.5">Valor</th>
+              <th className="px-5 py-3.5">Ref</th>
               <th className="px-5 py-3.5">Status</th>
               <th className="px-5 py-3.5">Ação</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((w) => (
+            {items.map((w) => (
               <tr key={w.id} className="border-t border-[#E0D9CD]">
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
@@ -64,8 +102,14 @@ export default function AdminSaquesPage() {
                 </td>
                 <td className="px-5 py-4 text-[#8A827A]">{w.pix_key_snapshot || "—"}</td>
                 <td className="px-5 py-4 font-semibold tabular-nums">{brl(w.amount_brl)}</td>
-                <td className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-[#8A827A]">
-                  {w.status}
+                <td className="px-5 py-4 text-xs text-[#8A827A]">{w.ref || "—"}</td>
+                <td className="px-5 py-4">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[#8A827A]">
+                    {w.status}
+                  </span>
+                  {w.admin_notes ? (
+                    <span className="mt-0.5 block text-[11px] text-[#8A827A]">{w.admin_notes}</span>
+                  ) : null}
                 </td>
                 <td className="px-5 py-4">
                   {w.status === "PENDING" ? (
@@ -73,7 +117,9 @@ export default function AdminSaquesPage() {
                       <Button
                         size="sm"
                         className="bg-forest hover:bg-forest/90"
+                        disabled={busyId === w.id}
                         onClick={async () => {
+                          setBusyId(w.id)
                           try {
                             await adminPatchWithdrawal(w.id, "PAID")
                             toast.success("Saque aprovado")
@@ -82,6 +128,8 @@ export default function AdminSaquesPage() {
                             toast.error("Erro", {
                               description: e instanceof Error ? e.message : "Falha",
                             })
+                          } finally {
+                            setBusyId(null)
                           }
                         }}
                       >
@@ -91,15 +139,25 @@ export default function AdminSaquesPage() {
                         size="sm"
                         variant="outline"
                         className="border-[#D4CDC2] bg-white"
+                        disabled={busyId === w.id}
                         onClick={async () => {
+                          const notes = window.prompt("Motivo da recusa (opcional):")
+                          if (notes === null) return
+                          setBusyId(w.id)
                           try {
-                            await adminPatchWithdrawal(w.id, "REJECTED")
+                            await adminPatchWithdrawal(
+                              w.id,
+                              "REJECTED",
+                              notes.trim() || undefined
+                            )
                             toast.success("Saque recusado")
                             await load()
                           } catch (e) {
                             toast.error("Erro", {
                               description: e instanceof Error ? e.message : "Falha",
                             })
+                          } finally {
+                            setBusyId(null)
                           }
                         }}
                       >
@@ -114,9 +172,9 @@ export default function AdminSaquesPage() {
             ))}
           </tbody>
         </table>
-        {rows.length === 0 && (
+        {items.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-[#8A827A]">
-            Nenhuma solicitação de saque.
+            Nenhuma solicitação neste filtro.
           </p>
         )}
       </PanelSurface>

@@ -18,6 +18,9 @@ export default function AdminCategoriasPage() {
   const [name, setName] = useState("")
   const [description, setDescription] = useState("")
   const [creating, setCreating] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editName, setEditName] = useState("")
+  const [editDescription, setEditDescription] = useState("")
 
   const load = () =>
     adminListCategories()
@@ -87,61 +90,140 @@ export default function AdminCategoriasPage() {
         </form>
       )}
 
-      <PanelSurface className="space-y-3 p-4">
+      <PanelSurface className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((c) => (
           <div
             key={c.id}
-            className="flex flex-wrap items-center gap-4 rounded-[12px] border border-[#E0D9CD] bg-white px-4 py-3.5"
+            className="flex flex-col gap-3 rounded-[12px] border border-[#E0D9CD] bg-white p-4"
           >
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-display font-extrabold">{c.name}</p>
+            <div className="flex items-start justify-between gap-2">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E7E2D9] text-xs font-bold uppercase">
+                {c.name.slice(0, 2)}
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={c.active}
+                onClick={async () => {
+                  try {
+                    await adminPatchCategory(c.id, { active: !c.active })
+                    await load()
+                  } catch (e) {
+                    toast.error("Erro", {
+                      description: e instanceof Error ? e.message : "Falha",
+                    })
+                  }
+                }}
+                className={cn(
+                  "relative h-7 w-12 shrink-0 rounded-full transition",
+                  c.active ? "bg-forest" : "bg-[#D4CDC2]"
+                )}
+              >
                 <span
                   className={cn(
-                    "rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
-                    c.active
-                      ? "border-forest/40 text-forest"
-                      : "border-transparent bg-[#EDE8E0] text-[#8A827A]"
+                    "absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition",
+                    c.active ? "left-[22px]" : "left-0.5"
                   )}
-                >
-                  {c.active ? "Ativa" : "Inativa"}
-                </span>
-              </div>
-              <p className="text-xs text-[#8A827A]">
-                {c.slug}
-                {c.description ? ` · ${c.description}` : ""}
-              </p>
+                />
+              </button>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={c.active}
-              onClick={async () => {
-                try {
-                  await adminPatchCategory(c.id, { active: !c.active })
-                  await load()
-                } catch (e) {
-                  toast.error("Erro", {
-                    description: e instanceof Error ? e.message : "Falha",
-                  })
-                }
-              }}
-              className={cn(
-                "relative h-7 w-12 shrink-0 rounded-full transition",
-                c.active ? "bg-forest" : "bg-[#D4CDC2]"
-              )}
-            >
-              <span
-                className={cn(
-                  "absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition",
-                  c.active ? "left-[22px]" : "left-0.5"
-                )}
-              />
-            </button>
+
+            {editingId === c.id ? (
+              <form
+                className="space-y-2"
+                onSubmit={async (e) => {
+                  e.preventDefault()
+                  try {
+                    await adminPatchCategory(c.id, {
+                      name: editName.trim(),
+                      description: editDescription.trim() || null,
+                    })
+                    toast.success("Categoria atualizada")
+                    setEditingId(null)
+                    await load()
+                  } catch (err) {
+                    toast.error("Erro", {
+                      description: err instanceof Error ? err.message : "Falha",
+                    })
+                  }
+                }}
+              >
+                <Input
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  required
+                  className="border-[#D4CDC2] bg-white"
+                />
+                <Input
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  placeholder="Descrição"
+                  className="border-[#D4CDC2] bg-white"
+                />
+                <div className="flex gap-2">
+                  <Button type="submit" size="sm" className="bg-brand hover:bg-brand-hover">
+                    Salvar
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="border-[#D4CDC2] bg-white"
+                    onClick={() => setEditingId(null)}
+                  >
+                    Cancelar
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-display font-extrabold">{c.name}</p>
+                    <span
+                      className={cn(
+                        "rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+                        c.active
+                          ? "border-forest/40 text-forest"
+                          : "border-transparent bg-[#EDE8E0] text-[#8A827A]"
+                      )}
+                    >
+                      {c.active ? "Ativa" : "Inativa"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-[#8A827A]">
+                    {c.slug}
+                    {c.description ? ` · ${c.description}` : ""}
+                  </p>
+                </div>
+                <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#EFEAE1] pt-3">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+                      Prestadores
+                    </p>
+                    <p className="font-semibold tabular-nums">{c.prestadores_count ?? 0}</p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="border-[#D4CDC2] bg-white"
+                    onClick={() => {
+                      setEditingId(c.id)
+                      setEditName(c.name)
+                      setEditDescription(c.description || "")
+                    }}
+                  >
+                    Editar
+                  </Button>
+                </div>
+              </>
+            )}
           </div>
         ))}
         {items.length === 0 && (
-          <p className="py-8 text-center text-sm text-[#8A827A]">Nenhuma categoria.</p>
+          <p className="col-span-full py-8 text-center text-sm text-[#8A827A]">
+            Nenhuma categoria.
+          </p>
         )}
       </PanelSurface>
     </>

@@ -75,6 +75,22 @@ export default function AdminGatewaysPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <PanelSurface className="space-y-4 p-5">
           <h2 className="font-display text-lg font-extrabold">Roteamento</h2>
+          <div className="grid gap-2 text-sm">
+            <div className="flex items-center justify-between rounded-lg border border-[#E0D9CD] bg-white px-3 py-2">
+              <span>PIX → {pixProvider === "none" ? "nenhum" : pixProvider}</span>
+              <StatusPill
+                label={pixProvider === "none" ? "Standby" : "Ativo"}
+                tone={pixProvider === "none" ? "off" : "ok"}
+              />
+            </div>
+            <div className="flex items-center justify-between rounded-lg border border-[#E0D9CD] bg-white px-3 py-2">
+              <span>Cartão → {cardProvider === "none" ? "nenhum" : cardProvider}</span>
+              <StatusPill
+                label={cardProvider === "none" ? "Standby" : "Ativo"}
+                tone={cardProvider === "none" ? "off" : "ok"}
+              />
+            </div>
+          </div>
           <div className="space-y-2">
             <Label>PIX</Label>
             <select
@@ -117,12 +133,38 @@ export default function AdminGatewaysPage() {
           </Button>
         </PanelSurface>
 
+        <PanelSurface className="space-y-3 p-5">
+          <h2 className="font-display text-lg font-extrabold">Webhooks</h2>
+          <p className="text-sm leading-relaxed text-[#8A827A]">
+            Ainda não há log persistido de webhooks PSP neste painel. Eventos chegam em{" "}
+            <code className="text-xs">/api/webhooks/*</code> e atualizam pedidos; health aqui
+            reflete só se as credenciais ativas estão configuradas.
+          </p>
+          <ul className="space-y-2 text-sm">
+            <li className="flex items-center justify-between rounded-lg border border-dashed border-[#D4CDC2] px-3 py-2">
+              <span>Mercado Pago</span>
+              <StatusPill
+                label={meta.mpToken ? "Credenciais ok" : "Sem token"}
+                tone={meta.mpToken ? "ok" : "warn"}
+              />
+            </li>
+            <li className="flex items-center justify-between rounded-lg border border-dashed border-[#D4CDC2] px-3 py-2">
+              <span>Stripe</span>
+              <StatusPill
+                label={meta.stripeSecret ? "Credenciais ok" : "Sem secret"}
+                tone={meta.stripeSecret ? "ok" : "warn"}
+              />
+            </li>
+          </ul>
+        </PanelSurface>
+
         <PanelSurface className="space-y-4 p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-lg font-extrabold">Stripe</h2>
-            <span className="text-xs text-[#8A827A]">
-              Segredo: {meta.stripeSecret ? "configurado" : "ausente"}
-            </span>
+            <StatusPill
+              label={meta.stripeSecret ? "online" : "off"}
+              tone={meta.stripeSecret ? "ok" : "off"}
+            />
           </div>
           <div className="space-y-2">
             <Label>Modo</Label>
@@ -181,9 +223,10 @@ export default function AdminGatewaysPage() {
         <PanelSurface className="space-y-4 p-5 lg:col-span-2">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-lg font-extrabold">Mercado Pago</h2>
-            <span className="text-xs text-[#8A827A]">
-              Access token: {meta.mpToken ? "configurado" : "ausente"}
-            </span>
+            <StatusPill
+              label={meta.mpToken ? "online" : "off"}
+              tone={meta.mpToken ? "ok" : "off"}
+            />
           </div>
           <div className="grid gap-3 md:grid-cols-3">
             <div className="space-y-2">

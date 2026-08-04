@@ -88,18 +88,26 @@ def admin_list_withdrawal_requests(
     ).all()
     items = []
     for wr, u in rows:
+        short = str(wr.id).replace("-", "")[:6].upper()
+        role = u.role.value if u.role else None
+        ref = f"#{short}"
+        if role == UserRole.GERENTE.value:
+            ref = f"comissões · {ref}"
+        elif role == UserRole.PRESTADOR.value:
+            ref = f"wallet · {ref}"
         items.append(
             {
                 "id": wr.id,
                 "user_id": wr.user_id,
                 "user_email": u.email,
-                "user_role": u.role.value if u.role else None,
+                "user_role": role,
                 "amount_brl": wr.amount_brl,
                 "pix_key_snapshot": wr.pix_key_snapshot,
                 "pix_key_type_snapshot": wr.pix_key_type_snapshot,
                 "account_holder_snapshot": wr.account_holder_snapshot,
                 "status": wr.status,
                 "admin_notes": wr.admin_notes,
+                "ref": ref,
                 "created_at": wr.created_at,
                 "processed_at": wr.processed_at,
             }
