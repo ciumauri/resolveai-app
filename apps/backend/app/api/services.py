@@ -251,6 +251,15 @@ def my_referral_code(
     return ReferralCodeOut.model_validate(rc)
 
 
+@router.post("/me/referral-code/regenerate", response_model=ReferralCodeOut)
+def regenerate_my_referral_code(
+    current_user: User = Depends(require_role(["GERENTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    rc = referral_service.regenerate_referral_code(db, current_user)
+    return ReferralCodeOut.model_validate(rc)
+
+
 @router.get("/me/invite", response_model=InviteLinkOut)
 def my_invite(
     current_user: User = Depends(require_role(["GERENTE", "ADMIN"])),

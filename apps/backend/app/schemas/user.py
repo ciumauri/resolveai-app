@@ -92,9 +92,24 @@ class AdminUserResponse(BaseModel):
     is_blocked: bool = False
     block_reason: str | None = None
     created_at: datetime
+    referral_code: str | None = None
+    city_id: UUID | None = None
 
     class Config:
         from_attributes = True
+
+
+class AdminCreateGerente(BaseModel):
+    email: EmailStr
+    password: str
+    city_id: UUID | None = None
+
+    @field_validator("password")
+    @classmethod
+    def validate_password_length(cls, v: str) -> str:
+        if len(v) < 6:
+            raise ValueError("A senha deve ter pelo menos 6 caracteres")
+        return v
 
 
 class AdminUserUpdate(BaseModel):

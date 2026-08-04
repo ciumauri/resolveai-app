@@ -45,11 +45,11 @@ Shell compartilhado: [`apps/frontend/components/panel-shell.tsx`](../apps/fronte
 
 ### 3b.1 — Produto explícito (§8)
 
-- [ ] **Criar gerente** no admin (e-mail + senha ou promover usuário existente para `GERENTE`).
+- [x] **Criar gerente** no admin (e-mail + senha ou promover usuário existente para `GERENTE`).
   - Pronto: usuário `GERENTE` ativo e com `ReferralCode` gerado.
-- [ ] **Regenerar código** de indicação (admin ou gerente, conforme regra escolhida na UI).
+- [x] **Regenerar código** de indicação (admin ou gerente, conforme regra escolhida na UI).
   - Pronto: código antigo invalida; histórico de indicação não migra.
-- [ ] Expor ação na UI `/admin/usuarios` (e API se faltar endpoint de promote/create).
+- [x] Expor ação na UI `/admin/usuarios` (e API se faltar endpoint de promote/create).
 
 ### 3b.2 — Métricas honestas
 

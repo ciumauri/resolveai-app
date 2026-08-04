@@ -16,7 +16,7 @@ from app.services.stripe_settings_service import StripeSettingsService
 from app.services.mercado_pago_settings_service import MercadoPagoSettingsService
 from app.services.payment_routing_service import PaymentRoutingService
 from app.services import catalog_service
-from app.schemas.user import AdminUserResponse, AdminUserUpdate
+from app.schemas.user import AdminCreateGerente, AdminUserResponse, AdminUserUpdate
 from app.schemas.admin_stripe import AdminStripeSettingsResponse, AdminStripeSettingsUpdate
 from app.schemas.admin_mercado_pago import (
     AdminMercadoPagoSettingsResponse,
@@ -40,7 +40,7 @@ def list_users(
     service = AdminService(db)
     users, total = service.list_users(skip=skip, limit=limit, role=role, search_email=search_email)
     return {
-        "items": [AdminUserResponse.model_validate(u) for u in users],
+        "items": [service.to_admin_response(u) for u in users],
         "total": total,
         "skip": skip,
         "limit": limit,
@@ -57,7 +57,7 @@ def get_user(
     user = service.get_user(user_id)
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado")
-    return AdminUserResponse.model_validate(user)
+    return service.to_admin_response(user)
 
 
 @router.patch("/users/{user_id}", response_model=AdminUserResponse, summary="Bloquear/desbloquear usuário")
@@ -69,7 +69,48 @@ def update_user_block(
 ):
     service = AdminService(db)
     user = service.update_user_block(user_id, data, current_user.id)
-    return AdminUserResponse.model_validate(user)
+    return service.to_admin_response(user)
+
+
+@router.post("/gerentes", response_model=AdminUserResponse, status_code=201, summary="Criar gerente")
+def create_gerente(
+    data: AdminCreateGerente,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    service = AdminService(db)
+    user = service.create_gerente(data)
+    return service.to_admin_response(user)
+
+
+@router.post(
+    "/users/{user_id}/promote-gerente",
+    response_model=AdminUserResponse,
+    summary="Promover CONTRATANTE a gerente",
+)
+def promote_gerente(
+    user_id: UUID,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    service = AdminService(db)
+    user = service.promote_to_gerente(user_id, current_user.id)
+    return service.to_admin_response(user)
+
+
+@router.post(
+    "/users/{user_id}/regenerate-referral-code",
+    response_model=AdminUserResponse,
+    summary="Regenerar código de indicação do gerente",
+)
+def regenerate_referral_code(
+    user_id: UUID,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    service = AdminService(db)
+    user = service.regenerate_user_referral_code(user_id)
+    return service.to_admin_response(user)
 
 
 @router.delete("/users/{user_id}", status_code=204, summary="Excluir usuário")

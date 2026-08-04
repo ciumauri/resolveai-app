@@ -7,7 +7,14 @@ import {
   RoleBadge,
   initialsFromEmail,
 } from "@/components/panel-shell"
-import { adminListUsers, adminPatchUser } from "@/lib/api/services"
+import {
+  adminCreateGerente,
+  adminListUsers,
+  adminPatchUser,
+  adminPromoteGerente,
+  adminRegenerateReferralCode,
+  type AdminUser,
+} from "@/lib/api/services"
 import { toast } from "@/lib/utils/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,10 +22,14 @@ import { Input } from "@/components/ui/input"
 const ROLES = ["", "CONTRATANTE", "PRESTADOR", "GERENTE", "ADMIN"] as const
 
 export default function AdminUsuariosPage() {
-  const [items, setItems] = useState<Awaited<ReturnType<typeof adminListUsers>>["items"]>([])
+  const [items, setItems] = useState<AdminUser[]>([])
   const [total, setTotal] = useState(0)
   const [role, setRole] = useState("")
   const [search, setSearch] = useState("")
+  const [creating, setCreating] = useState(false)
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [busy, setBusy] = useState(false)
 
   const load = (opts?: { role?: string; search_email?: string }) =>
     adminListUsers({
@@ -35,15 +46,89 @@ export default function AdminUsuariosPage() {
     load({ role })
   }, [role])
 
+  const refresh = () => load({ role, search_email: search.trim() || undefined })
+
   return (
     <>
-      <PanelTopBar title="Usuários" subtitle={`${total} cadastrados na plataforma`} />
+      <PanelTopBar
+        title="Usuários"
+        subtitle={`${total} cadastrados na plataforma`}
+        actions={
+          creating ? null : (
+            <Button className="bg-brand hover:bg-brand-hover" onClick={() => setCreating(true)}>
+              + Novo gerente
+            </Button>
+          )
+        }
+      />
+
+      {creating && (
+        <form
+          className="mb-4 flex flex-wrap items-end gap-2"
+          onSubmit={async (e) => {
+            e.preventDefault()
+            setBusy(true)
+            try {
+              const u = await adminCreateGerente({ email: email.trim(), password })
+              toast.success("Gerente criado", {
+                description: u.referral_code ? `Código ${u.referral_code}` : undefined,
+              })
+              setEmail("")
+              setPassword("")
+              setCreating(false)
+              await refresh()
+            } catch (err) {
+              toast.error("Erro", { description: err instanceof Error ? err.message : "Falha" })
+            } finally {
+              setBusy(false)
+            }
+          }}
+        >
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-[#8A827A]">E-mail</label>
+            <Input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-56 border-[#D4CDC2] bg-white"
+              autoFocus
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-[#8A827A]">Senha</label>
+            <Input
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-44 border-[#D4CDC2] bg-white"
+            />
+          </div>
+          <Button type="submit" className="bg-brand hover:bg-brand-hover" disabled={busy}>
+            {busy ? "Criando…" : "Criar gerente"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="border-[#D4CDC2] bg-white"
+            onClick={() => {
+              setCreating(false)
+              setEmail("")
+              setPassword("")
+            }}
+          >
+            Cancelar
+          </Button>
+        </form>
+      )}
 
       <form
         className="mb-4 flex flex-wrap gap-2"
         onSubmit={(e) => {
           e.preventDefault()
-          load({ role, search_email: search.trim() || undefined })
+          refresh()
         }}
       >
         <Input
@@ -74,6 +159,7 @@ export default function AdminUsuariosPage() {
             <tr>
               <th className="px-5 py-3.5">Usuário</th>
               <th className="px-5 py-3.5">Papel</th>
+              <th className="px-5 py-3.5">Código</th>
               <th className="px-5 py-3.5">Status</th>
               <th className="px-5 py-3.5">Criado</th>
               <th className="px-5 py-3.5">Ação</th>
@@ -97,6 +183,15 @@ export default function AdminUsuariosPage() {
                   <RoleBadge role={u.role} />
                 </td>
                 <td className="px-5 py-4">
+                  {u.referral_code ? (
+                    <span className="font-display text-sm font-bold tracking-wider">
+                      {u.referral_code}
+                    </span>
+                  ) : (
+                    <span className="text-[#8A827A]">—</span>
+                  )}
+                </td>
+                <td className="px-5 py-4">
                   {u.is_blocked ? (
                     <span className="text-sm font-semibold text-brand">Bloqueado</span>
                   ) : (
@@ -107,29 +202,84 @@ export default function AdminUsuariosPage() {
                   {u.created_at ? new Date(u.created_at).toLocaleDateString("pt-BR") : "—"}
                 </td>
                 <td className="px-5 py-4">
-                  {u.role !== "ADMIN" && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="border-[#D4CDC2] bg-white"
-                      onClick={async () => {
-                        try {
-                          await adminPatchUser(u.id, {
-                            is_blocked: !u.is_blocked,
-                            block_reason: !u.is_blocked ? "Bloqueado pelo admin" : null,
-                          })
-                          toast.success(u.is_blocked ? "Desbloqueado" : "Bloqueado")
-                          await load({ role, search_email: search.trim() || undefined })
-                        } catch (e) {
-                          toast.error("Erro", {
-                            description: e instanceof Error ? e.message : "Falha",
-                          })
-                        }
-                      }}
-                    >
-                      {u.is_blocked ? "Desbloquear" : "Bloquear"}
-                    </Button>
-                  )}
+                  <div className="flex flex-wrap gap-2">
+                    {u.role === "CONTRATANTE" && (
+                      <Button
+                        size="sm"
+                        className="bg-forest hover:bg-forest/90"
+                        onClick={async () => {
+                          if (!confirm(`Promover ${u.email} a gerente?`)) return
+                          try {
+                            const updated = await adminPromoteGerente(u.id)
+                            toast.success("Promovido a gerente", {
+                              description: updated.referral_code
+                                ? `Código ${updated.referral_code}`
+                                : undefined,
+                            })
+                            await refresh()
+                          } catch (e) {
+                            toast.error("Erro", {
+                              description: e instanceof Error ? e.message : "Falha",
+                            })
+                          }
+                        }}
+                      >
+                        Promover
+                      </Button>
+                    )}
+                    {u.role === "GERENTE" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-[#D4CDC2] bg-white"
+                        onClick={async () => {
+                          if (
+                            !confirm(
+                              "Regenerar código? O código atual deixa de valer. Prestadores já indicados não mudam."
+                            )
+                          ) {
+                            return
+                          }
+                          try {
+                            const updated = await adminRegenerateReferralCode(u.id)
+                            toast.success("Código regenerado", {
+                              description: updated.referral_code || undefined,
+                            })
+                            await refresh()
+                          } catch (e) {
+                            toast.error("Erro", {
+                              description: e instanceof Error ? e.message : "Falha",
+                            })
+                          }
+                        }}
+                      >
+                        Regenerar código
+                      </Button>
+                    )}
+                    {u.role !== "ADMIN" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-[#D4CDC2] bg-white"
+                        onClick={async () => {
+                          try {
+                            await adminPatchUser(u.id, {
+                              is_blocked: !u.is_blocked,
+                              block_reason: !u.is_blocked ? "Bloqueado pelo admin" : null,
+                            })
+                            toast.success(u.is_blocked ? "Desbloqueado" : "Bloqueado")
+                            await refresh()
+                          } catch (e) {
+                            toast.error("Erro", {
+                              description: e instanceof Error ? e.message : "Falha",
+                            })
+                          }
+                        }}
+                      >
+                        {u.is_blocked ? "Desbloquear" : "Bloquear"}
+                      </Button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}

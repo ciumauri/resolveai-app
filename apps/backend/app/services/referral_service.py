@@ -35,6 +35,35 @@ def ensure_referral_code(db: Session, gerente: User) -> ReferralCode:
     raise HTTPException(status_code=500, detail="Não foi possível gerar código")
 
 
+def regenerate_referral_code(db: Session, gerente: User) -> ReferralCode:
+    """Troca o código na mesma linha; códigos antigos deixam de resolver. Histórico de indicação não muda."""
+    if gerente.role != UserRole.GERENTE and gerente.role != UserRole.ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Apenas gerente regenera código",
+        )
+    existing = ensure_referral_code(db, gerente)
+    for _ in range(20):
+        code = _generate_code()
+        if code == existing.code:
+            continue
+        if db.scalar(select(ReferralCode).where(ReferralCode.code == code)) is None:
+            existing.code = code
+            existing.active = True
+            db.add(existing)
+            db.commit()
+            db.refresh(existing)
+            return existing
+    raise HTTPException(status_code=500, detail="Não foi possível regenerar código")
+
+
+def get_referral_code_value(db: Session, user_id) -> str | None:
+    rc = db.scalar(select(ReferralCode).where(ReferralCode.user_id == user_id))
+    if rc and rc.active:
+        return rc.code
+    return None
+
+
 def resolve_referral_code(db: Session, code: str) -> ReferralCode:
     normalized = (code or "").strip().upper()
     if not normalized:

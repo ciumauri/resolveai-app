@@ -229,34 +229,34 @@ export const adminPatchWithdrawal = (id: string, status: "PAID" | "REJECTED", ad
     method: "PATCH",
     body: JSON.stringify({ status, admin_notes }),
   })
+export type AdminUser = {
+  id: string
+  email: string
+  role: string
+  slug?: string | null
+  is_blocked: boolean
+  block_reason?: string | null
+  created_at: string
+  referral_code?: string | null
+  city_id?: string | null
+}
+
 export const adminListUsers = (params?: { role?: string; search_email?: string }) => {
   const q = new URLSearchParams({ limit: "100" })
   if (params?.role) q.set("role", params.role)
   if (params?.search_email) q.set("search_email", params.search_email)
-  return api<{
-    items: Array<{
-      id: string
-      email: string
-      role: string
-      slug?: string | null
-      is_blocked: boolean
-      block_reason?: string | null
-      created_at: string
-    }>
-    total: number
-  }>(`/api/admin/users?${q}`)
+  return api<{ items: AdminUser[]; total: number }>(`/api/admin/users?${q}`)
 }
 export const adminPatchUser = (
   id: string,
   body: { is_blocked?: boolean; block_reason?: string | null }
-) =>
-  api<{
-    id: string
-    email: string
-    role: string
-    is_blocked: boolean
-    block_reason?: string | null
-  }>(`/api/admin/users/${id}`, { method: "PATCH", body: JSON.stringify(body) })
+) => api<AdminUser>(`/api/admin/users/${id}`, { method: "PATCH", body: JSON.stringify(body) })
+export const adminCreateGerente = (body: { email: string; password: string; city_id?: string }) =>
+  api<AdminUser>("/api/admin/gerentes", { method: "POST", body: JSON.stringify(body) })
+export const adminPromoteGerente = (id: string) =>
+  api<AdminUser>(`/api/admin/users/${id}/promote-gerente`, { method: "POST" })
+export const adminRegenerateReferralCode = (id: string) =>
+  api<AdminUser>(`/api/admin/users/${id}/regenerate-referral-code`, { method: "POST" })
 export const adminListOrders = () =>
   api<{
     items: Array<{

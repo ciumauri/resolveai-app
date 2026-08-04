@@ -1,21 +1,41 @@
-"""Serviço de administração (skeleton) — usuários sem cascade de fotos/álbuns."""
+"""Serviço de administração — usuários, gerentes e códigos de indicação."""
 
-from sqlalchemy.orm import Session
 from uuid import UUID
-from fastapi import HTTPException, status
 
-from app.repositories.user_repository import UserRepository
-from app.models.user import User, UserRole
-from app.models.withdrawal_request import WithdrawalRequest
+from fastapi import HTTPException, status
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+
+from app.core.auth import get_password_hash
+from app.models.user import User, UserPlan, UserRole
 from app.models.wallet import Wallet, WalletTransaction
-from app.schemas.user import AdminUserUpdate
-from sqlalchemy import select, delete
+from app.models.withdrawal_request import WithdrawalRequest
+from app.repositories.user_repository import UserRepository
+from app.schemas.user import AdminCreateGerente, AdminUserResponse, AdminUserUpdate
+from app.services import referral_service
 
 
 class AdminService:
     def __init__(self, db: Session):
         self.db = db
         self.user_repo = UserRepository(db)
+
+    def to_admin_response(self, user: User) -> AdminUserResponse:
+        code = None
+        if user.role in (UserRole.GERENTE, UserRole.ADMIN):
+            code = referral_service.get_referral_code_value(self.db, user.id)
+        return AdminUserResponse(
+            id=user.id,
+            email=user.email,
+            role=user.role,
+            plan=user.plan or UserPlan.FREE,
+            slug=user.slug,
+            is_blocked=bool(user.is_blocked),
+            block_reason=user.block_reason,
+            created_at=user.created_at,
+            referral_code=code,
+            city_id=user.city_id,
+        )
 
     def list_users(
         self,
@@ -28,6 +48,73 @@ class AdminService:
 
     def get_user(self, user_id: UUID) -> User | None:
         return self.user_repo.get_by_id(user_id)
+
+    def create_gerente(self, data: AdminCreateGerente) -> User:
+        existing = self.user_repo.get_by_email(str(data.email).strip().lower())
+        if existing:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email já cadastrado")
+
+        if data.city_id is not None:
+            from app.services.catalog_service import get_city
+
+            city = get_city(self.db, data.city_id)
+            if not city or not city.active:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Cidade inválida ou inativa",
+                )
+
+        email = str(data.email).strip().lower()
+        user = User(
+            email=email,
+            password_hash=get_password_hash(data.password),
+            role=UserRole.GERENTE,
+            plan=UserPlan.FREE,
+            slug=self.user_repo.generate_unique_slug(email),
+            city_id=data.city_id,
+        )
+        created = self.user_repo.create(user)
+        referral_service.ensure_referral_code(self.db, created)
+        return created
+
+    def promote_to_gerente(self, user_id: UUID, admin_id: UUID) -> User:
+        if user_id == admin_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Você não pode promover a si mesmo.",
+            )
+        user = self.user_repo.get_by_id(user_id)
+        if not user or user.deleted_at is not None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado")
+        if user.role == UserRole.ADMIN:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Não é permitido alterar papel de administrador.",
+            )
+        if user.role == UserRole.GERENTE:
+            referral_service.ensure_referral_code(self.db, user)
+            return user
+        if user.role != UserRole.CONTRATANTE:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Só é possível promover CONTRATANTE a gerente.",
+            )
+        user.role = UserRole.GERENTE
+        updated = self.user_repo.update(user)
+        referral_service.ensure_referral_code(self.db, updated)
+        return updated
+
+    def regenerate_user_referral_code(self, user_id: UUID) -> User:
+        user = self.user_repo.get_by_id(user_id)
+        if not user or user.deleted_at is not None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado")
+        if user.role != UserRole.GERENTE:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Só gerentes têm código de indicação regenerável.",
+            )
+        referral_service.regenerate_referral_code(self.db, user)
+        return user
 
     def update_user_block(self, user_id: UUID, data: AdminUserUpdate, admin_id: UUID) -> User:
         user = self.user_repo.get_by_id(user_id)
