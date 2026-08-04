@@ -33,12 +33,16 @@ from app.core.database import Base, SessionLocal, engine, get_db
 from app.main import app
 from app.models import (  # noqa: F401 — registra metadata
     City,
+    PlatformMercadoPagoSettings,
+    PlatformPaymentRouting,
+    PlatformStripeSettings,
     PrestadorCategory,
     ReferralCode,
     ServiceCategory,
     ServiceOrder,
     ServiceQuote,
     ServiceRequest,
+    ServiceRequestNotification,
     User,
     Wallet,
     WalletTransaction,
