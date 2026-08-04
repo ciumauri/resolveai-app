@@ -42,6 +42,7 @@ from app.models import (  # noqa: F401 — registra metadata
     User,
     Wallet,
     WalletTransaction,
+    WebhookEvent,
     WithdrawalRequest,
 )
 from app.models.user import UserPlan, UserRole

@@ -221,7 +221,7 @@ def gerente_network(db: Session, gerente: User) -> dict:
 
     # série últimos 6 meses (calendário BR) para gráfico C1
     _, _, y_now, m_now = month_bounds()
-    from datetime import datetime
+    from datetime import datetime, timezone
 
     series = []
     for i in range(5, -1, -1):
@@ -236,6 +236,9 @@ def gerente_network(db: Session, gerente: User) -> dict:
             if not c["paid_at"]:
                 continue
             paid = datetime.fromisoformat(c["paid_at"].replace("Z", "+00:00"))
+            # SQLite / drivers podem devolver naive; month_bounds é aware (UTC)
+            if paid.tzinfo is None:
+                paid = paid.replace(tzinfo=timezone.utc)
             if s <= paid < e:
                 total_m += Decimal(c["referral_fee"])
         series.append(
