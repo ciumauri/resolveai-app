@@ -40,7 +40,13 @@ class User(Base):
     )
     email = Column(String, unique=True, index=True, nullable=False)
     password_hash = Column(String, nullable=False)
-    role = Column(SQLEnum(UserRole), nullable=False, default=UserRole.CONTRATANTE)
+    role = Column(
+        SQLEnum(UserRole, name="userrole", create_type=False)
+        if not _use_sqlite()
+        else SQLEnum(UserRole, name="userrole", create_type=True),
+        nullable=False,
+        default=UserRole.CONTRATANTE,
+    )
     plan = Column(
         SQLEnum(UserPlan, name="userplan", create_type=True)
         if _use_sqlite()

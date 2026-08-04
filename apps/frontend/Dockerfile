@@ -1,13 +1,13 @@
 FROM node:20-alpine AS base
 
-# Instalar pnpm
-RUN corepack enable && corepack prepare pnpm@latest --activate
+# Instalar pnpm (alinhar ao packageManager do monorepo)
+RUN corepack enable && corepack prepare pnpm@10.8.1 --activate
 
 FROM base AS deps
 WORKDIR /app
 
 # Copiar arquivos de dependências do workspace
-COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/frontend/package.json ./apps/frontend/
 COPY tsconfig.json ./
 
@@ -25,7 +25,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/apps/frontend/node_modules ./apps/frontend/node_modules
 
 # Copiar código
-COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY tsconfig.json ./
 COPY apps/frontend ./apps/frontend
 

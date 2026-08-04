@@ -77,7 +77,7 @@ export default function LoginPage() {
 
   return (
     <PageShell>
-      <PageHero size="compact" title="Entrar" description="Aceda à sua conta para continuar." />
+      <PageHero size="compact" title="Entrar" description="Acesse sua conta Resolveaí para continuar." />
       <main className={PAGE_MAIN_FORM_CLASS}>
         <Card className="w-full max-w-md">
           <CardHeader className="space-y-1">

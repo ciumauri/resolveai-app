@@ -47,13 +47,21 @@ def upgrade() -> None:
     op.execute("DO $$ BEGIN CREATE TYPE userplan AS ENUM ('FREE','PRO','PRO_PLUS','ENTERPRISE'); EXCEPTION WHEN duplicate_object THEN NULL; END $$")
     op.execute("DO $$ BEGIN CREATE TYPE transactiontype AS ENUM ('CREDIT','DEBIT'); EXCEPTION WHEN duplicate_object THEN NULL; END $$")
 
+    userrole = postgresql.ENUM(
+        "CONTRATANTE", "PRESTADOR", "GERENTE", "ADMIN", name="userrole", create_type=False
+    )
+    userplan = postgresql.ENUM(
+        "FREE", "PRO", "PRO_PLUS", "ENTERPRISE", name="userplan", create_type=False
+    )
+    transactiontype = postgresql.ENUM("CREDIT", "DEBIT", name="transactiontype", create_type=False)
+
     op.create_table(
         "users",
         sa.Column("id", UUID, primary_key=True),
         sa.Column("email", sa.String(), nullable=False),
         sa.Column("password_hash", sa.String(), nullable=False),
-        sa.Column("role", sa.Enum("CONTRATANTE", "PRESTADOR", "GERENTE", "ADMIN", name="userrole", create_type=False), nullable=False),
-        sa.Column("plan", sa.Enum("FREE", "PRO", "PRO_PLUS", "ENTERPRISE", name="userplan", create_type=False), nullable=False),
+        sa.Column("role", userrole, nullable=False),
+        sa.Column("plan", userplan, nullable=False),
         sa.Column("slug", sa.String(), nullable=True),
         sa.Column("is_blocked", sa.Boolean(), nullable=False, server_default=sa.text("false")),
         sa.Column("block_reason", sa.String(500), nullable=True),
@@ -152,7 +160,7 @@ def upgrade() -> None:
         sa.Column("id", UUID, primary_key=True),
         sa.Column("wallet_id", UUID, sa.ForeignKey("wallets.id"), nullable=False),
         sa.Column("amount", sa.Numeric(12, 2), nullable=False),
-        sa.Column("type", sa.Enum("CREDIT", "DEBIT", name="transactiontype", create_type=False), nullable=False),
+        sa.Column("type", transactiontype, nullable=False),
         sa.Column("reason", sa.String(64), nullable=True),
         sa.Column("reference_id", UUID, nullable=True),
         sa.Column("service_order_id", UUID, sa.ForeignKey("service_orders.id"), nullable=True),

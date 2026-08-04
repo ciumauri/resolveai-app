@@ -5,6 +5,15 @@ export function cn(...inputs: ClassValue[]) {
   return twMergeFn(clsx(inputs))
 }
 
+/** Evita open-redirect: só paths internos relativos (começam com / e não //). */
+export function getSafeRedirectPath(raw: string | null | undefined, fallback = "/"): string {
+  if (!raw) return fallback
+  const path = raw.trim()
+  if (!path.startsWith("/") || path.startsWith("//")) return fallback
+  if (path.includes("://")) return fallback
+  return path
+}
+
 export function isPresignedStorageUrl(url: string): boolean {
   return /[?&]X-Amz-/i.test(url)
 }

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
-from app.models.order import PaymentProvider
+from app.models.payment_provider import PaymentProvider
 from app.models.platform_payment_routing import PlatformPaymentRouting
 from app.schemas.checkout_config import (
     CheckoutMethodInfo,

@@ -109,7 +109,7 @@ class Settings(BaseSettings):
     google_oauth_redirect_uri: str = "http://localhost:3000/auth/google/callback"
 
     # CORS
-    cors_origins: str = "http://localhost:3000"
+    cors_origins: str = "http://localhost:3000,http://localhost:8081,http://127.0.0.1:8081"
 
     # Celery (Redis como broker; vazio = upload síncrono no processo da API)
     celery_broker_url: str = ""
