@@ -39,12 +39,13 @@ O que se herda é o **esqueleto de plataforma**: auth, pagamentos MP/Stripe, Doc
 
 ## 3. Premissas de negócio
 
-1. **Cadastro por indicação (código):** obrigatório para **prestador** (e fluxo de gerente). Contratante pode cadastrar-se livremente para solicitar serviços (revisar se o negócio exigir código também para cliente).
-2. **Gerente = indicador:** gera código; “possui” os prestadores indicados; recebe **10% vitalício** sobre cada serviço **pago** desses prestadores.
-3. Split fixo: `V` pago pelo contratante → 10% plataforma + 10% indicador + 80% prestador (20% já descontado na origem).
-4. Prestador sem indicador: **não permitido** no MVP (cadastro bloqueado sem código válido).
-5. Multi-cidade: modelo `City` com flag `active`; seed inicial só Foz do Iguaçu.
-6. Mobile: greenfield (recomendado Expo / React Native), consumindo a mesma API do web.
+1. **Cadastro por indicação (código):** obrigatório para **prestador**. Código pode ser de outro **PRESTADOR** ou de um **GERENTE**. Contratante cadastra-se livremente (sem código).
+2. **Indicador ≠ só gerente:** quem tem `ReferralCode` (PRESTADOR ou GERENTE) “possui” os prestadores indicados e recebe **10% vitalício** sobre cada serviço **pago** desses prestadores.
+3. **GERENTE = elevação de privilégio:** além de indicar (e poder prestar), tem acesso exclusivo ao painel web `/gerente` (C1–C4). Não é um papel “só indica”.
+4. Split fixo: `V` pago pelo contratante → 10% plataforma + 10% indicador + 80% prestador.
+5. Prestador sem indicador: **não permitido** no MVP (cadastro bloqueado sem código válido). Gerente criado pelo admin pode prestar sem `referred_by` (os 10% de indicação dessa OS ficam com a plataforma).
+6. Multi-cidade: modelo `City` com flag `active`; seed inicial só Foz do Iguaçu.
+7. Mobile: Expo / React Native, mesma API do web. CONTRATANTE e quem presta (PRESTADOR/GERENTE) usam o app; web = GERENTE + ADMIN.
 
 ---
 
@@ -123,16 +124,24 @@ O que se herda é o **esqueleto de plataforma**: auth, pagamentos MP/Stripe, Doc
 
 ## 6. Papéis
 
-| Role | Responsabilidade |
-|------|------------------|
-| **CONTRATANTE** | Solicita serviço, confirma orçamento, paga na plataforma |
-| **PRESTADOR** | Cadastro só com código; atende demandas da(s) cidade(s); recebe 80% |
-| **GERENTE** | Gera código de indicação; acompanha rede; recebe 10% vitalício |
-| **ADMIN** | Cidades, categorias, usuários (incl. criar/promover gerentes), saques, gateways, operação |
+Um usuário tem **um `role` principal**. Capacidades acumuláveis são derivadas do role (não multi-role real no MVP).
 
-Um usuário pode ter um role principal no MVP. Evolução (multi-role) fica fora da Fase 1.
+| Role | Solicitar / pagar | Atender (matching, 80%) | Código + 10% indicação | Superfície |
+|------|-------------------|-------------------------|------------------------|------------|
+| **CONTRATANTE** | sim (mobile A) | não | não | só mobile A |
+| **PRESTADOR** | não | sim (mobile B) | sim | mobile B (+ convite) |
+| **GERENTE** | não | sim (mobile B) | sim | **web `/gerente`** + mobile B |
+| **ADMIN** | ops | ops | ops | web `/admin` |
 
-Web = painel interno (GERENTE + ADMIN). CONTRATANTE e PRESTADOR usam o app mobile. Detalhe do backlog de painéis: [PAINEIS_ROADMAP.md](./PAINEIS_ROADMAP.md).
+**Glossário:** *indicador* = dono do `ReferralCode` / destino de `referred_by_user_id` (PRESTADOR ou GERENTE). *GERENTE* = elevação que libera o painel gerencial web; não é sinônimo exclusivo de indicador.
+
+### Regras de ouro
+
+1. **Atuação híbrida:** PRESTADOR e GERENTE indicam e podem atender (cidade + categorias). Nos jobs que realizam, recebem 80%; nos da rede, 10%.
+2. **Promoção não destrói:** `PRESTADOR → GERENTE` (ou `CONTRATANTE → GERENTE`) preserva `city_id`, categorias, wallet e rede; só eleva acesso ao `/gerente`.
+3. **Split segue `referred_by_user_id`:** 10% de indicação na wallet do indicador. Comissão é sobre o prestador indicado, nunca sobre o contratante. Autoinicação bloqueada.
+
+Web = painéis **GERENTE** + **ADMIN**. Detalhe: [PAINEIS_ROADMAP.md](./PAINEIS_ROADMAP.md).
 
 ---
 
@@ -143,30 +152,30 @@ Valor bruto pago pelo contratante = `V`.
 | Destino | % | Fórmula | Destino operacional |
 |---------|---|---------|---------------------|
 | Plataforma | 10% | `V × 0.10` | Retido contabilmente |
-| Indicador (`referred_by` do prestador) | 10% | `V × 0.10` | Crédito na wallet do gerente |
-| Prestador | 80% | `V × 0.80` | Crédito na wallet do prestador |
+| Indicador (`referred_by` do prestador) | 10% | `V × 0.10` | Crédito na wallet do indicador (PRESTADOR ou GERENTE) |
+| Prestador | 80% | `V × 0.80` | Crédito na wallet de quem atendeu |
 
 ### Fluxo
 
 ```mermaid
 sequenceDiagram
-  participant G as Gerente
+  participant Ind as Indicador_P_ou_G
   participant P as Prestador
   participant C as Contratante
   participant Plat as resolveai-app
   participant PSP as MP_ou_Stripe
 
-  G->>P: Código de indicação
+  Ind->>P: Código de indicação
   P->>Plat: Cadastro com código
-  Plat->>Plat: referred_by = G imutável
+  Plat->>Plat: referred_by = Ind imutável
   C->>Plat: Solicita serviço em Foz
   P->>Plat: Aceita ou orça
   C->>Plat: Confirma e paga V
   Plat->>PSP: Cobrança integral V
   PSP->>Plat: Webhook PAID
-  Plat->>Plat: Split 10 Plat / 10 G / 80 P
+  Plat->>Plat: Split 10 Plat / 10 Ind / 80 P
   Plat->>P: Crédito wallet 80%
-  Plat->>G: Crédito wallet 10%
+  Plat->>Ind: Crédito wallet 10%
 ```
 
 ### Decisões de implementação (MVP)
@@ -189,11 +198,11 @@ def split_service_gross(gross: Decimal, platform_pct: Decimal, referral_pct: Dec
 
 ## 8. Cadastro por indicação
 
-1. Gerente possui `ReferralCode` (código estável, único, case-insensitive).
-2. Cadastro de prestador exige código válido e ativo.
-3. Persistência: `users.referred_by_user_id` → gerente; **imutável** após criação.
-4. Todo `ServiceOrder` PAID do prestador gera crédito de indicação para esse gerente.
-5. Admin pode criar gerentes e (opcionalmente) regenerar códigos; não transferir histórico de indicação no MVP. **Requisito explícito** — na Fase 3 o admin lista/bloqueia usuários; criar/promover gerente + regenerar código entra na **Fase 3b** (ver [PAINEIS_ROADMAP.md](./PAINEIS_ROADMAP.md)).
+1. **PRESTADOR** e **GERENTE** possuem `ReferralCode` (estável, único, case-insensitive), gerado no cadastro / criação / promoção.
+2. Cadastro de **PRESTADOR** exige código válido e ativo de outro indicador (PRESTADOR ou GERENTE); gera também o próprio código.
+3. Persistência: `users.referred_by_user_id` → indicador; **imutável** após criação. Autoinicação (próprio código) é rejeitada.
+4. Todo `ServiceOrder` PAID do prestador gera crédito de indicação para esse `referred_by` (se existir).
+5. Admin cria gerentes, promove CONTRATANTE ou PRESTADOR a GERENTE (preservando capacidades de prestar) e pode regenerar códigos; não transferir histórico de indicação no MVP.
 
 Contrato de produto: a comissão de 10% é sobre o **prestador indicado**, não sobre o contratante.
 
@@ -219,7 +228,7 @@ User
   pix_key?, soft_delete, is_blocked
 
 ReferralCode
-  id, user_id (GERENTE), code unique, active, created_at
+  id, user_id (PRESTADOR ou GERENTE), code unique, active, created_at
 
 ServiceRequest
   id, contratante_id, city_id, category_id
@@ -358,14 +367,14 @@ Critério visual da **3b:** telas C1–C4 e D1–D5 em [`docs/Design do projeto 
 | Comissão sobre contratante | Não no MVP |
 | Multi-tenant white-label | Não; uma plataforma, várias cidades |
 | Mobile stack | Expo / React Native |
-| Web vs mobile | Web = painéis GERENTE/ADMIN; A/B no Expo |
+| Web vs mobile | Web = GERENTE/ADMIN; mobile A = CONTRATANTE; mobile B = PRESTADOR e GERENTE (quando prestam) |
 | Nome | resolveai-app |
 
 ---
 
 ## 17. Próximo passo imediato
 
-**Fase 3b** do painel está fechada (gaps §8 + fidelidade C/D + nice-to-haves: seletor de mês, CSV, vínculo prestador↔categorias no admin, log de webhooks). Próximo foco: consolidar **Fase 4** (mobile Expo — fluxos A/B) e, depois, **Fase 5** (multi-cidade operacional).
+**Papéis acumuláveis (Opção A)** documentados e implementados: GERENTE = elevação com `/gerente`; PRESTADOR também indica; CONTRATANTE exclusivo. Próximo foco: consolidar **Fase 4** (mobile Expo — fluxos A/B, convite/rede no prestador) e **Fase 5** (multi-cidade).
 
 ---
 

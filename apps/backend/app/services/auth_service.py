@@ -62,8 +62,14 @@ class AuthService:
                     detail="Cidade inválida ou inativa",
                 )
         elif user_data.role == UserRole.GERENTE:
-            # gerente pode nascer sem código; admin cria ou self-register em MVP
+            # gerente pode nascer sem código de quem o indicou; admin cria ou self-register
             pass
+        elif user_data.role == UserRole.CONTRATANTE:
+            if user_data.referral_code:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Contratante não usa código de indicação",
+                )
 
         slug = self.repository.generate_unique_slug(user_data.email)
         user = User(
@@ -76,9 +82,10 @@ class AuthService:
         )
         created = self.repository.create(user)
 
-        if created.role == UserRole.GERENTE:
-            from app.services.referral_service import ensure_referral_code
+        from app.services.role_capabilities import can_refer
+        from app.services.referral_service import ensure_referral_code
 
+        if can_refer(created):
             ensure_referral_code(self.repository.db, created)
 
         _labels = {

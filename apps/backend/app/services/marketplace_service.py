@@ -64,8 +64,8 @@ def list_open_for_prestador(
     neighborhood: str | None = None,
     category_id: UUID | None = None,
 ) -> list[ServiceRequest]:
-    if prestador.role not in (UserRole.PRESTADOR, UserRole.ADMIN):
-        raise HTTPException(status_code=403, detail="Apenas prestador")
+    if prestador.role not in (UserRole.PRESTADOR, UserRole.GERENTE, UserRole.ADMIN):
+        raise HTTPException(status_code=403, detail="Apenas quem presta (prestador/gerente)")
     q = (
         select(ServiceRequest)
         .options(joinedload(ServiceRequest.city), joinedload(ServiceRequest.category))
@@ -115,9 +115,12 @@ def get_request(db: Session, request_id: UUID) -> ServiceRequest:
 
 
 def create_quote(db: Session, prestador: User, request_id: UUID, data) -> ServiceQuote:
-    if prestador.role != UserRole.PRESTADOR:
-        raise HTTPException(status_code=403, detail="Apenas prestador envia orçamento")
-    if not prestador.referred_by_user_id:
+    from app.services.role_capabilities import can_provide
+
+    if not can_provide(prestador) and prestador.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Apenas quem presta envia orçamento")
+    # PRESTADOR precisa de indicador; GERENTE criado pelo admin pode prestar sem referred_by
+    if prestador.role == UserRole.PRESTADOR and not prestador.referred_by_user_id:
         raise HTTPException(status_code=400, detail="Prestador sem indicador vinculado")
 
     req = get_request(db, request_id)
@@ -154,8 +157,8 @@ def create_quote(db: Session, prestador: User, request_id: UUID, data) -> Servic
 def list_quotes(db: Session, request_id: UUID, user: User) -> list[ServiceQuote]:
     req = get_request(db, request_id)
     if user.role not in (UserRole.ADMIN,) and user.id not in (req.contratante_id,):
-        # prestador vê só o próprio
-        if user.role == UserRole.PRESTADOR:
+        # quem presta vê só o próprio
+        if user.role in (UserRole.PRESTADOR, UserRole.GERENTE):
             return list(
                 db.scalars(
                     select(ServiceQuote).where(
@@ -191,7 +194,11 @@ def accept_quote(db: Session, contratante: User, request_id: UUID, quote_id: UUI
         raise HTTPException(status_code=400, detail="Orçamento não está pendente")
 
     prestador = db.get(User, quote.prestador_id)
-    if not prestador or not prestador.referred_by_user_id:
+    from app.services.role_capabilities import can_provide
+
+    if not prestador or not can_provide(prestador):
+        raise HTTPException(status_code=400, detail="Orçamento de usuário que não presta")
+    if prestador.role == UserRole.PRESTADOR and not prestador.referred_by_user_id:
         raise HTTPException(status_code=400, detail="Prestador sem indicador — não é possível aceitar")
 
     # rejeita demais pendentes

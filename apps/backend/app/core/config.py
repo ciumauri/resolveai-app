@@ -42,8 +42,8 @@ class Settings(BaseSettings):
     # Se true, o IP para rate limit usa o primeiro X-Forwarded-For (atrás de proxy/CDN)
     trust_proxy_headers: bool = Field(default=False, validation_alias="TRUST_PROXY_HEADERS")
 
-    # Database (nome do banco deve ser resolveai; resolveai_user é o usuário)
-    database_url: str = "postgresql://user:password@localhost:5432/resolveai"
+    # Database — defaults batem com docker-compose.yml (POSTGRES_*)
+    database_url: str = "postgresql://resolveai_user:resolveai_password@localhost:5432/resolveai"
 
     @property
     def database_url_normalized(self) -> str:

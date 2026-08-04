@@ -12,9 +12,9 @@ from app.models.user import User, UserRole
 
 
 def eligible_prestadores(db: Session, *, city_id, category_id) -> list[User]:
-    """Prestadores ativos na cidade; se tiverem categorias cadastradas, filtra por elas."""
+    """Quem pode prestar (PRESTADOR/GERENTE) ativos na cidade; filtra por categorias se houver."""
     base = select(User).where(
-        User.role == UserRole.PRESTADOR,
+        User.role.in_([UserRole.PRESTADOR, UserRole.GERENTE]),
         User.deleted_at.is_(None),
         User.is_blocked.is_(False),
         User.city_id == city_id,
@@ -79,8 +79,15 @@ def set_prestador_categories(db: Session, user: User, category_ids: list) -> lis
     existing = db.scalars(select(PrestadorCategory).where(PrestadorCategory.user_id == user.id)).all()
     for row in existing:
         db.delete(row)
+    # Flush deletes before inserts — mesma (user_id, category_id) violaria uq_prestador_category
+    db.flush()
+
     out = []
+    seen: set = set()
     for cid in category_ids:
+        if cid in seen:
+            continue
+        seen.add(cid)
         cat = db.get(ServiceCategory, cid)
         if not cat or not cat.active:
             continue

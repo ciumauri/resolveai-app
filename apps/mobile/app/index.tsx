@@ -10,7 +10,7 @@ export default function WelcomeScreen() {
 
   if (loading) return <Loader />;
 
-  if (user?.role === "PRESTADOR" || user?.role === "ADMIN") {
+  if (user?.role === "PRESTADOR" || user?.role === "GERENTE" || user?.role === "ADMIN") {
     return <Redirect href="/(prestador)" />;
   }
   if (user?.role === "CONTRATANTE") {

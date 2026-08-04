@@ -314,7 +314,7 @@ export default function AdminUsuariosPage() {
                 </td>
                 <td className="px-5 py-4">
                   <div className="flex flex-wrap gap-2">
-                    {u.role === "PRESTADOR" && (
+                    {(u.role === "PRESTADOR" || u.role === "GERENTE") && (
                       <Button
                         size="sm"
                         variant="outline"
@@ -324,12 +324,17 @@ export default function AdminUsuariosPage() {
                         Categorias
                       </Button>
                     )}
-                    {u.role === "CONTRATANTE" && (
+                    {(u.role === "CONTRATANTE" || u.role === "PRESTADOR") && (
                       <Button
                         size="sm"
                         className="bg-forest hover:bg-forest/90"
                         onClick={async () => {
-                          if (!confirm(`Promover ${u.email} a gerente?`)) return
+                          if (
+                            !confirm(
+                              `Promover ${u.email} a gerente? Libera o painel web /gerente sem remover capacidade de prestar.`
+                            )
+                          )
+                            return
                           try {
                             const updated = await adminPromoteGerente(u.id)
                             toast.success("Promovido a gerente", {
@@ -348,7 +353,7 @@ export default function AdminUsuariosPage() {
                         Promover
                       </Button>
                     )}
-                    {u.role === "GERENTE" && (
+                    {(u.role === "GERENTE" || u.role === "PRESTADOR") && (
                       <Button
                         size="sm"
                         variant="outline"
@@ -356,7 +361,7 @@ export default function AdminUsuariosPage() {
                         onClick={async () => {
                           if (
                             !confirm(
-                              "Regenerar código? O código atual deixa de valer. Prestadores já indicados não mudam."
+                              "Regenerar código? O código atual deixa de valer. Indicados já cadastrados não mudam."
                             )
                           ) {
                             return

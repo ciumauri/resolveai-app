@@ -201,6 +201,12 @@ export const listMyWithdrawals = () =>
     items: Array<{ id: string; amount_brl: string; status: string; created_at?: string }>;
   }>("/api/me/withdrawals");
 
+export const getMyInvite = () =>
+  api<{ code: string; message: string; whatsapp_url: string }>("/api/me/invite");
+
+export const getMyReferralCode = () =>
+  api<{ code: string; active: boolean }>("/api/me/referral-code");
+
 export const getPrestadorProfile = (userId: string) =>
   api<{
     id: string;

@@ -22,7 +22,9 @@ class AdminService:
 
     def to_admin_response(self, user: User) -> AdminUserResponse:
         code = None
-        if user.role in (UserRole.GERENTE, UserRole.ADMIN):
+        from app.services.role_capabilities import can_refer
+
+        if can_refer(user):
             code = referral_service.get_referral_code_value(self.db, user.id)
         return AdminUserResponse(
             id=user.id,
@@ -94,11 +96,12 @@ class AdminService:
         if user.role == UserRole.GERENTE:
             referral_service.ensure_referral_code(self.db, user)
             return user
-        if user.role != UserRole.CONTRATANTE:
+        if user.role not in (UserRole.CONTRATANTE, UserRole.PRESTADOR):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Só é possível promover CONTRATANTE a gerente.",
+                detail="Só é possível promover CONTRATANTE ou PRESTADOR a gerente.",
             )
+        # Elevação: preserva city_id, categorias e histórico; libera painel /gerente
         user.role = UserRole.GERENTE
         updated = self.user_repo.update(user)
         referral_service.ensure_referral_code(self.db, updated)
@@ -108,10 +111,12 @@ class AdminService:
         user = self.user_repo.get_by_id(user_id)
         if not user or user.deleted_at is not None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado")
-        if user.role != UserRole.GERENTE:
+        from app.services.role_capabilities import can_refer
+
+        if not can_refer(user):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Só gerentes têm código de indicação regenerável.",
+                detail="Só prestadores e gerentes têm código de indicação regenerável.",
             )
         referral_service.regenerate_referral_code(self.db, user)
         return user

@@ -288,34 +288,35 @@ class PrestadorCategoriesBody(BaseModel):
     category_ids: list[UUID] = Field(default_factory=list)
 
 
-@router.get("/users/{user_id}/categories", response_model=list[UUID], summary="Categorias do prestador")
+@router.get("/users/{user_id}/categories", response_model=list[UUID], summary="Categorias de quem presta")
 def admin_get_prestador_categories(
     user_id: UUID,
     current_user: User = Depends(require_role(["ADMIN"])),
     db: Session = Depends(get_db),
 ):
-    from app.models.user import UserRole
     from app.services import matching_service
 
     user = db.get(User, user_id)
-    if not user or user.role != UserRole.PRESTADOR:
-        raise HTTPException(status_code=404, detail="Prestador não encontrado")
+    from app.services.role_capabilities import can_provide
+
+    if not user or not can_provide(user):
+        raise HTTPException(status_code=404, detail="Usuário que presta não encontrado")
     return matching_service.list_prestador_category_ids(db, user_id)
 
 
-@router.put("/users/{user_id}/categories", response_model=list[UUID], summary="Vincular categorias ao prestador")
+@router.put("/users/{user_id}/categories", response_model=list[UUID], summary="Vincular categorias ao prestador/gerente")
 def admin_put_prestador_categories(
     user_id: UUID,
     data: PrestadorCategoriesBody,
     current_user: User = Depends(require_role(["ADMIN"])),
     db: Session = Depends(get_db),
 ):
-    from app.models.user import UserRole
     from app.services import matching_service
+    from app.services.role_capabilities import can_provide
 
     user = db.get(User, user_id)
-    if not user or user.role != UserRole.PRESTADOR:
-        raise HTTPException(status_code=404, detail="Prestador não encontrado")
+    if not user or not can_provide(user):
+        raise HTTPException(status_code=404, detail="Usuário que presta não encontrado")
     return matching_service.set_prestador_categories(db, user, data.category_ids)
 
 

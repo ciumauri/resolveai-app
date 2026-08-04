@@ -16,7 +16,7 @@ export default function PrestadorCodigoScreen() {
   const [invalid, setInvalid] = useState(false);
 
   useEffect(() => {
-    if (user?.role === "PRESTADOR") router.replace("/(prestador)");
+    if (user?.role === "PRESTADOR" || user?.role === "GERENTE") router.replace("/(prestador)");
   }, [user]);
 
   useEffect(() => {
@@ -57,8 +57,8 @@ export default function PrestadorCodigoScreen() {
       <Screen>
         <Title>Código inválido</Title>
         <Subtitle>
-          Sem código de indicação você não consegue se cadastrar como prestador. Peça a um gerente
-          Resolveaí ou fale conosco.
+          Sem código de indicação você não consegue se cadastrar como prestador. Peça a um prestador
+          ou gerente Resolveaí, ou fale conosco.
         </Subtitle>
         <Field
           autoCapitalize="characters"
@@ -85,7 +85,7 @@ export default function PrestadorCodigoScreen() {
   return (
     <Screen>
       <Title>Código de indicação</Title>
-      <Subtitle>Prestadores entram só com indicação de um gerente.</Subtitle>
+      <Subtitle>Prestadores entram só com indicação de um prestador ou gerente.</Subtitle>
       <Field
         autoCapitalize="characters"
         placeholder="Código (ex: AB12CD34)"

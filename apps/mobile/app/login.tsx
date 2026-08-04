@@ -15,7 +15,7 @@ export default function LoginScreen() {
     setBusy(true);
     try {
       const user = await login(email, password);
-      if (user.role === "PRESTADOR") router.replace("/(prestador)");
+      if (user.role === "PRESTADOR" || user.role === "GERENTE") router.replace("/(prestador)");
       else if (user.role === "CONTRATANTE") router.replace("/(contratante)");
       else router.replace("/");
     } catch (e) {

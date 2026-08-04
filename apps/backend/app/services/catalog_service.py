@@ -48,7 +48,7 @@ def list_cities_admin(
                 .select_from(User)
                 .where(
                     User.city_id == city.id,
-                    User.role == UserRole.PRESTADOR,
+                    User.role.in_([UserRole.PRESTADOR, UserRole.GERENTE]),
                     User.deleted_at.is_(None),
                 )
             )

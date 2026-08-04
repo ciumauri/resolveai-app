@@ -4,7 +4,7 @@ import { colors } from "@/lib/theme";
 
 export default function PrestadorLayout() {
   return (
-    <AuthGate allow={["PRESTADOR", "ADMIN"]}>
+    <AuthGate allow={["PRESTADOR", "GERENTE", "ADMIN"]}>
       <Tabs
         screenOptions={{
           tabBarActiveTintColor: colors.brand,

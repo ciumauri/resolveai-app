@@ -9,7 +9,7 @@ Plano e checklist da **Fase 3b · Painéis v2**. Complementa o [estudo de produt
 | [`ESTUDO_PRODUTO.md`](./ESTUDO_PRODUTO.md) | Requisitos de produto (ex.: admin cria gerentes §8) |
 | [`Design …/Resolveai App.dc.html`](./Design%20do%20projeto%20de%20matching%20híbrido/Resolveai%20App.dc.html) | Aceitação visual C1–C4 / D1–D5 |
 
-Web = só **GERENTE** e **ADMIN**. CONTRATANTE / PRESTADOR → app mobile.
+Web = só **GERENTE** e **ADMIN**. CONTRATANTE → app mobile A. PRESTADOR e GERENTE (quando prestam) → app mobile B. **GERENTE** = elevação com painel `/gerente` (C1–C4); PRESTADOR também indica pelo mobile (sem painel web de rede no MVP). Ver capacidades em [ESTUDO_PRODUTO.md §6](./ESTUDO_PRODUTO.md).
 
 ---
 
@@ -21,7 +21,7 @@ Web = só **GERENTE** e **ADMIN**. CONTRATANTE / PRESTADOR → app mobile.
 |------|------|--------|
 | `/admin` | D1 | KPIs, funil, ledger 10/10/80, pills gateway |
 | `/admin/pedidos` | — | Pedidos pagos + split |
-| `/admin/usuarios` | — | Lista, filtro, criar/promover gerente, regenerar código, bloquear |
+| `/admin/usuarios` | — | Lista, filtro, criar/promover gerente (também a partir de PRESTADOR), categorias, regenerar código, bloquear |
 | `/admin/saques` | D2 | Filtro status, ref, notas, aprovar/recusar |
 | `/admin/cidades` | D3 | Criar, toggle, stats + GMV do mês |
 | `/admin/categorias` | D4 | Cards, editar, #prestadores, toggle |

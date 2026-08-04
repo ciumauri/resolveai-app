@@ -113,7 +113,7 @@ def open_requests(
     urgency: str | None = Query(None),
     bairro: str | None = Query(None),
     category_id: UUID | None = Query(None),
-    current_user: User = Depends(require_role(["PRESTADOR", "ADMIN"])),
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE", "ADMIN"])),
     db: Session = Depends(get_db),
 ):
     items = marketplace_service.list_open_for_prestador(
@@ -133,7 +133,7 @@ def get_request(
     db: Session = Depends(get_db),
 ):
     req = marketplace_service.get_request(db, request_id)
-    if current_user.role not in (UserRole.ADMIN, UserRole.PRESTADOR) and req.contratante_id != current_user.id:
+    if current_user.role not in (UserRole.ADMIN, UserRole.PRESTADOR, UserRole.GERENTE) and req.contratante_id != current_user.id:
         raise HTTPException(status_code=403, detail="Sem acesso")
     return _request_out(db, req)
 
@@ -142,7 +142,7 @@ def get_request(
 def post_quote(
     request_id: UUID,
     data: ServiceQuoteCreate,
-    current_user: User = Depends(require_role(["PRESTADOR"])),
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE"])),
     db: Session = Depends(get_db),
 ):
     quote = marketplace_service.create_quote(db, current_user, request_id, data)
@@ -244,7 +244,7 @@ def pay_manual(
 
 @router.get("/me/referral-code", response_model=ReferralCodeOut)
 def my_referral_code(
-    current_user: User = Depends(require_role(["GERENTE", "ADMIN"])),
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE"])),
     db: Session = Depends(get_db),
 ):
     rc = referral_service.ensure_referral_code(db, current_user)
@@ -253,7 +253,7 @@ def my_referral_code(
 
 @router.post("/me/referral-code/regenerate", response_model=ReferralCodeOut)
 def regenerate_my_referral_code(
-    current_user: User = Depends(require_role(["GERENTE", "ADMIN"])),
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE"])),
     db: Session = Depends(get_db),
 ):
     rc = referral_service.regenerate_referral_code(db, current_user)
@@ -262,7 +262,7 @@ def regenerate_my_referral_code(
 
 @router.get("/me/invite", response_model=InviteLinkOut)
 def my_invite(
-    current_user: User = Depends(require_role(["GERENTE", "ADMIN"])),
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE"])),
     db: Session = Depends(get_db),
 ):
     rc = referral_service.ensure_referral_code(db, current_user)
@@ -284,7 +284,7 @@ class PrestadorCategoriesBody(BaseModel):
 
 @router.get("/me/prestador-categories", response_model=list[UUID])
 def get_my_prestador_categories(
-    current_user: User = Depends(require_role(["PRESTADOR", "ADMIN"])),
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE", "ADMIN"])),
     db: Session = Depends(get_db),
 ):
     return matching_service.list_prestador_category_ids(db, current_user.id)
@@ -293,7 +293,7 @@ def get_my_prestador_categories(
 @router.put("/me/prestador-categories", response_model=list[UUID])
 def put_my_prestador_categories(
     data: PrestadorCategoriesBody,
-    current_user: User = Depends(require_role(["PRESTADOR", "ADMIN"])),
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE", "ADMIN"])),
     db: Session = Depends(get_db),
 ):
     return matching_service.set_prestador_categories(db, current_user, data.category_ids)
@@ -305,7 +305,9 @@ def prestador_profile(
     db: Session = Depends(get_db),
 ):
     user = db.get(User, user_id)
-    if not user or user.role != UserRole.PRESTADOR or user.deleted_at is not None:
+    from app.services.role_capabilities import can_provide
+
+    if not user or not can_provide(user) or user.deleted_at is not None:
         raise HTTPException(status_code=404, detail="Prestador não encontrado")
     paid_jobs = (
         db.scalar(
@@ -349,7 +351,7 @@ def my_wallet(
 
 @router.get("/me/network")
 def my_network(
-    current_user: User = Depends(require_role(["GERENTE", "ADMIN"])),
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE"])),
     db: Session = Depends(get_db),
 ):
     from app.services.admin_finance_service import gerente_network

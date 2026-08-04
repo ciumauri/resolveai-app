@@ -184,7 +184,7 @@ def gerente_network(db: Session, gerente: User) -> dict:
             select(User).where(
                 User.referred_by_user_id == gerente.id,
                 User.deleted_at.is_(None),
-                User.role == UserRole.PRESTADOR,
+                User.role.in_([UserRole.PRESTADOR, UserRole.GERENTE]),
             )
         ).all()
     )
