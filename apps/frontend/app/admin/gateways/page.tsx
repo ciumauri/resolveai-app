@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { PanelTopBar } from "@/components/panel-shell"
+import { PanelSurface, PanelTopBar, StatusPill } from "@/components/panel-shell"
 import {
   adminGetMercadoPago,
   adminGetPaymentRouting,
@@ -58,15 +58,27 @@ export default function AdminGatewaysPage() {
 
   return (
     <>
-      <PanelTopBar title="Gateways" subtitle="Stripe · Mercado Pago · roteamento" />
+      <PanelTopBar
+        title="Gateways"
+        subtitle="Credenciais e roteamento de PIX / cartão"
+        actions={
+          <>
+            <StatusPill label={meta.mpToken ? "MP · online" : "MP · off"} tone={meta.mpToken ? "ok" : "off"} />
+            <StatusPill
+              label={meta.stripeSecret ? "Stripe · online" : "Stripe · off"}
+              tone={meta.stripeSecret ? "ok" : "off"}
+            />
+          </>
+        }
+      />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="resolve-card !rounded-[14px] space-y-3 p-5">
+        <PanelSurface className="space-y-4 p-5">
           <h2 className="font-display text-lg font-extrabold">Roteamento</h2>
           <div className="space-y-2">
             <Label>PIX</Label>
             <select
-              className="flex h-10 w-full rounded-md border border-ink/20 bg-background px-3 text-sm"
+              className="flex h-10 w-full rounded-md border border-[#D4CDC2] bg-white px-3 text-sm"
               value={pixProvider}
               onChange={(e) => setPixProvider(e.target.value)}
             >
@@ -78,7 +90,7 @@ export default function AdminGatewaysPage() {
           <div className="space-y-2">
             <Label>Cartão</Label>
             <select
-              className="flex h-10 w-full rounded-md border border-ink/20 bg-background px-3 text-sm"
+              className="flex h-10 w-full rounded-md border border-[#D4CDC2] bg-white px-3 text-sm"
               value={cardProvider}
               onChange={(e) => setCardProvider(e.target.value)}
             >
@@ -88,7 +100,7 @@ export default function AdminGatewaysPage() {
             </select>
           </div>
           <Button
-            className="bg-brand"
+            className="bg-brand hover:bg-brand-hover"
             onClick={async () => {
               try {
                 await adminPutPaymentRouting({
@@ -103,17 +115,19 @@ export default function AdminGatewaysPage() {
           >
             Salvar roteamento
           </Button>
-        </section>
+        </PanelSurface>
 
-        <section className="resolve-card !rounded-[14px] space-y-3 p-5">
-          <h2 className="font-display text-lg font-extrabold">Stripe</h2>
-          <p className="text-xs text-[#8A827A]">
-            Segredo configurado: {meta.stripeSecret ? "sim" : "não"}
-          </p>
+        <PanelSurface className="space-y-4 p-5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-extrabold">Stripe</h2>
+            <span className="text-xs text-[#8A827A]">
+              Segredo: {meta.stripeSecret ? "configurado" : "ausente"}
+            </span>
+          </div>
           <div className="space-y-2">
             <Label>Modo</Label>
             <select
-              className="flex h-10 w-full rounded-md border border-ink/20 bg-background px-3 text-sm"
+              className="flex h-10 w-full rounded-md border border-[#D4CDC2] bg-white px-3 text-sm"
               value={stripeMode}
               onChange={(e) => setStripeMode(e.target.value)}
             >
@@ -123,7 +137,11 @@ export default function AdminGatewaysPage() {
           </div>
           <div className="space-y-2">
             <Label>Publishable key</Label>
-            <Input value={stripePub} onChange={(e) => setStripePub(e.target.value)} />
+            <Input
+              value={stripePub}
+              onChange={(e) => setStripePub(e.target.value)}
+              className="border-[#D4CDC2] bg-white"
+            />
           </div>
           <div className="space-y-2">
             <Label>Secret (deixe vazio para manter)</Label>
@@ -132,11 +150,12 @@ export default function AdminGatewaysPage() {
               value={stripeSecret}
               onChange={(e) => setStripeSecret(e.target.value)}
               placeholder="sk_…"
+              className="border-[#D4CDC2] bg-white"
             />
           </div>
           <Button
             variant="outline"
-            className="border-ink"
+            className="border-ink bg-white"
             onClick={async () => {
               try {
                 const body: Record<string, unknown> = { stripe_mode: stripeMode }
@@ -157,18 +176,20 @@ export default function AdminGatewaysPage() {
           >
             Salvar Stripe
           </Button>
-        </section>
+        </PanelSurface>
 
-        <section className="resolve-card !rounded-[14px] space-y-3 p-5 lg:col-span-2">
-          <h2 className="font-display text-lg font-extrabold">Mercado Pago</h2>
-          <p className="text-xs text-[#8A827A]">
-            Access token configurado: {meta.mpToken ? "sim" : "não"}
-          </p>
+        <PanelSurface className="space-y-4 p-5 lg:col-span-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-extrabold">Mercado Pago</h2>
+            <span className="text-xs text-[#8A827A]">
+              Access token: {meta.mpToken ? "configurado" : "ausente"}
+            </span>
+          </div>
           <div className="grid gap-3 md:grid-cols-3">
             <div className="space-y-2">
               <Label>Modo</Label>
               <select
-                className="flex h-10 w-full rounded-md border border-ink/20 bg-background px-3 text-sm"
+                className="flex h-10 w-full rounded-md border border-[#D4CDC2] bg-white px-3 text-sm"
                 value={mpMode}
                 onChange={(e) => setMpMode(e.target.value)}
               >
@@ -178,7 +199,11 @@ export default function AdminGatewaysPage() {
             </div>
             <div className="space-y-2 md:col-span-2">
               <Label>Public key</Label>
-              <Input value={mpPub} onChange={(e) => setMpPub(e.target.value)} />
+              <Input
+                value={mpPub}
+                onChange={(e) => setMpPub(e.target.value)}
+                className="border-[#D4CDC2] bg-white"
+              />
             </div>
             <div className="space-y-2 md:col-span-3">
               <Label>Access token (deixe vazio para manter)</Label>
@@ -187,12 +212,13 @@ export default function AdminGatewaysPage() {
                 value={mpToken}
                 onChange={(e) => setMpToken(e.target.value)}
                 placeholder="APP_USR-…"
+                className="border-[#D4CDC2] bg-white"
               />
             </div>
           </div>
           <Button
             variant="outline"
-            className="border-ink"
+            className="border-ink bg-white"
             onClick={async () => {
               try {
                 const body: Record<string, unknown> = { mp_mode: mpMode }
@@ -213,7 +239,7 @@ export default function AdminGatewaysPage() {
           >
             Salvar Mercado Pago
           </Button>
-        </section>
+        </PanelSurface>
       </div>
     </>
   )

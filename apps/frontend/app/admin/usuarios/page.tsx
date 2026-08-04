@@ -1,7 +1,12 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { PanelTopBar } from "@/components/panel-shell"
+import {
+  PanelSurface,
+  PanelTopBar,
+  RoleBadge,
+  initialsFromEmail,
+} from "@/components/panel-shell"
 import { adminListUsers, adminPatchUser } from "@/lib/api/services"
 import { toast } from "@/lib/utils/toast"
 import { Button } from "@/components/ui/button"
@@ -32,7 +37,7 @@ export default function AdminUsuariosPage() {
 
   return (
     <>
-      <PanelTopBar title="Usuários" subtitle={`${total} cadastrados`} />
+      <PanelTopBar title="Usuários" subtitle={`${total} cadastrados na plataforma`} />
 
       <form
         className="mb-4 flex flex-wrap gap-2"
@@ -45,10 +50,10 @@ export default function AdminUsuariosPage() {
           placeholder="Buscar e-mail"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="max-w-xs"
+          className="max-w-xs border-[#D4CDC2] bg-white"
         />
         <select
-          className="flex h-10 rounded-md border border-ink/20 bg-background px-3 text-sm"
+          className="flex h-10 rounded-md border border-[#D4CDC2] bg-white px-3 text-sm"
           value={role}
           onChange={(e) => setRole(e.target.value)}
         >
@@ -58,46 +63,55 @@ export default function AdminUsuariosPage() {
             </option>
           ))}
         </select>
-        <Button type="submit" variant="outline" className="border-ink">
+        <Button type="submit" variant="outline" className="border-[#D4CDC2] bg-white">
           Filtrar
         </Button>
       </form>
 
-      <section className="resolve-card !rounded-[14px] overflow-hidden">
+      <PanelSurface className="overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-[#F7F3EC] text-left text-[11px] font-bold uppercase tracking-wider text-[#8A827A]">
+          <thead className="bg-[#F7F3EC]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
             <tr>
-              <th className="px-5 py-3">E-mail</th>
-              <th className="px-5 py-3">Papel</th>
-              <th className="px-5 py-3">Status</th>
-              <th className="px-5 py-3">Criado</th>
-              <th className="px-5 py-3" />
+              <th className="px-5 py-3.5">Usuário</th>
+              <th className="px-5 py-3.5">Papel</th>
+              <th className="px-5 py-3.5">Status</th>
+              <th className="px-5 py-3.5">Criado</th>
+              <th className="px-5 py-3.5">Ação</th>
             </tr>
           </thead>
           <tbody>
             {items.map((u) => (
               <tr key={u.id} className="border-t border-[#E0D9CD]">
-                <td className="px-5 py-3.5">
-                  <p className="font-medium">{u.email}</p>
-                  {u.slug ? <p className="text-xs text-[#8A827A]">@{u.slug}</p> : null}
+                <td className="px-5 py-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E7E2D9] text-xs font-bold">
+                      {initialsFromEmail(u.email)}
+                    </span>
+                    <div>
+                      <p className="font-medium">{u.email}</p>
+                      {u.slug ? <p className="text-xs text-[#8A827A]">@{u.slug}</p> : null}
+                    </div>
+                  </div>
                 </td>
-                <td className="px-5 py-3.5">{u.role}</td>
-                <td className="px-5 py-3.5">
+                <td className="px-5 py-4">
+                  <RoleBadge role={u.role} />
+                </td>
+                <td className="px-5 py-4">
                   {u.is_blocked ? (
-                    <span className="text-brand">Bloqueado</span>
+                    <span className="text-sm font-semibold text-brand">Bloqueado</span>
                   ) : (
-                    <span className="text-forest">Ativo</span>
+                    <span className="text-sm font-semibold text-forest">Ativo</span>
                   )}
                 </td>
-                <td className="px-5 py-3.5 text-[#8A827A]">
+                <td className="px-5 py-4 text-[#8A827A]">
                   {u.created_at ? new Date(u.created_at).toLocaleDateString("pt-BR") : "—"}
                 </td>
-                <td className="px-5 py-3.5">
+                <td className="px-5 py-4">
                   {u.role !== "ADMIN" && (
                     <Button
                       size="sm"
                       variant="outline"
-                      className="border-ink"
+                      className="border-[#D4CDC2] bg-white"
                       onClick={async () => {
                         try {
                           await adminPatchUser(u.id, {
@@ -122,9 +136,9 @@ export default function AdminUsuariosPage() {
           </tbody>
         </table>
         {items.length === 0 && (
-          <p className="px-5 py-8 text-sm text-[#8A827A]">Nenhum usuário encontrado.</p>
+          <p className="px-5 py-10 text-center text-sm text-[#8A827A]">Nenhum usuário encontrado.</p>
         )}
-      </section>
+      </PanelSurface>
     </>
   )
 }

@@ -1,15 +1,23 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { PanelTopBar } from "@/components/panel-shell"
+import { PanelSurface, PanelTopBar, brl } from "@/components/panel-shell"
 import { adminCreateCity, adminListCities, adminPatchCity, type City } from "@/lib/api/services"
 import { toast } from "@/lib/utils/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
+
+function cityAbbr(city: City) {
+  const parts = city.name.split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0] + (parts[2]?.[0] || "")).toUpperCase()
+  return city.slug.slice(0, 3).toUpperCase()
+}
 
 export default function AdminCidadesPage() {
   const [items, setItems] = useState<City[]>([])
   const [name, setName] = useState("")
+  const [creating, setCreating] = useState(false)
 
   const load = () =>
     adminListCities()
@@ -22,74 +30,153 @@ export default function AdminCidadesPage() {
 
   return (
     <>
-      <PanelTopBar title="Cidades" subtitle="Catálogo ativo" />
+      <PanelTopBar
+        title="Cidades"
+        subtitle="Ativar uma cidade libera cadastro de prestador e pedidos naquela praça"
+        actions={
+          creating ? null : (
+            <Button className="bg-brand hover:bg-brand-hover" onClick={() => setCreating(true)}>
+              + Nova cidade
+            </Button>
+          )
+        }
+      />
 
-      <form
-        className="mb-4 flex flex-wrap gap-2"
-        onSubmit={async (e) => {
-          e.preventDefault()
-          try {
-            await adminCreateCity({ name })
-            setName("")
-            toast.success("Cidade criada")
-            await load()
-          } catch (err) {
-            toast.error("Erro", { description: err instanceof Error ? err.message : "Falha" })
-          }
-        }}
-      >
-        <Input
-          placeholder="Nova cidade"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-          className="max-w-xs"
-        />
-        <Button type="submit" className="bg-brand hover:bg-brand-hover">
-          Adicionar
-        </Button>
-      </form>
+      {creating && (
+        <form
+          className="mb-4 flex flex-wrap items-center gap-2"
+          onSubmit={async (e) => {
+            e.preventDefault()
+            try {
+              await adminCreateCity({ name })
+              setName("")
+              setCreating(false)
+              toast.success("Cidade criada")
+              await load()
+            } catch (err) {
+              toast.error("Erro", { description: err instanceof Error ? err.message : "Falha" })
+            }
+          }}
+        >
+          <Input
+            placeholder="Nome da cidade"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            className="max-w-xs border-[#D4CDC2] bg-white"
+            autoFocus
+          />
+          <Button type="submit" className="bg-brand hover:bg-brand-hover">
+            Criar
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="border-[#D4CDC2] bg-white"
+            onClick={() => {
+              setCreating(false)
+              setName("")
+            }}
+          >
+            Cancelar
+          </Button>
+        </form>
+      )}
 
-      <section className="resolve-card !rounded-[14px] overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-[#F7F3EC] text-left text-[11px] font-bold uppercase tracking-wider text-[#8A827A]">
-            <tr>
-              <th className="px-5 py-3">Nome</th>
-              <th className="px-5 py-3">Slug</th>
-              <th className="px-5 py-3">Status</th>
-              <th className="px-5 py-3" />
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((c) => (
-              <tr key={c.id} className="border-t border-[#E0D9CD]">
-                <td className="px-5 py-3.5 font-medium">{c.name}</td>
-                <td className="px-5 py-3.5 text-[#8A827A]">{c.slug}</td>
-                <td className="px-5 py-3.5">{c.active ? "Ativa" : "Inativa"}</td>
-                <td className="px-5 py-3.5">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="border-ink"
-                    onClick={async () => {
-                      try {
-                        await adminPatchCity(c.id, { active: !c.active })
-                        await load()
-                      } catch (e) {
-                        toast.error("Erro", {
-                          description: e instanceof Error ? e.message : "Falha",
-                        })
-                      }
-                    }}
-                  >
-                    {c.active ? "Desativar" : "Ativar"}
-                  </Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <PanelSurface className="space-y-3 p-4">
+        {items.map((c) => (
+          <div
+            key={c.id}
+            className="flex flex-wrap items-center gap-4 rounded-[12px] border border-[#E0D9CD] bg-white px-4 py-3.5"
+          >
+            <span
+              className={cn(
+                "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                c.active ? "bg-ink text-cream" : "bg-[#E7E2D9] text-ink/70"
+              )}
+            >
+              {cityAbbr(c)}
+            </span>
+
+            <div className="min-w-[180px] flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-display text-base font-extrabold">{c.name}</p>
+                <span
+                  className={cn(
+                    "rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+                    c.active
+                      ? "border-forest/40 text-forest"
+                      : "border-transparent bg-[#EDE8E0] text-[#8A827A]"
+                  )}
+                >
+                  {c.active ? "Ativa" : "Inativa"}
+                </span>
+              </div>
+              <p className="text-xs text-[#8A827A]">{c.slug}</p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-6 text-center">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+                  Prestadores
+                </p>
+                <p className="mt-0.5 font-semibold tabular-nums">{c.prestadores_count ?? 0}</p>
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+                  Gerentes
+                </p>
+                <p className="mt-0.5 font-semibold tabular-nums">{c.gerentes_count ?? 0}</p>
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+                  GMV
+                </p>
+                <p className="mt-0.5 font-semibold tabular-nums">
+                  {c.active && Number(c.gmv_brl || 0) > 0 ? brl(c.gmv_brl) : "—"}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={c.active}
+              onClick={async () => {
+                try {
+                  await adminPatchCity(c.id, { active: !c.active })
+                  await load()
+                } catch (e) {
+                  toast.error("Erro", {
+                    description: e instanceof Error ? e.message : "Falha",
+                  })
+                }
+              }}
+              className={cn(
+                "relative ml-auto h-7 w-12 shrink-0 rounded-full transition",
+                c.active ? "bg-forest" : "bg-[#D4CDC2]"
+              )}
+            >
+              <span
+                className={cn(
+                  "absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition",
+                  c.active ? "left-[22px]" : "left-0.5"
+                )}
+              />
+            </button>
+          </div>
+        ))}
+
+        {items.length === 0 && (
+          <p className="py-8 text-center text-sm text-[#8A827A]">Nenhuma cidade cadastrada.</p>
+        )}
+
+        <div className="rounded-[12px] border border-dashed border-[#D4CDC2] px-4 py-3 text-sm text-[#8A827A]">
+          <span className="font-semibold text-ink">Fase 5 · multi-cidade</span>
+          {" — "}
+          Ativar a segunda praça não exige redeploy de schema.
+        </div>
+      </PanelSurface>
     </>
   )
 }

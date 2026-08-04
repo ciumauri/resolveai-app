@@ -1,12 +1,13 @@
 "use client"
 
-import type { ReactNode } from "react"
-import { PanelShell } from "@/components/panel-shell"
+import { useEffect, useState, type ReactNode } from "react"
+import { PanelShell, type NavItem } from "@/components/panel-shell"
+import { adminFinanceSummary } from "@/lib/api/services"
 
-const NAV = [
+const BASE_NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard" },
-  { href: "/admin/usuarios", label: "Usuários" },
   { href: "/admin/pedidos", label: "Pedidos" },
+  { href: "/admin/usuarios", label: "Usuários" },
   { href: "/admin/saques", label: "Saques" },
   { href: "/admin/cidades", label: "Cidades" },
   { href: "/admin/categorias", label: "Categorias" },
@@ -14,8 +15,20 @@ const NAV = [
 ]
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
+  const [pendingSaques, setPendingSaques] = useState(0)
+
+  useEffect(() => {
+    adminFinanceSummary()
+      .then((s) => setPendingSaques(s.pending_withdrawals_count || 0))
+      .catch(() => setPendingSaques(0))
+  }, [])
+
+  const nav = BASE_NAV.map((item) =>
+    item.href === "/admin/saques" ? { ...item, badge: pendingSaques } : item
+  )
+
   return (
-    <PanelShell role="ADMIN" nav={NAV}>
+    <PanelShell role="ADMIN" nav={nav}>
       {children}
     </PanelShell>
   )

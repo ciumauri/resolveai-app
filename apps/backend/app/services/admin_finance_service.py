@@ -9,8 +9,10 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.models.service_order import ServiceOrder, ServiceOrderPaymentStatus
+from app.models.service_quote import ServiceQuote
+from app.models.service_request import ServiceRequest, ServiceRequestStatus
 from app.models.user import User, UserRole
-from app.models.wallet import WalletTransaction
+from app.models.withdrawal_request import WithdrawalRequest, WithdrawalRequestStatus
 
 
 def finance_summary(db: Session) -> dict:
@@ -25,6 +27,61 @@ def finance_summary(db: Session) -> dict:
             func.count(ServiceOrder.id),
         ).where(ServiceOrder.payment_status == ServiceOrderPaymentStatus.PAID.value)
     ).one()
+
+    published = db.scalar(select(func.count()).select_from(ServiceRequest)) or 0
+    with_quote = (
+        db.scalar(
+            select(func.count(func.distinct(ServiceQuote.request_id))).select_from(ServiceQuote)
+        )
+        or 0
+    )
+    accepted = (
+        db.scalar(
+            select(func.count())
+            .select_from(ServiceRequest)
+            .where(
+                ServiceRequest.status.in_(
+                    [
+                        ServiceRequestStatus.ACCEPTED.value,
+                        ServiceRequestStatus.IN_PROGRESS.value,
+                        ServiceRequestStatus.AWAITING_PAYMENT.value,
+                        ServiceRequestStatus.PAID.value,
+                        ServiceRequestStatus.DONE.value,
+                    ]
+                )
+            )
+        )
+        or 0
+    )
+    paid_reqs = (
+        db.scalar(
+            select(func.count())
+            .select_from(ServiceRequest)
+            .where(
+                ServiceRequest.status.in_(
+                    [ServiceRequestStatus.PAID.value, ServiceRequestStatus.DONE.value]
+                )
+            )
+        )
+        or 0
+    )
+    done = (
+        db.scalar(
+            select(func.count())
+            .select_from(ServiceRequest)
+            .where(ServiceRequest.status == ServiceRequestStatus.DONE.value)
+        )
+        or 0
+    )
+    pending_withdrawals = (
+        db.scalar(
+            select(func.count())
+            .select_from(WithdrawalRequest)
+            .where(WithdrawalRequest.status == WithdrawalRequestStatus.PENDING.value)
+        )
+        or 0
+    )
+
     return {
         "product": "resolveai-app",
         "platform_fee_percent": fee,
@@ -35,6 +92,14 @@ def finance_summary(db: Session) -> dict:
         "total_platform_fee_brl": str(Decimal(str(rows[1])).quantize(Decimal("0.01"))),
         "total_referral_fee_brl": str(Decimal(str(rows[2])).quantize(Decimal("0.01"))),
         "total_provider_net_brl": str(Decimal(str(rows[3])).quantize(Decimal("0.01"))),
+        "pending_withdrawals_count": int(pending_withdrawals),
+        "funnel": {
+            "published": int(published),
+            "with_quote": int(with_quote),
+            "accepted": int(accepted),
+            "paid": int(paid_reqs) if paid_reqs else int(rows[4] or 0),
+            "done": int(done) if done else int(rows[4] or 0),
+        },
     }
 
 

@@ -2,78 +2,209 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { PanelTopBar } from "@/components/panel-shell"
-import { adminFinanceSummary, adminListOrders, adminListUsers } from "@/lib/api/services"
+import {
+  PanelSurface,
+  PanelTopBar,
+  StatusPill,
+  brl,
+} from "@/components/panel-shell"
+import {
+  adminFinanceSummary,
+  adminGetMercadoPago,
+  adminGetStripe,
+  adminListWithdrawals,
+} from "@/lib/api/services"
 import { toast } from "@/lib/utils/toast"
+
+function monthLabel() {
+  return new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
+}
+
+function FunnelRow({
+  label,
+  value,
+  max,
+  tone = "brand",
+}: {
+  label: string
+  value: number
+  max: number
+  tone?: "brand" | "forest"
+}) {
+  const pct = max > 0 ? Math.max(8, Math.round((value / max) * 100)) : 8
+  return (
+    <div className="grid grid-cols-[140px_1fr_48px] items-center gap-3 py-2.5">
+      <span className="text-sm text-ink/80">{label}</span>
+      <div className="h-2.5 overflow-hidden rounded-full bg-[#EDE8E0]">
+        <div
+          className={tone === "forest" ? "h-full rounded-full bg-forest" : "h-full rounded-full bg-brand"}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <span className="text-right text-sm font-semibold tabular-nums">
+        {value.toLocaleString("pt-BR")}
+      </span>
+    </div>
+  )
+}
 
 export default function AdminDashboardPage() {
   const [summary, setSummary] = useState<Awaited<ReturnType<typeof adminFinanceSummary>> | null>(
     null
   )
-  const [usersCount, setUsersCount] = useState(0)
-  const [orders, setOrders] = useState<Awaited<ReturnType<typeof adminListOrders>>["items"]>([])
+  const [pendingSaques, setPendingSaques] = useState(0)
+  const [mpOk, setMpOk] = useState(false)
+  const [stripeOk, setStripeOk] = useState(false)
 
   useEffect(() => {
-    Promise.all([adminFinanceSummary(), adminListUsers(), adminListOrders()])
-      .then(([s, u, o]) => {
+    Promise.all([
+      adminFinanceSummary(),
+      adminListWithdrawals().catch(() => ({ items: [], total: 0 })),
+      adminGetMercadoPago().catch(() => null),
+      adminGetStripe().catch(() => null),
+    ])
+      .then(([s, w, m, st]) => {
         setSummary(s)
-        setUsersCount(u.total)
-        setOrders(o.items.slice(0, 8))
+        setPendingSaques(
+          s.pending_withdrawals_count ??
+            w.items.filter((i) => i.status === "PENDING").length
+        )
+        setMpOk(
+          Boolean(
+            m &&
+              (m.mp_mode === "production"
+                ? m.production_access_token_configured
+                : m.test_access_token_configured)
+          )
+        )
+        setStripeOk(
+          Boolean(
+            st &&
+              (st.stripe_mode === "live"
+                ? st.live_secret_configured
+                : st.test_secret_configured)
+          )
+        )
       })
       .catch((e) => toast.error("Erro", { description: e.message }))
   }, [])
 
+  const funnel = summary?.funnel || {
+    published: 0,
+    with_quote: 0,
+    accepted: 0,
+    paid: 0,
+    done: 0,
+  }
+  const funnelMax = Math.max(funnel.published, 1)
+  const gross = Number(summary?.total_gross_brl || 0)
+  const platform = Number(summary?.total_platform_fee_brl || 0)
+  const referral = Number(summary?.total_referral_fee_brl || 0)
+  const provider = Number(summary?.total_provider_net_brl || 0)
+  const ledgerTotal = platform + referral + provider || 1
+
   return (
     <>
-      <PanelTopBar title="Dashboard" subtitle="Operação Resolveaí" />
+      <PanelTopBar
+        title={`Operação · ${monthLabel()}`}
+        actions={
+          <>
+            <StatusPill label={mpOk ? "MP · online" : "MP · off"} tone={mpOk ? "ok" : "off"} />
+            <StatusPill
+              label={stripeOk ? "Stripe · online" : "Stripe · off"}
+              tone={stripeOk ? "ok" : "off"}
+            />
+          </>
+        }
+      />
 
       <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          { label: "Bruto pago", value: `R$ ${summary?.total_gross_brl ?? "—"}` },
-          { label: "Plataforma 10%", value: `R$ ${summary?.total_platform_fee_brl ?? "—"}` },
-          { label: "Indicações 10%", value: `R$ ${summary?.total_referral_fee_brl ?? "—"}` },
-          { label: "Pedidos pagos", value: String(summary?.paid_orders_count ?? "—") },
-        ].map((m) => (
-          <div key={m.label} className="resolve-card !rounded-[14px] p-[18px]">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">
-              {m.label}
-            </p>
-            <p className="font-display text-2xl font-black">{m.value}</p>
-          </div>
-        ))}
+        <div className="rounded-[14px] bg-ink p-[18px] text-cream">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-cream/50">
+            GMV do mês
+          </p>
+          <p className="font-display text-2xl font-black">{brl(gross)}</p>
+        </div>
+        <div className="rounded-[14px] border border-ink/15 bg-[#FBF8F3] p-[18px]">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">
+            Receita plataforma
+          </p>
+          <p className="font-display text-2xl font-black">{brl(platform)}</p>
+        </div>
+        <div className="rounded-[14px] border border-ink/15 bg-[#FBF8F3] p-[18px]">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">
+            Serviços concluídos
+          </p>
+          <p className="font-display text-2xl font-black">
+            {(funnel.done || summary?.paid_orders_count || 0).toLocaleString("pt-BR")}
+          </p>
+        </div>
+        <Link
+          href="/admin/saques"
+          className="rounded-[14px] border-2 border-[#E11D48]/35 bg-[#FBF8F3] p-[18px] transition hover:border-[#E11D48]"
+        >
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">
+            Saques a aprovar
+          </p>
+          <p className="font-display text-2xl font-black text-[#E11D48]">{pendingSaques}</p>
+        </Link>
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <section className="resolve-card !rounded-[14px] p-5">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-extrabold">Usuários</h2>
-            <Link href="/admin/usuarios" className="text-sm font-semibold text-brand hover:underline">
-              Ver todos
-            </Link>
-          </div>
-          <p className="font-display text-3xl font-black">{usersCount}</p>
-          <p className="mt-1 text-sm text-[#8A827A]">cadastrados na plataforma</p>
-        </section>
-        <section className="resolve-card !rounded-[14px] p-5">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-extrabold">Pedidos recentes</h2>
-            <Link href="/admin/pedidos" className="text-sm font-semibold text-brand hover:underline">
-              Ver todos
-            </Link>
-          </div>
-          {orders.map((o) => (
+      <div className="mt-5 grid gap-4 lg:grid-cols-2">
+        <PanelSurface className="p-5">
+          <h2 className="font-display mb-1 text-lg font-extrabold">Funil do mês</h2>
+          <p className="mb-3 text-xs text-[#8A827A]">Do pedido publicado ao serviço concluído</p>
+          <FunnelRow label="Pedidos publicados" value={funnel.published} max={funnelMax} />
+          <FunnelRow label="Com orçamento" value={funnel.with_quote} max={funnelMax} />
+          <FunnelRow label="Orçamento aceito" value={funnel.accepted} max={funnelMax} />
+          <FunnelRow label="Pago" value={funnel.paid} max={funnelMax} />
+          <FunnelRow label="Concluído" value={funnel.done} max={funnelMax} tone="forest" />
+        </PanelSurface>
+
+        <PanelSurface className="p-5">
+          <h2 className="font-display mb-1 text-lg font-extrabold">Ledger 10 / 10 / 80</h2>
+          <p className="mb-4 text-xs text-[#8A827A]">Split acumulado dos pedidos pagos</p>
+          <div className="mb-5 flex h-3 overflow-hidden rounded-full">
             <div
-              key={o.id}
-              className="border-b border-[#E0D9CD] py-2 text-sm last:border-0"
-            >
-              <p className="font-medium">R$ {Number(o.gross_amount).toFixed(2)}</p>
-              <p className="text-xs text-[#8A827A]">
-                {o.contratante_email} → {o.prestador_email}
-              </p>
-            </div>
-          ))}
-          {orders.length === 0 && <p className="text-sm text-[#8A827A]">Nenhum pedido pago.</p>}
-        </section>
+              className="bg-brand"
+              style={{ width: `${(provider / ledgerTotal) * 100}%` }}
+              title="Prestadores"
+            />
+            <div
+              className="bg-forest"
+              style={{ width: `${(referral / ledgerTotal) * 100}%` }}
+              title="Gerentes"
+            />
+            <div
+              className="bg-ink"
+              style={{ width: `${(platform / ledgerTotal) * 100}%` }}
+              title="Plataforma"
+            />
+          </div>
+          <ul className="space-y-3 text-sm">
+            <li className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-brand" />
+                Prestadores · wallets
+              </span>
+              <span className="font-semibold tabular-nums">{brl(provider)}</span>
+            </li>
+            <li className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-forest" />
+                Gerentes · comissões
+              </span>
+              <span className="font-semibold tabular-nums">{brl(referral)}</span>
+            </li>
+            <li className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-ink" />
+                Plataforma · retido
+              </span>
+              <span className="font-semibold tabular-nums">{brl(platform)}</span>
+            </li>
+          </ul>
+        </PanelSurface>
       </div>
     </>
   )

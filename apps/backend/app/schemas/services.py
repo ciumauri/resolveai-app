@@ -18,6 +18,12 @@ class CityOut(BaseModel):
         from_attributes = True
 
 
+class AdminCityOut(CityOut):
+    prestadores_count: int = 0
+    gerentes_count: int = 0
+    gmv_brl: str = "0"
+
+
 class ServiceCategoryOut(BaseModel):
     id: UUID
     slug: str

@@ -29,7 +29,16 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>
 }
 
-export type City = { id: string; slug: string; name: string; active: boolean }
+export type City = {
+  id: string
+  slug: string
+  name: string
+  active: boolean
+  prestadores_count?: number
+  gerentes_count?: number
+  gmv_brl?: string
+}
+
 export type Category = {
   id: string
   slug: string
@@ -193,6 +202,14 @@ export const adminFinanceSummary = () =>
     paid_orders_count: number
     platform_fee_percent: number | string
     referral_fee_percent: number | string
+    pending_withdrawals_count?: number
+    funnel?: {
+      published: number
+      with_quote: number
+      accepted: number
+      paid: number
+      done: number
+    }
   }>("/api/admin/finance/summary")
 export const adminListWithdrawals = () =>
   api<{

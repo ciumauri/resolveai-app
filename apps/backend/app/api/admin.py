@@ -23,7 +23,7 @@ from app.schemas.admin_mercado_pago import (
     AdminMercadoPagoSettingsUpdate,
 )
 from app.schemas.payment_routing import AdminPaymentRoutingResponse, AdminPaymentRoutingUpdate
-from app.schemas.services import CityOut, ServiceCategoryOut
+from app.schemas.services import AdminCityOut, CityOut, ServiceCategoryOut
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -169,12 +169,12 @@ class CategoryPatchBody(BaseModel):
     active: bool | None = None
 
 
-@router.get("/cities", response_model=list[CityOut])
+@router.get("/cities", response_model=list[AdminCityOut])
 def admin_list_cities(
     current_user: User = Depends(require_role(["ADMIN"])),
     db: Session = Depends(get_db),
 ):
-    return catalog_service.list_all_cities(db)
+    return catalog_service.list_cities_admin(db)
 
 
 @router.post("/cities", response_model=CityOut, status_code=201)

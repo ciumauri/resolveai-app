@@ -6,11 +6,14 @@ import re
 import uuid
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.city import City
 from app.models.service_category import ServiceCategory
+from app.models.service_order import ServiceOrder, ServiceOrderPaymentStatus
+from app.models.service_request import ServiceRequest
+from app.models.user import User, UserRole
 
 
 def _slugify(value: str) -> str:
@@ -25,6 +28,57 @@ def list_active_cities(db: Session) -> list[City]:
 
 def list_all_cities(db: Session) -> list[City]:
     return list(db.scalars(select(City).order_by(City.name)).all())
+
+
+def list_cities_admin(db: Session) -> list[dict]:
+    cities = list_all_cities(db)
+    out: list[dict] = []
+    for city in cities:
+        prestadores = (
+            db.scalar(
+                select(func.count())
+                .select_from(User)
+                .where(
+                    User.city_id == city.id,
+                    User.role == UserRole.PRESTADOR,
+                    User.deleted_at.is_(None),
+                )
+            )
+            or 0
+        )
+        gerentes = (
+            db.scalar(
+                select(func.count())
+                .select_from(User)
+                .where(
+                    User.city_id == city.id,
+                    User.role == UserRole.GERENTE,
+                    User.deleted_at.is_(None),
+                )
+            )
+            or 0
+        )
+        gmv = db.scalar(
+            select(func.coalesce(func.sum(ServiceOrder.gross_amount), 0))
+            .select_from(ServiceOrder)
+            .join(ServiceRequest, ServiceRequest.id == ServiceOrder.request_id)
+            .where(
+                ServiceRequest.city_id == city.id,
+                ServiceOrder.payment_status == ServiceOrderPaymentStatus.PAID.value,
+            )
+        )
+        out.append(
+            {
+                "id": str(city.id),
+                "slug": city.slug,
+                "name": city.name,
+                "active": city.active,
+                "prestadores_count": int(prestadores),
+                "gerentes_count": int(gerentes),
+                "gmv_brl": str(gmv or 0),
+            }
+        )
+    return out
 
 
 def list_active_categories(db: Session) -> list[ServiceCategory]:
