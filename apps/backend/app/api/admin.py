@@ -6,6 +6,7 @@ API de administração (skeleton Fase 1): usuários + gateways de pagamento.
 from fastapi import APIRouter, Depends, Query, HTTPException, status
 from sqlalchemy.orm import Session
 from uuid import UUID
+from pydantic import BaseModel, Field
 
 from app.core.database import get_db
 from app.api.dependencies import require_role
@@ -14,6 +15,7 @@ from app.services.admin_service import AdminService
 from app.services.stripe_settings_service import StripeSettingsService
 from app.services.mercado_pago_settings_service import MercadoPagoSettingsService
 from app.services.payment_routing_service import PaymentRoutingService
+from app.services import catalog_service
 from app.schemas.user import AdminUserResponse, AdminUserUpdate
 from app.schemas.admin_stripe import AdminStripeSettingsResponse, AdminStripeSettingsUpdate
 from app.schemas.admin_mercado_pago import (
@@ -21,6 +23,7 @@ from app.schemas.admin_mercado_pago import (
     AdminMercadoPagoSettingsUpdate,
 )
 from app.schemas.payment_routing import AdminPaymentRoutingResponse, AdminPaymentRoutingUpdate
+from app.schemas.services import CityOut, ServiceCategoryOut
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -93,7 +96,7 @@ def get_stripe_settings(
     current_user: User = Depends(require_role(["ADMIN"])),
     db: Session = Depends(get_db),
 ):
-    return StripeSettingsService(db).get_admin_response()
+    return StripeSettingsService(db).get_public_response()
 
 
 @router.put("/stripe/settings", response_model=AdminStripeSettingsResponse)
@@ -110,7 +113,7 @@ def get_mp_settings(
     current_user: User = Depends(require_role(["ADMIN"])),
     db: Session = Depends(get_db),
 ):
-    return MercadoPagoSettingsService(db).get_admin_response()
+    return MercadoPagoSettingsService(db).get_public_response()
 
 
 @router.put("/mercado-pago/settings", response_model=AdminMercadoPagoSettingsResponse)
@@ -137,3 +140,96 @@ def update_payment_routing(
     db: Session = Depends(get_db),
 ):
     return PaymentRoutingService(db).update(data)
+
+
+# --- Catálogo (cidades / categorias) ---
+
+
+class CityCreateBody(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    slug: str | None = Field(None, max_length=80)
+    active: bool = True
+
+
+class CityPatchBody(BaseModel):
+    name: str | None = Field(None, min_length=2, max_length=120)
+    active: bool | None = None
+
+
+class CategoryCreateBody(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    slug: str | None = Field(None, max_length=80)
+    description: str | None = None
+    active: bool = True
+
+
+class CategoryPatchBody(BaseModel):
+    name: str | None = Field(None, min_length=2, max_length=120)
+    description: str | None = None
+    active: bool | None = None
+
+
+@router.get("/cities", response_model=list[CityOut])
+def admin_list_cities(
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    return catalog_service.list_all_cities(db)
+
+
+@router.post("/cities", response_model=CityOut, status_code=201)
+def admin_create_city(
+    data: CityCreateBody,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    return catalog_service.create_city(db, name=data.name, slug=data.slug, active=data.active)
+
+
+@router.patch("/cities/{city_id}", response_model=CityOut)
+def admin_patch_city(
+    city_id: UUID,
+    data: CityPatchBody,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    return catalog_service.patch_city(db, city_id, name=data.name, active=data.active)
+
+
+@router.get("/categories", response_model=list[ServiceCategoryOut])
+def admin_list_categories(
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    return catalog_service.list_all_categories(db)
+
+
+@router.post("/categories", response_model=ServiceCategoryOut, status_code=201)
+def admin_create_category(
+    data: CategoryCreateBody,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    return catalog_service.create_category(
+        db,
+        name=data.name,
+        slug=data.slug,
+        description=data.description,
+        active=data.active,
+    )
+
+
+@router.patch("/categories/{category_id}", response_model=ServiceCategoryOut)
+def admin_patch_category(
+    category_id: UUID,
+    data: CategoryPatchBody,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    return catalog_service.patch_category(
+        db,
+        category_id,
+        name=data.name,
+        description=data.description,
+        active=data.active,
+    )

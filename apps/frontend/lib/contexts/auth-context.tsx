@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { toast } from "@/lib/utils/toast"
 import { login as apiLogin, logout as apiLogout, getStoredUser, getCurrentUser, isAuthenticated, type LoginData } from "@/lib/api/auth"
 import type { User } from "@/lib/types"
+import { panelHomeForRole } from "@/lib/panel-routes"
 
 function mapUserFromApi(raw: {
   id: string
@@ -74,14 +75,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (data: LoginData) => {
     const authResponse = await apiLogin(data)
-    const user = mapUserFromApi(authResponse.user)
-    setUser(user)
-    // Extrair nome do email (parte antes do @)
+    const nextUser = mapUserFromApi(authResponse.user)
+    const dest = panelHomeForRole(nextUser.role)
+    if (!dest) {
+      apiLogout()
+      setUser(null)
+      throw new Error("Este painel é só para gerente e admin. Use o app mobile.")
+    }
+    setUser(nextUser)
     const userName = authResponse.user.email.split("@")[0]
     toast.success("Login realizado com sucesso!", {
       description: `Bem-vindo, ${userName}!`,
     })
-    router.push("/")
+    router.push(dest)
   }
 
   const logout = () => {
@@ -90,7 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     toast.info("Logout realizado", {
       description: "Você foi desconectado com sucesso.",
     })
-    router.push("/")
+    router.push("/login")
   }
 
   const refreshUser = async () => {

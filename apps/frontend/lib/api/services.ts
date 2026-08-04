@@ -212,17 +212,34 @@ export const adminPatchWithdrawal = (id: string, status: "PAID" | "REJECTED", ad
     method: "PATCH",
     body: JSON.stringify({ status, admin_notes }),
   })
-export const adminListUsers = () =>
-  api<{
+export const adminListUsers = (params?: { role?: string; search_email?: string }) => {
+  const q = new URLSearchParams({ limit: "100" })
+  if (params?.role) q.set("role", params.role)
+  if (params?.search_email) q.set("search_email", params.search_email)
+  return api<{
     items: Array<{
       id: string
       email: string
       role: string
+      slug?: string | null
       is_blocked: boolean
+      block_reason?: string | null
       created_at: string
     }>
     total: number
-  }>("/api/admin/users?limit=100")
+  }>(`/api/admin/users?${q}`)
+}
+export const adminPatchUser = (
+  id: string,
+  body: { is_blocked?: boolean; block_reason?: string | null }
+) =>
+  api<{
+    id: string
+    email: string
+    role: string
+    is_blocked: boolean
+    block_reason?: string | null
+  }>(`/api/admin/users/${id}`, { method: "PATCH", body: JSON.stringify(body) })
 export const adminListOrders = () =>
   api<{
     items: Array<{
@@ -234,6 +251,54 @@ export const adminListOrders = () =>
       contratante_email?: string
       prestador_email?: string
       paid_at?: string
+      psp_provider?: string | null
     }>
     total: number
   }>("/api/admin/finance/orders")
+
+export const adminListCities = () => api<City[]>("/api/admin/cities")
+export const adminCreateCity = (body: { name: string; slug?: string; active?: boolean }) =>
+  api<City>("/api/admin/cities", { method: "POST", body: JSON.stringify(body) })
+export const adminPatchCity = (id: string, body: { name?: string; active?: boolean }) =>
+  api<City>(`/api/admin/cities/${id}`, { method: "PATCH", body: JSON.stringify(body) })
+
+export const adminListCategories = () => api<Category[]>("/api/admin/categories")
+export const adminCreateCategory = (body: {
+  name: string
+  slug?: string
+  description?: string
+  active?: boolean
+}) => api<Category>("/api/admin/categories", { method: "POST", body: JSON.stringify(body) })
+export const adminPatchCategory = (
+  id: string,
+  body: { name?: string; description?: string; active?: boolean }
+) => api<Category>(`/api/admin/categories/${id}`, { method: "PATCH", body: JSON.stringify(body) })
+
+export const adminGetStripe = () =>
+  api<{
+    stripe_mode: string
+    stripe_live_publishable_key?: string | null
+    stripe_test_publishable_key?: string | null
+    live_secret_configured: boolean
+    test_secret_configured: boolean
+  }>("/api/admin/stripe/settings")
+export const adminPutStripe = (body: Record<string, unknown>) =>
+  api("/api/admin/stripe/settings", { method: "PUT", body: JSON.stringify(body) })
+
+export const adminGetMercadoPago = () =>
+  api<{
+    mp_mode: string
+    production_public_key?: string | null
+    test_public_key?: string | null
+    production_access_token_configured: boolean
+    test_access_token_configured: boolean
+  }>("/api/admin/mercado-pago/settings")
+export const adminPutMercadoPago = (body: Record<string, unknown>) =>
+  api("/api/admin/mercado-pago/settings", { method: "PUT", body: JSON.stringify(body) })
+
+export const adminGetPaymentRouting = () =>
+  api<{ pix_provider: string; card_provider: string }>("/api/admin/payment-routing")
+export const adminPutPaymentRouting = (body: {
+  pix_provider?: string
+  card_provider?: string
+}) => api("/api/admin/payment-routing", { method: "PUT", body: JSON.stringify(body) })

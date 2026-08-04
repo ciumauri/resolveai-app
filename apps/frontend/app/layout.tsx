@@ -4,15 +4,12 @@ import { Analytics } from "@vercel/analytics/next"
 import { Toaster } from "@/components/toaster"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@/lib/contexts/auth-context"
-import { Footer } from "@/components/footer"
-import { Header } from "@/components/header"
 import "./fonts.css"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Resolveaí — Serviços na sua cidade",
-  description:
-    "Marketplace de manutenção, construção e instalação. Começando em Foz do Iguaçu.",
+  title: "Resolveaí — Painel",
+  description: "Painel do gerente e admin Resolveaí.",
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -32,11 +29,7 @@ export default function RootLayout({
     <html lang="pt-BR" suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-          <AuthProvider>
-            <Header />
-            <main className="min-h-[70vh]">{children}</main>
-            <Footer />
-          </AuthProvider>
+          <AuthProvider>{children}</AuthProvider>
         </ThemeProvider>
         <Toaster />
         <Analytics />
