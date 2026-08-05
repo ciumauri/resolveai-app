@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Alert, Linking, Share, View } from "react-native";
+import { Alert, Linking, Share, Text } from "react-native";
 import { router } from "expo-router";
 import { useAuth } from "@/lib/auth";
 import { getMyInvite } from "@/lib/api";
-import { PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
+import { Card, PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
+import { colors, fonts } from "@/lib/theme";
 
 export default function PrestadorConta() {
   const { user, logout } = useAuth();
@@ -20,19 +21,23 @@ export default function PrestadorConta() {
   const roleLabel = user?.role === "GERENTE" ? "Gerente · também presta" : "Prestador Resolveaí";
 
   return (
-    <Screen>
+    <Screen scroll>
       <Title>Conta</Title>
-      <Subtitle>{user?.email}</Subtitle>
-      <Subtitle>{roleLabel}</Subtitle>
+      <Card>
+        <Text style={{ fontFamily: fonts.bodySemi, color: colors.muted, fontSize: 11 }}>E-MAIL</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: 18, marginTop: 4 }}>{user?.email}</Text>
+        <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 8 }}>{roleLabel}</Text>
+      </Card>
 
       {invite ? (
-        <View style={{ marginTop: 20, gap: 8 }}>
-          <Title>Indicar</Title>
-          <Subtitle>
-            Seu código {invite.code}. Quem se cadastrar com ele gera 10% para você em cada serviço pago.
+        <Card hot>
+          <Title style={{ fontSize: 18 }}>Indicar</Title>
+          <Subtitle style={{ marginBottom: 8 }}>
+            Código <Text style={{ fontFamily: fonts.display }}>{invite.code}</Text> — 10% para você
+            em cada serviço pago do indicado.
           </Subtitle>
           <PrimaryButton
-            label="Copiar / compartilhar"
+            label="Compartilhar"
             onPress={async () => {
               try {
                 await Share.share({ message: invite.message });
@@ -46,27 +51,23 @@ export default function PrestadorConta() {
             variant="forest"
             onPress={() => Linking.openURL(invite.whatsapp_url)}
           />
-        </View>
+        </Card>
       ) : null}
 
       {!user?.city_id && user?.role === "GERENTE" ? (
-        <View style={{ marginTop: 16 }}>
-          <Subtitle>
-            Para atender demandas, peça ao admin para vincular cidade e categorias.
-          </Subtitle>
-        </View>
+        <Subtitle>
+          Para atender demandas, peça ao admin para vincular cidade e categorias.
+        </Subtitle>
       ) : null}
 
-      <View style={{ marginTop: 24 }}>
-        <PrimaryButton
-          label="Sair"
-          variant="outline"
-          onPress={async () => {
-            await logout();
-            router.replace("/");
-          }}
-        />
-      </View>
+      <PrimaryButton
+        label="Sair"
+        variant="outline"
+        onPress={async () => {
+          await logout();
+          router.replace("/");
+        }}
+      />
     </Screen>
   );
 }

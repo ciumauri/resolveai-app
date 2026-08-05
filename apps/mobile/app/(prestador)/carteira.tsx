@@ -1,15 +1,22 @@
 import { useCallback, useState } from "react";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { Alert, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
+import { createWithdrawal, getMyWallet, listMyWithdrawals } from "@/lib/api";
 import {
-  createWithdrawal,
-  getMyWallet,
-  listMyWithdrawals,
-} from "@/lib/api";
-import { Card, Field, Loader, PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
-import { colors } from "@/lib/theme";
+  Card,
+  EmptyState,
+  Field,
+  Label,
+  Loader,
+  PrimaryButton,
+  Screen,
+  StatusPill,
+  Subtitle,
+  Title,
+} from "@/components/ui";
+import { brl, colors, fonts, spacing } from "@/lib/theme";
 
-/** B6 — Carteira */
+/** B6 — Carteira · saque PIX */
 export default function CarteiraScreen() {
   const [available, setAvailable] = useState("0");
   const [pending, setPending] = useState("0");
@@ -41,7 +48,7 @@ export default function CarteiraScreen() {
     try {
       await createWithdrawal(Number(amount));
       setAmount("");
-      Alert.alert("Solicitado", "Saque enviado para análise");
+      Alert.alert("Solicitado", "Saque enviado para análise do admin");
       await load();
     } catch (e) {
       Alert.alert("Erro", e instanceof Error ? e.message : "Falha");
@@ -53,41 +60,63 @@ export default function CarteiraScreen() {
   if (loading) return <Loader />;
 
   return (
-    <Screen>
-      <ScrollView>
-        <Title>Carteira</Title>
-        <Subtitle>Saldo disponível para saque PIX.</Subtitle>
-        <Card>
-          <Text style={{ fontSize: 28, fontWeight: "800", color: colors.ink }}>
-            R$ {Number(available).toFixed(2)}
-          </Text>
-          <Text style={{ color: colors.muted, marginTop: 6 }}>
-            Pendente: R$ {Number(pending).toFixed(2)}
-          </Text>
+    <Screen scroll>
+      <Title>Carteira</Title>
+      <Subtitle>Saque via PIX após aprovação do admin.</Subtitle>
+
+      <Card ink>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, color: colors.cream + "99" }}>
+          DISPONÍVEL PARA SAQUE
+        </Text>
+        <Text
+          style={{
+            fontFamily: fonts.displayBlack,
+            fontSize: 36,
+            color: colors.cream,
+            marginTop: 6,
+          }}
+        >
+          {brl(available)}
+        </Text>
+        <Text style={{ fontFamily: fonts.body, color: colors.cream + "A6", marginTop: 8 }}>
+          Pendente em execução / saque: {brl(pending)}
+        </Text>
+      </Card>
+
+      <Label>Valor do saque</Label>
+      <Field
+        placeholder="0,00"
+        keyboardType="decimal-pad"
+        value={amount}
+        onChangeText={setAmount}
+      />
+      <PrimaryButton
+        label={busy ? "…" : "Sacar via PIX"}
+        variant="forest"
+        onPress={onWithdraw}
+        disabled={busy}
+      />
+
+      <Title style={{ marginTop: spacing.lg }}>Extrato</Title>
+      {items.map((w) => (
+        <Card key={w.id}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+            <Text style={{ fontFamily: fonts.display, fontSize: 16 }}>{brl(w.amount_brl)}</Text>
+            <StatusPill
+              label={w.status}
+              tone={w.status === "PAID" ? "ok" : w.status === "REJECTED" ? "warn" : "neutral"}
+            />
+          </View>
+          {w.created_at ? (
+            <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 6, fontSize: 12 }}>
+              {new Date(w.created_at).toLocaleString("pt-BR")}
+            </Text>
+          ) : null}
         </Card>
-        <Field
-          placeholder="Valor do saque"
-          keyboardType="decimal-pad"
-          value={amount}
-          onChangeText={setAmount}
-        />
-        <PrimaryButton
-          label={busy ? "…" : "Solicitar saque"}
-          variant="forest"
-          onPress={onWithdraw}
-          disabled={busy}
-        />
-        <View style={{ marginTop: 24 }}>
-          <Title>Histórico</Title>
-          {items.map((w) => (
-            <Card key={w.id}>
-              <Text style={{ fontWeight: "700" }}>R$ {Number(w.amount_brl).toFixed(2)}</Text>
-              <Text style={{ color: colors.muted }}>{w.status}</Text>
-            </Card>
-          ))}
-          {items.length === 0 && <Subtitle>Nenhum saque ainda.</Subtitle>}
-        </View>
-      </ScrollView>
+      ))}
+      {items.length === 0 && (
+        <EmptyState title="Sem saques" body="Seus pedidos pagos creditam aqui automaticamente." />
+      )}
     </Screen>
   );
 }

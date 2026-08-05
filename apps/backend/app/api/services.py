@@ -390,6 +390,49 @@ def my_wallet(
     return WalletOut.model_validate(wallet)
 
 
+@router.get("/me/service-orders")
+def my_service_orders(
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    """Jobs do prestador (aceitos / pagos / em execução)."""
+    from sqlalchemy import select
+
+    from app.models.service_request import ServiceRequest
+
+    orders = db.scalars(
+        select(ServiceOrder)
+        .where(ServiceOrder.prestador_id == current_user.id)
+        .order_by(ServiceOrder.created_at.desc())
+        .limit(100)
+    ).all()
+    items = []
+    for o in orders:
+        req = db.get(ServiceRequest, o.request_id)
+        title = None
+        if req:
+            title = req.title
+            if not title and req.category_id:
+                from app.models.service_category import ServiceCategory
+
+                cat = db.get(ServiceCategory, req.category_id)
+                title = cat.name if cat else None
+        items.append(
+            {
+                "id": str(o.id),
+                "request_id": str(o.request_id),
+                "gross_amount": str(o.gross_amount),
+                "provider_net": str(o.provider_net),
+                "payment_status": o.payment_status,
+                "title": title,
+                "status": req.status if req else None,
+                "address_text": req.address_text if req else None,
+                "neighborhood": req.neighborhood if req else None,
+            }
+        )
+    return {"items": items}
+
+
 @router.get("/me/network")
 def my_network(
     current_user: User = Depends(require_role(["PRESTADOR", "GERENTE"])),

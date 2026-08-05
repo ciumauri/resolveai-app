@@ -1,11 +1,22 @@
 import { useEffect, useState } from "react";
-import { Alert, Linking, View } from "react-native";
+import { Alert, Linking, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useAuth } from "@/lib/auth";
 import { listCities, type City } from "@/lib/api";
-import { Field, PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
+import {
+  Card,
+  Field,
+  Label,
+  PrimaryButton,
+  ProgressSteps,
+  Screen,
+  StatusPill,
+  Subtitle,
+  Title,
+} from "@/components/ui";
+import { colors, fonts, spacing } from "@/lib/theme";
 
-/** B1 — Código de indicação do prestador */
+/** B1 / B2 — Código de indicação */
 export default function PrestadorCodigoScreen() {
   const { register, user } = useAuth();
   const [code, setCode] = useState("");
@@ -14,6 +25,7 @@ export default function PrestadorCodigoScreen() {
   const [cityId, setCityId] = useState("");
   const [busy, setBusy] = useState(false);
   const [invalid, setInvalid] = useState(false);
+  const [validHint, setValidHint] = useState(false);
 
   useEffect(() => {
     if (user?.role === "PRESTADOR" || user?.role === "GERENTE") router.replace("/(prestador)");
@@ -28,7 +40,7 @@ export default function PrestadorCodigoScreen() {
   }, []);
 
   const onSubmit = async () => {
-    if (!code.trim()) {
+    if (!code.trim() || code.trim().length < 6) {
       setInvalid(true);
       return;
     }
@@ -52,14 +64,32 @@ export default function PrestadorCodigoScreen() {
   };
 
   if (invalid && !busy) {
-    /** B2 — Inválido / WhatsApp */
     return (
-      <Screen>
+      <Screen scroll>
+        <ProgressSteps step={1} total={4} />
         <Title>Código inválido</Title>
-        <Subtitle>
-          Sem código de indicação você não consegue se cadastrar como prestador. Peça a um prestador
-          ou gerente Resolveaí, ou fale conosco.
-        </Subtitle>
+        <Card style={{ borderColor: colors.error, borderWidth: 2 }}>
+          <StatusPill label="Erro" tone="warn" />
+          <Text style={{ fontFamily: fonts.body, color: colors.error, marginTop: spacing.sm }}>
+            Código não encontrado ou desativado. Use um código com pelo menos 6 caracteres.
+          </Text>
+        </Card>
+        <Card>
+          <Text style={{ fontFamily: fonts.display, fontSize: 16 }}>Não tem código?</Text>
+          <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 6 }}>
+            Peça a um prestador/gerente Resolveaí ou fale no WhatsApp.
+          </Text>
+          <PrimaryButton
+            label="Falar no WhatsApp"
+            variant="forest"
+            onPress={() =>
+              Linking.openURL(
+                "https://wa.me/?text=" +
+                  encodeURIComponent("Olá! Preciso de um código de indicação Resolveaí.")
+              )
+            }
+          />
+        </Card>
         <Field
           autoCapitalize="characters"
           placeholder="Código"
@@ -67,43 +97,41 @@ export default function PrestadorCodigoScreen() {
           onChangeText={setCode}
         />
         <PrimaryButton label="Tentar de novo" onPress={() => setInvalid(false)} />
-        <PrimaryButton
-          label="Falar no WhatsApp"
-          variant="forest"
-          onPress={() =>
-            Linking.openURL(
-              "https://wa.me/?text=" +
-                encodeURIComponent("Olá! Preciso de um código de indicação Resolveaí.")
-            )
-          }
-        />
         <PrimaryButton label="Voltar" variant="outline" onPress={() => router.back()} />
       </Screen>
     );
   }
 
   return (
-    <Screen>
-      <Title>Código de indicação</Title>
-      <Subtitle>Prestadores entram só com indicação de um prestador ou gerente.</Subtitle>
+    <Screen scroll>
+      <ProgressSteps step={1} total={4} />
+      <Title>Qual é o seu código?</Title>
+      <Subtitle>
+        Prestadores entram só com indicação. O indicador recebe 10% — não sai do seu bolso.
+      </Subtitle>
+      <Label>Código de indicação</Label>
       <Field
         autoCapitalize="characters"
-        placeholder="Código (ex: AB12CD34)"
+        placeholder="FOZ·7K2M"
         value={code}
-        onChangeText={setCode}
+        onChangeText={(t) => {
+          setCode(t);
+          setValidHint(t.trim().length >= 6);
+        }}
       />
+      {validHint ? <StatusPill label="Formato ok — vamos validar no cadastro" tone="ok" /> : null}
+      <Label>E-mail</Label>
       <Field
         autoCapitalize="none"
         keyboardType="email-address"
-        placeholder="E-mail"
+        placeholder="voce@email.com"
         value={email}
         onChangeText={setEmail}
       />
-      <Field secureTextEntry placeholder="Senha" value={password} onChangeText={setPassword} />
-      <View>
-        <PrimaryButton label={busy ? "Cadastrando…" : "Continuar"} onPress={onSubmit} disabled={busy} />
-        <PrimaryButton label="Já tenho conta" variant="outline" onPress={() => router.push("/login")} />
-      </View>
+      <Label>Senha</Label>
+      <Field secureTextEntry placeholder="Mín. 6 caracteres" value={password} onChangeText={setPassword} />
+      <PrimaryButton label={busy ? "Cadastrando…" : "Continuar"} onPress={onSubmit} disabled={busy} />
+      <PrimaryButton label="Já tenho conta" variant="outline" onPress={() => router.push("/login")} />
     </Screen>
   );
 }

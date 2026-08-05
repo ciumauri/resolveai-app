@@ -65,6 +65,8 @@ export type ServiceOrder = {
   referral_fee: string | number;
   provider_net: string | number;
   payment_status: string;
+  prestador_id?: string;
+  contratante_id?: string;
 };
 
 let accessToken: string | null = null;
@@ -215,7 +217,25 @@ export const getPrestadorProfile = (userId: string) =>
   api<{
     id: string;
     email: string;
+    slug?: string | null;
+    city_name?: string | null;
     paid_jobs: number;
     rating: number;
     avg_response_hours: number;
+    category_ids?: string[];
   }>(`/api/prestadores/${userId}/profile`);
+
+export const listMyJobs = () =>
+  api<{
+    items: Array<{
+      id: string;
+      request_id: string;
+      gross_amount: string;
+      provider_net: string;
+      payment_status: string;
+      title?: string | null;
+      status?: string | null;
+      address_text?: string | null;
+      neighborhood?: string | null;
+    }>;
+  }>("/api/me/service-orders");

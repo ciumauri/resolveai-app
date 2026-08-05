@@ -1,8 +1,9 @@
-import { Redirect } from "expo-router";
+import { Redirect, router } from "expo-router";
+import { Text, View } from "react-native";
+import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
 import { useAuth } from "@/lib/auth";
-import { BrandMark, Loader, PrimaryButton, Screen, Subtitle } from "@/components/ui";
-import { View } from "react-native";
-import { router } from "expo-router";
+import { BrandMark, Loader, PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
+import { colors, fonts } from "@/lib/theme";
 
 /** A1 — Entrada */
 export default function WelcomeScreen() {
@@ -21,18 +22,35 @@ export default function WelcomeScreen() {
   }
 
   return (
-    <Screen style={{ justifyContent: "center" }}>
-      <BrandMark />
-      <Subtitle>Serviços na sua cidade. Começando em Foz do Iguaçu.</Subtitle>
-      <View style={{ gap: 8, marginTop: 16 }}>
-        <PrimaryButton label="Sou contratante" onPress={() => router.push("/login?role=contratante")} />
+    <Screen ink style={{ justifyContent: "flex-end", paddingBottom: 48 }}>
+      <Animated.View entering={FadeInDown.duration(500)} style={{ flex: 1, justifyContent: "center" }}>
+        <BrandMark light />
+        <Title light style={{ fontSize: 34, lineHeight: 40, marginTop: 24 }}>
+          Quebrou? Alguém resolve hoje.
+        </Title>
+        <Subtitle light>
+          Ofícios confiáveis em Foz do Iguaçu. Prestadores verificados, pagamento na plataforma.
+        </Subtitle>
+      </Animated.View>
+      <Animated.View entering={FadeInUp.delay(200).duration(450)}>
+        <PrimaryButton label="Pedir um serviço" onPress={() => router.push("/login?role=contratante")} />
         <PrimaryButton
-          label="Sou prestador"
-          variant="ink"
+          label="Sou prestador · tenho um código"
+          variant="ghost"
           onPress={() => router.push("/prestador-codigo")}
         />
-        <PrimaryButton label="Já tenho conta" variant="outline" onPress={() => router.push("/login")} />
-      </View>
+        <Text
+          onPress={() => router.push("/login")}
+          style={{
+            textAlign: "center",
+            marginTop: 16,
+            color: colors.cream + "99",
+            fontFamily: fonts.bodySemi,
+          }}
+        >
+          Já tenho conta
+        </Text>
+      </Animated.View>
     </Screen>
   );
 }

@@ -1,23 +1,34 @@
 import { useCallback, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, Text } from "react-native";
+import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
-import { listOpenRequests, type ServiceRequest } from "@/lib/api";
-import { Card, Loader, Screen, Subtitle, Title } from "@/components/ui";
-import { colors } from "@/lib/theme";
+import { listMyJobs } from "@/lib/api";
+import {
+  Card,
+  EmptyState,
+  Loader,
+  Screen,
+  StatusPill,
+  Subtitle,
+  Title,
+} from "@/components/ui";
+import { brl, colors, fonts } from "@/lib/theme";
 
-/** Lista simplificada de jobs / demandas em que o prestador pode atuar */
+/** Meus jobs — aceitos / pagos (não o feed aberto) */
 export default function JobsScreen() {
-  const [items, setItems] = useState<ServiceRequest[]>([]);
+  const [items, setItems] = useState<
+    Awaited<ReturnType<typeof listMyJobs>>["items"]
+  >([]);
   const [loading, setLoading] = useState(true);
 
   const load = () =>
-    listOpenRequests()
-      .then(setItems)
+    listMyJobs()
+      .then((r) => setItems(r.items))
       .catch(() => {})
       .finally(() => setLoading(false));
 
   useFocusEffect(
     useCallback(() => {
+      setLoading(true);
       load();
     }, [])
   );
@@ -26,20 +37,36 @@ export default function JobsScreen() {
 
   return (
     <Screen>
-      <Title>Jobs</Title>
-      <Subtitle>Demandas abertas na sua cidade.</Subtitle>
+      <Title>Meus jobs</Title>
+      <Subtitle>Pedidos em que você foi escolhido.</Subtitle>
       <ScrollView refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}>
-        {items.map((r) => (
-          <Pressable key={r.id} onPress={() => router.push(`/(prestador)/job/${r.id}`)}>
+        {items.map((j) => (
+          <Pressable key={j.id} onPress={() => router.push(`/(prestador)/job/${j.request_id}`)}>
             <Card>
-              <Text style={{ fontWeight: "700", color: colors.ink }}>
-                {r.title || r.category_name}
+              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                <Text style={{ fontFamily: fonts.display, fontSize: 16, color: colors.ink, flex: 1 }}>
+                  {j.title || "Serviço"}
+                </Text>
+                <StatusPill
+                  label={j.payment_status}
+                  tone={j.payment_status === "PAID" ? "ok" : "hot"}
+                />
+              </View>
+              <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 6 }}>
+                {j.neighborhood || j.address_text || "—"}
               </Text>
-              <Text style={{ color: colors.muted, marginTop: 4 }}>{r.status}</Text>
+              <Text style={{ fontFamily: fonts.bodySemi, color: colors.forest, marginTop: 8 }}>
+                Você recebe {brl(j.provider_net)}
+              </Text>
             </Card>
           </Pressable>
         ))}
-        {items.length === 0 && <Subtitle>Nenhum job no momento.</Subtitle>}
+        {items.length === 0 && (
+          <EmptyState
+            title="Nenhum job ainda"
+            body="Quando um orçamento seu for aceito, ele aparece aqui."
+          />
+        )}
       </ScrollView>
     </Screen>
   );

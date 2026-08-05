@@ -1,34 +1,123 @@
 import React from "react";
 import {
   ActivityIndicator,
+  Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
   type TextInputProps,
+  type TextStyle,
   type ViewStyle,
 } from "react-native";
-import { colors, spacing } from "@/lib/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { colors, fonts, radius, spacing } from "@/lib/theme";
 
-export function Screen({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
-  return <View style={[styles.screen, style]}>{children}</View>;
+export function Screen({
+  children,
+  style,
+  scroll,
+  padded = true,
+  ink,
+}: {
+  children: React.ReactNode;
+  style?: ViewStyle;
+  scroll?: boolean;
+  padded?: boolean;
+  ink?: boolean;
+}) {
+  const insets = useSafeAreaInsets();
+  const base: ViewStyle = {
+    flex: 1,
+    backgroundColor: ink ? colors.ink : colors.cream,
+    paddingTop: insets.top + (padded ? spacing.md : 0),
+    paddingBottom: padded ? spacing.md : 0,
+    paddingHorizontal: padded ? spacing.lg : 0,
+  };
+  if (scroll) {
+    return (
+      <ScrollView
+        style={{ flex: 1, backgroundColor: ink ? colors.ink : colors.cream }}
+        contentContainerStyle={[base, { flexGrow: 1 }, style]}
+        keyboardShouldPersistTaps="handled"
+      >
+        {children}
+      </ScrollView>
+    );
+  }
+  return <View style={[base, style]}>{children}</View>;
 }
 
-export function Title({ children }: { children: React.ReactNode }) {
-  return <Text style={styles.title}>{children}</Text>;
+export function Title({
+  children,
+  style,
+  light,
+}: {
+  children: React.ReactNode;
+  style?: TextStyle;
+  light?: boolean;
+}) {
+  return (
+    <Text style={[styles.title, light && { color: colors.cream }, style]}>{children}</Text>
+  );
 }
 
-export function Subtitle({ children }: { children: React.ReactNode }) {
-  return <Text style={styles.subtitle}>{children}</Text>;
+export function Subtitle({
+  children,
+  style,
+  light,
+}: {
+  children: React.ReactNode;
+  style?: TextStyle;
+  light?: boolean;
+}) {
+  return (
+    <Text style={[styles.subtitle, light && { color: colors.cream + "A6" }, style]}>
+      {children}
+    </Text>
+  );
 }
 
-export function BrandMark() {
-  return <Text style={styles.brand}>Resolveaí</Text>;
+export function Label({ children }: { children: React.ReactNode }) {
+  return <Text style={styles.label}>{children}</Text>;
 }
 
-export function Card({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+export function BrandMark({ light }: { light?: boolean }) {
+  return (
+    <View style={styles.brandRow}>
+      <View style={styles.brandBadge}>
+        <Text style={styles.brandBadgeText}>R</Text>
+      </View>
+      <Text style={[styles.brandName, light && { color: colors.cream }]}>Resolveaí</Text>
+    </View>
+  );
+}
+
+export function Card({
+  children,
+  style,
+  hot,
+  ink,
+}: {
+  children: React.ReactNode;
+  style?: ViewStyle;
+  hot?: boolean;
+  ink?: boolean;
+}) {
+  return (
+    <View
+      style={[
+        styles.card,
+        hot && { borderColor: colors.ink, borderWidth: 2 },
+        ink && { backgroundColor: colors.ink, borderColor: colors.ink },
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
 }
 
 export function Field(props: TextInputProps) {
@@ -50,14 +139,14 @@ export function PrimaryButton({
   label: string;
   onPress: () => void;
   disabled?: boolean;
-  variant?: "brand" | "ink" | "forest" | "outline";
+  variant?: "brand" | "ink" | "forest" | "outline" | "ghost";
 }) {
   const bg =
     variant === "ink"
       ? colors.ink
       : variant === "forest"
         ? colors.forest
-        : variant === "outline"
+        : variant === "outline" || variant === "ghost"
           ? "transparent"
           : colors.brand;
   return (
@@ -70,14 +159,18 @@ export function PrimaryButton({
           backgroundColor: bg,
           borderWidth: variant === "outline" ? 1.5 : 0,
           borderColor: colors.ink,
-          opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
+          opacity: disabled ? 0.45 : pressed ? 0.88 : 1,
         },
       ]}
     >
       <Text
         style={[
           styles.btnText,
-          { color: variant === "outline" ? colors.ink : colors.white },
+          {
+            color:
+              variant === "outline" || variant === "ghost" ? colors.ink : colors.white,
+          },
+          variant === "ghost" && { color: colors.cream + "CC", fontFamily: fonts.bodySemi },
         ]}
       >
         {label}
@@ -89,7 +182,7 @@ export function PrimaryButton({
 export function Loader() {
   return (
     <View style={styles.loader}>
-      <ActivityIndicator color={colors.brand} />
+      <ActivityIndicator color={colors.brand} size="large" />
     </View>
   );
 }
@@ -106,68 +199,261 @@ export function Chip({
   return (
     <Pressable
       onPress={onPress}
-      style={[
-        styles.chip,
-        active && { backgroundColor: colors.brand, borderColor: colors.brand },
-      ]}
+      style={[styles.chip, active && { backgroundColor: colors.ink, borderColor: colors.ink }]}
     >
-      <Text style={[styles.chipText, active && { color: colors.white }]}>{label}</Text>
+      <Text style={[styles.chipText, active && { color: colors.cream }]}>{label}</Text>
     </Pressable>
   );
 }
 
+export function StatusPill({
+  label,
+  tone = "neutral",
+}: {
+  label: string;
+  tone?: "ok" | "warn" | "hot" | "neutral" | "brand";
+}) {
+  const map = {
+    ok: { bg: colors.forestBg, fg: colors.forest },
+    warn: { bg: colors.errorBg, fg: colors.error },
+    hot: { bg: colors.brand + "22", fg: colors.brandDark },
+    brand: { bg: colors.brand, fg: colors.white },
+    neutral: { bg: colors.sand, fg: colors.mutedDark },
+  }[tone];
+  return (
+    <View style={[styles.pill, { backgroundColor: map.bg }]}>
+      <Text style={[styles.pillText, { color: map.fg }]}>{label}</Text>
+    </View>
+  );
+}
+
+export function ProgressSteps({ step, total }: { step: number; total: number }) {
+  return (
+    <View style={styles.progressRow}>
+      {Array.from({ length: total }).map((_, i) => (
+        <View
+          key={i}
+          style={[
+            styles.progressBar,
+            { backgroundColor: i < step ? colors.brand : colors.border },
+          ]}
+        />
+      ))}
+    </View>
+  );
+}
+
+export function UrgencySegment({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const opts = [
+    { id: "TODAY", label: "Hoje" },
+    { id: "THIS_WEEK", label: "Esta semana" },
+    { id: "FLEX", label: "Sem pressa" },
+  ];
+  return (
+    <View style={styles.segment}>
+      {opts.map((o) => {
+        const active = value === o.id;
+        return (
+          <Pressable
+            key={o.id}
+            onPress={() => onChange(o.id)}
+            style={[styles.segmentItem, active && styles.segmentActive]}
+          >
+            <Text style={[styles.segmentText, active && { color: colors.white }]}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function EmptyState({ title, body }: { title: string; body?: string }) {
+  return (
+    <View style={styles.empty}>
+      <Text style={styles.emptyTitle}>{title}</Text>
+      {body ? <Text style={styles.emptyBody}>{body}</Text> : null}
+    </View>
+  );
+}
+
+export function ErrorBanner({ message }: { message: string | null | undefined }) {
+  if (!message) return null;
+  return (
+    <View style={styles.errorBanner} accessibilityRole="alert">
+      <Text style={styles.errorBannerText}>{message}</Text>
+    </View>
+  );
+}
+
+/** Popup de alerta — funciona no web e no nativo (Alert.alert não aparece no browser). */
+export function AlertPopup({
+  visible,
+  title,
+  message,
+  confirmLabel = "OK",
+  onClose,
+}: {
+  visible: boolean;
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  onClose: () => void;
+}) {
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={styles.alertOverlay}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Fechar" />
+        <View style={styles.alertCard} accessibilityRole="alert">
+          <Text style={styles.alertTitle}>{title}</Text>
+          <Text style={styles.alertMessage}>{message}</Text>
+          <Pressable
+            onPress={onClose}
+            style={({ pressed }) => [styles.alertBtn, pressed && { opacity: 0.9 }]}
+          >
+            <Text style={styles.alertBtnText}>{confirmLabel}</Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+export function SplitBar({
+  providerPct = 80,
+  referralPct = 10,
+  platformPct = 10,
+}: {
+  providerPct?: number;
+  referralPct?: number;
+  platformPct?: number;
+}) {
+  return (
+    <View>
+      <View style={styles.splitBar}>
+        <View style={{ flex: providerPct, backgroundColor: colors.forest }} />
+        <View style={{ flex: referralPct, backgroundColor: colors.brand }} />
+        <View style={{ flex: platformPct, backgroundColor: colors.ink }} />
+      </View>
+      <View style={styles.splitLegend}>
+        <Text style={styles.splitLegendText}>Prestador {providerPct}%</Text>
+        <Text style={styles.splitLegendText}>Indicador {referralPct}%</Text>
+        <Text style={styles.splitLegendText}>Resolveaí {platformPct}%</Text>
+      </View>
+    </View>
+  );
+}
+
+export function SplitLivePanel({
+  gross,
+  provider,
+  platform,
+  referral,
+}: {
+  gross: number;
+  provider: number;
+  platform: number;
+  referral: number;
+}) {
+  return (
+    <Card ink style={{ marginTop: spacing.md }}>
+      <Text style={styles.splitLiveLabel}>Você recebe</Text>
+      <Text style={styles.splitLiveValue}>
+        {provider.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+      </Text>
+      <Text style={styles.splitLiveLine}>
+        Taxa Resolveaí 10% ·{" "}
+        {platform.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+      </Text>
+      <Text style={styles.splitLiveLine}>
+        Indicação 10% ·{" "}
+        {referral.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+      </Text>
+      <Text style={[styles.splitLiveLine, { marginTop: 6 }]}>
+        Preço ao cliente{" "}
+        {gross.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+      </Text>
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.cream,
-    padding: spacing.lg,
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: spacing.md },
+  brandBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 9,
+    backgroundColor: colors.brand,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  brand: {
-    fontSize: 36,
-    fontWeight: "800",
+  brandBadgeText: {
+    fontFamily: fonts.displayBlack,
+    color: colors.white,
+    fontSize: 18,
+  },
+  brandName: {
+    fontFamily: fonts.displayBlack,
+    fontSize: 28,
     color: colors.ink,
-    letterSpacing: -0.5,
+    letterSpacing: -0.6,
   },
   title: {
-    fontSize: 24,
-    fontWeight: "700",
+    fontFamily: fonts.display,
+    fontSize: 26,
     color: colors.ink,
+    letterSpacing: -0.5,
     marginBottom: spacing.sm,
   },
   subtitle: {
+    fontFamily: fonts.body,
     fontSize: 15,
-    color: colors.muted,
+    color: colors.mutedDark,
     marginBottom: spacing.lg,
     lineHeight: 22,
+  },
+  label: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 11,
+    letterSpacing: 0.12 * 11,
+    textTransform: "uppercase",
+    color: colors.muted,
+    marginBottom: 6,
   },
   card: {
     backgroundColor: colors.card,
     borderWidth: 1.5,
-    borderColor: colors.ink,
-    borderRadius: 12,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     padding: spacing.md,
     marginBottom: spacing.md,
   },
   input: {
     borderWidth: 1.5,
-    borderColor: colors.ink + "33",
-    borderRadius: 10,
+    borderColor: colors.border,
+    borderRadius: radius.md,
     paddingHorizontal: spacing.md,
-    paddingVertical: 12,
+    paddingVertical: 14,
     marginBottom: spacing.md,
     backgroundColor: colors.white,
     color: colors.ink,
     fontSize: 16,
+    fontFamily: fonts.body,
   },
   btn: {
-    borderRadius: 10,
-    paddingVertical: 14,
+    borderRadius: radius.xl,
+    paddingVertical: 15,
     alignItems: "center",
     marginTop: spacing.sm,
   },
   btnText: {
     fontSize: 16,
-    fontWeight: "700",
+    fontFamily: fonts.bodySemi,
   },
   loader: {
     flex: 1,
@@ -177,16 +463,161 @@ const styles = StyleSheet.create({
   },
   chip: {
     borderWidth: 1.5,
-    borderColor: colors.ink + "40",
-    borderRadius: 8,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginRight: 8,
     marginBottom: 8,
+    backgroundColor: colors.white,
   },
   chipText: {
     color: colors.ink,
-    fontWeight: "600",
+    fontFamily: fonts.bodySemi,
     fontSize: 13,
+  },
+  pill: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.sm,
+  },
+  pillText: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 11,
+    textTransform: "uppercase",
+    letterSpacing: 0.6,
+  },
+  progressRow: { flexDirection: "row", gap: 6, marginBottom: spacing.md },
+  progressBar: { flex: 1, height: 4, borderRadius: 2 },
+  segment: {
+    flexDirection: "row",
+    backgroundColor: colors.sand,
+    borderRadius: radius.md,
+    padding: 4,
+    marginBottom: spacing.md,
+  },
+  segmentItem: {
+    flex: 1,
+    paddingVertical: 10,
+    alignItems: "center",
+    borderRadius: radius.sm,
+  },
+  segmentActive: { backgroundColor: colors.ink },
+  segmentText: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 12,
+    color: colors.mutedDark,
+  },
+  empty: {
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.md,
+    alignItems: "center",
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderStyle: "dashed",
+    borderRadius: radius.lg,
+  },
+  emptyTitle: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 16,
+    color: colors.ink,
+    marginBottom: 6,
+  },
+  emptyBody: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    color: colors.muted,
+    textAlign: "center",
+    lineHeight: 20,
+  },
+  errorBanner: {
+    backgroundColor: colors.errorBg,
+    borderWidth: 1.5,
+    borderColor: colors.error,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 12,
+    marginBottom: spacing.md,
+  },
+  errorBannerText: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 14,
+    color: colors.error,
+    lineHeight: 20,
+  },
+  alertOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(22, 19, 15, 0.55)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: spacing.lg,
+  },
+  alertCard: {
+    width: "100%",
+    maxWidth: 360,
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.borderStrong,
+    padding: spacing.lg,
+    gap: spacing.sm,
+    zIndex: 1,
+  },
+  alertTitle: {
+    fontFamily: fonts.display,
+    fontSize: 20,
+    color: colors.ink,
+  },
+  alertMessage: {
+    fontFamily: fonts.body,
+    fontSize: 15,
+    color: colors.mutedDark,
+    lineHeight: 22,
+    marginBottom: spacing.sm,
+  },
+  alertBtn: {
+    alignSelf: "stretch",
+    backgroundColor: colors.brand,
+    borderRadius: radius.md,
+    paddingVertical: 14,
+    alignItems: "center",
+  },
+  alertBtnText: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 15,
+    color: colors.white,
+  },
+  splitBar: {
+    flexDirection: "row",
+    height: 10,
+    borderRadius: 5,
+    overflow: "hidden",
+    marginBottom: 8,
+  },
+  splitLegend: { flexDirection: "row", justifyContent: "space-between" },
+  splitLegendText: {
+    fontFamily: fonts.body,
+    fontSize: 11,
+    color: colors.muted,
+  },
+  splitLiveLabel: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 11,
+    letterSpacing: 1,
+    textTransform: "uppercase",
+    color: colors.cream + "99",
+    marginBottom: 4,
+  },
+  splitLiveValue: {
+    fontFamily: fonts.displayBlack,
+    fontSize: 28,
+    color: colors.cream,
+    marginBottom: 8,
+  },
+  splitLiveLine: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    color: colors.cream + "A6",
   },
 });

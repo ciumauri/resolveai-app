@@ -1,9 +1,36 @@
+import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import * as SplashScreen from "expo-splash-screen";
+import {
+  useFonts,
+  Archivo_800ExtraBold,
+  Archivo_900Black,
+} from "@expo-google-fonts/archivo";
+import {
+  InstrumentSans_400Regular,
+  InstrumentSans_600SemiBold,
+} from "@expo-google-fonts/instrument-sans";
 import { AuthProvider } from "@/lib/auth";
 import { colors } from "@/lib/theme";
+import { Loader } from "@/components/ui";
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    Archivo_800ExtraBold,
+    Archivo_900Black,
+    InstrumentSans_400Regular,
+    InstrumentSans_600SemiBold,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded) SplashScreen.hideAsync().catch(() => {});
+  }, [fontsLoaded]);
+
+  if (!fontsLoaded) return <Loader />;
+
   return (
     <AuthProvider>
       <StatusBar style="dark" />
@@ -11,8 +38,9 @@ export default function RootLayout() {
         screenOptions={{
           headerStyle: { backgroundColor: colors.cream },
           headerTintColor: colors.ink,
-          headerTitleStyle: { fontWeight: "700" },
+          headerTitleStyle: { fontFamily: "InstrumentSans_600SemiBold" },
           contentStyle: { backgroundColor: colors.cream },
+          headerShadowVisible: false,
         }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />

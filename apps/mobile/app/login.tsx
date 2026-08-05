@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/lib/auth";
-import { Field, PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
+import { AlertPopup, Field, PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
 
 export default function LoginScreen() {
   const { login } = useAuth();
@@ -10,23 +10,33 @@ export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
 
   const onSubmit = async () => {
+    if (!email.trim() || !password) {
+      setAlert({ title: "Dados incompletos", message: "Informe e-mail e senha." });
+      return;
+    }
     setBusy(true);
     try {
       const user = await login(email, password);
-      if (user.role === "PRESTADOR" || user.role === "GERENTE") router.replace("/(prestador)");
-      else if (user.role === "CONTRATANTE") router.replace("/(contratante)");
-      else router.replace("/");
+      if (user.role === "PRESTADOR" || user.role === "GERENTE" || user.role === "ADMIN") {
+        router.replace("/(prestador)");
+      } else if (user.role === "CONTRATANTE") {
+        router.replace("/(contratante)");
+      } else {
+        router.replace("/");
+      }
     } catch (e) {
-      Alert.alert("Erro", e instanceof Error ? e.message : "Falha no login");
+      const msg = e instanceof Error ? e.message : "Falha no login";
+      setAlert({ title: "Não foi possível entrar", message: msg });
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Screen>
+    <Screen scroll>
       <Title>Entrar</Title>
       <Subtitle>
         {params.role === "contratante"
@@ -35,6 +45,7 @@ export default function LoginScreen() {
       </Subtitle>
       <Field
         autoCapitalize="none"
+        autoCorrect={false}
         keyboardType="email-address"
         placeholder="E-mail"
         value={email}
@@ -45,6 +56,7 @@ export default function LoginScreen() {
         placeholder="Senha"
         value={password}
         onChangeText={setPassword}
+        onSubmitEditing={onSubmit}
       />
       <PrimaryButton label={busy ? "Entrando…" : "Entrar"} onPress={onSubmit} disabled={busy} />
       <View style={{ marginTop: 12 }}>
@@ -54,6 +66,12 @@ export default function LoginScreen() {
           onPress={() => router.push("/cadastro")}
         />
       </View>
+      <AlertPopup
+        visible={!!alert}
+        title={alert?.title ?? ""}
+        message={alert?.message ?? ""}
+        onClose={() => setAlert(null)}
+      />
     </Screen>
   );
 }

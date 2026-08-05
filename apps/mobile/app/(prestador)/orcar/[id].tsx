@@ -1,11 +1,23 @@
 import { useEffect, useState } from "react";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { Alert, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { createQuote, getServiceRequest, previewFee, type ServiceRequest } from "@/lib/api";
-import { Card, Field, Loader, PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
-import { colors } from "@/lib/theme";
+import {
+  Card,
+  Chip,
+  Field,
+  Label,
+  Loader,
+  PrimaryButton,
+  Screen,
+  SplitLivePanel,
+  StatusPill,
+  Subtitle,
+  Title,
+} from "@/components/ui";
+import { colors, fonts, urgencyLabel } from "@/lib/theme";
 
-/** B4 — Orçar com split ao vivo */
+/** B4 — Enviar orçamento · split ao vivo */
 export default function OrcarScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [req, setReq] = useState<ServiceRequest | null>(null);
@@ -49,7 +61,7 @@ export default function OrcarScreen() {
     try {
       await createQuote(id, { amount: Number(amount), message: message || undefined });
       Alert.alert("Enviado", "Orçamento enviado ao contratante");
-      router.back();
+      router.replace("/(prestador)");
     } catch (e) {
       Alert.alert("Erro", e instanceof Error ? e.message : "Falha");
     } finally {
@@ -59,49 +71,66 @@ export default function OrcarScreen() {
 
   if (!req) return <Loader />;
 
+  const gross = Number(amount) || 0;
+
   return (
-    <Screen>
-      <ScrollView>
-        <Title>Orçar</Title>
-        <Subtitle>
-          {req.title || req.category_name} · {req.city_name}
-        </Subtitle>
-        <Card>
-          <Text style={{ color: colors.ink }}>{req.description}</Text>
-          <Text style={{ color: colors.muted, marginTop: 8 }}>{req.address_text}</Text>
-        </Card>
-        <Field
-          placeholder="Valor (R$)"
-          keyboardType="decimal-pad"
-          value={amount}
-          onChangeText={setAmount}
+    <Screen scroll>
+      <Title>Orçar</Title>
+      <Subtitle>
+        {req.title || req.category_name} · {req.city_name}
+      </Subtitle>
+
+      <Card>
+        <StatusPill label={urgencyLabel(req.urgency)} tone="hot" />
+        <Text style={{ fontFamily: fonts.body, color: colors.ink, marginTop: 10 }}>
+          {req.description}
+        </Text>
+        <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 8 }}>
+          {req.address_text}
+          {req.neighborhood ? ` · ${req.neighborhood}` : ""}
+        </Text>
+      </Card>
+
+      <Label>Valor ao cliente (R$)</Label>
+      <Field
+        placeholder="180"
+        keyboardType="decimal-pad"
+        value={amount}
+        onChangeText={setAmount}
+      />
+      <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+        {["150", "180", "240", "320"].map((v) => (
+          <Chip key={v} label={`R$ ${v}`} active={amount === v} onPress={() => setAmount(v)} />
+        ))}
+      </View>
+
+      <Label>Mensagem (opcional)</Label>
+      <Field
+        placeholder="Posso ir hoje à tarde…"
+        value={message}
+        onChangeText={setMessage}
+        multiline
+      />
+
+      {split && (
+        <SplitLivePanel
+          gross={gross}
+          provider={Number(split.provider_net)}
+          platform={Number(split.platform_fee)}
+          referral={Number(split.referral_fee)}
         />
-        <Field
-          placeholder="Mensagem (opcional)"
-          value={message}
-          onChangeText={setMessage}
-          multiline
-        />
-        {split && (
-          <Card>
-            <Text style={{ fontWeight: "700", color: colors.forest }}>
-              Você recebe R$ {Number(split.provider_net).toFixed(2)}
-            </Text>
-            <Text style={{ color: colors.muted, marginTop: 6, fontSize: 13 }}>
-              Plataforma R$ {Number(split.platform_fee).toFixed(2)} · Indicação R${" "}
-              {Number(split.referral_fee).toFixed(2)}
-            </Text>
-          </Card>
-        )}
-        <View>
-          <PrimaryButton label={busy ? "…" : "Enviar orçamento"} onPress={onSubmit} disabled={busy} />
-          <PrimaryButton
-            label="Chat (em breve)"
-            variant="outline"
-            onPress={() => Alert.alert("Em breve", "Chat em tempo real virá depois.")}
-          />
-        </View>
-      </ScrollView>
+      )}
+
+      <PrimaryButton
+        label={busy ? "…" : "Enviar orçamento"}
+        onPress={onSubmit}
+        disabled={busy || !gross}
+      />
+      <PrimaryButton
+        label="Chat (em breve)"
+        variant="outline"
+        onPress={() => Alert.alert("Em breve", "Chat em tempo real virá depois.")}
+      />
     </Screen>
   );
 }
