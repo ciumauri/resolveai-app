@@ -45,6 +45,20 @@ def finance_orders(
     return {"items": items, "total": total, "skip": skip, "limit": limit}
 
 
+@router.get("/finance/requests")
+def finance_requests(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+    status_filter: str | None = Query(None, alias="status"),
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    items, total = admin_finance_service.list_service_requests(
+        db, skip=skip, limit=limit, status_filter=status_filter
+    )
+    return {"items": items, "total": total, "skip": skip, "limit": limit}
+
+
 @router.get("/finance/withdrawals")
 def list_withdrawals(
     skip: int = Query(0, ge=0),

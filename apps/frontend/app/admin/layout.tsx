@@ -6,6 +6,7 @@ import { adminFinanceSummary } from "@/lib/api/services"
 
 const BASE_NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard" },
+  { href: "/admin/demandas", label: "Demandas" },
   { href: "/admin/pedidos", label: "Pedidos" },
   { href: "/admin/usuarios", label: "Usuários" },
   { href: "/admin/saques", label: "Saques" },

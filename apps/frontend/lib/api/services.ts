@@ -314,6 +314,31 @@ export const adminListOrders = () =>
     total: number
   }>("/api/admin/finance/orders")
 
+export const adminListRequests = (params?: { status?: string; limit?: number }) => {
+  const q = new URLSearchParams()
+  if (params?.status) q.set("status", params.status)
+  if (params?.limit) q.set("limit", String(params.limit))
+  const qs = q.toString()
+  return api<{
+    items: Array<{
+      id: string
+      title?: string | null
+      description: string
+      status: string
+      urgency: string
+      neighborhood?: string | null
+      address_text: string
+      city_name?: string | null
+      category_name?: string | null
+      contratante_email?: string | null
+      quotes_count: number
+      notified_count: number
+      created_at?: string | null
+    }>
+    total: number
+  }>(`/api/admin/finance/requests${qs ? `?${qs}` : ""}`)
+}
+
 export const adminListCities = (params?: { year?: number; month?: number }) => {
   const q = new URLSearchParams()
   if (params?.year) q.set("year", String(params.year))

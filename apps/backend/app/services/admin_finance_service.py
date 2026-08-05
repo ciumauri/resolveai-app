@@ -177,6 +177,64 @@ def list_paid_orders(db: Session, skip: int = 0, limit: int = 50) -> tuple[list[
     return items, total
 
 
+def list_service_requests(
+    db: Session,
+    *,
+    skip: int = 0,
+    limit: int = 50,
+    status_filter: str | None = None,
+) -> tuple[list[dict], int]:
+    """Demandas publicadas pelo contratante (antes/depois do pagamento)."""
+    from sqlalchemy.orm import joinedload
+
+    from app.services import matching_service
+
+    q = select(ServiceRequest).options(
+        joinedload(ServiceRequest.city),
+        joinedload(ServiceRequest.category),
+    )
+    count_q = select(func.count()).select_from(ServiceRequest)
+    if status_filter:
+        status = status_filter.strip().upper()
+        q = q.where(ServiceRequest.status == status)
+        count_q = count_q.where(ServiceRequest.status == status)
+
+    total = db.scalar(count_q) or 0
+    rows = db.scalars(
+        q.order_by(ServiceRequest.created_at.desc()).offset(skip).limit(limit)
+    ).unique().all()
+
+    items = []
+    for r in rows:
+        contratante = db.get(User, r.contratante_id)
+        quotes = (
+            db.scalar(
+                select(func.count())
+                .select_from(ServiceQuote)
+                .where(ServiceQuote.request_id == r.id)
+            )
+            or 0
+        )
+        items.append(
+            {
+                "id": str(r.id),
+                "title": r.title,
+                "description": r.description,
+                "status": r.status,
+                "urgency": r.urgency,
+                "neighborhood": r.neighborhood,
+                "address_text": r.address_text,
+                "city_name": r.city.name if r.city else None,
+                "category_name": r.category.name if r.category else None,
+                "contratante_email": contratante.email if contratante else None,
+                "quotes_count": int(quotes),
+                "notified_count": matching_service.notified_count(db, r.id),
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+        )
+    return items, total
+
+
 def gerente_network(db: Session, gerente: User) -> dict:
     prestadores = list(
         db.scalars(
