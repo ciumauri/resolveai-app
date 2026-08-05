@@ -244,6 +244,45 @@ def pay_manual(
     return OrderOut.model_validate(paid)
 
 
+@router.post("/service-orders/{order_id}/confirm-pix", response_model=ServiceOrderOut)
+def confirm_pix(
+    order_id: UUID,
+    current_user: User = Depends(require_role(["CONTRATANTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    """
+    Reconsulta o pagamento PIX no Mercado Pago e marca PAID se aprovado.
+    Útil quando o webhook atrasa ou o app está em ambiente local sem URL pública.
+    """
+    from decimal import Decimal
+
+    from app.services.mercado_pago_payment_verify import verify_mercado_pago_payment_for_order
+    from app.services.mercado_pago_settings_service import MercadoPagoSettingsService
+    from app.services.service_order_payment import mark_order_paid
+
+    order = marketplace_service.get_order(db, order_id)
+    if current_user.role != UserRole.ADMIN and order.contratante_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Sem acesso")
+    if not order.psp_payment_id:
+        raise HTTPException(status_code=400, detail="Pedido sem pagamento PIX gerado")
+    creds = MercadoPagoSettingsService(db).get_active_credentials()
+    if not creds or not creds.get("access_token"):
+        raise HTTPException(status_code=400, detail="Mercado Pago não configurado no admin")
+    try:
+        verify_mercado_pago_payment_for_order(
+            creds["access_token"],
+            int(order.psp_payment_id),
+            Decimal(str(order.gross_amount)),
+            is_pix=True,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    paid = mark_order_paid(
+        db, order, psp_provider="mercado_pago", psp_payment_id=str(order.psp_payment_id)
+    )
+    return OrderOut.model_validate(paid)
+
+
 @router.get("/me/referral-code", response_model=ReferralCodeOut)
 def my_referral_code(
     current_user: User = Depends(require_role(["PRESTADOR", "GERENTE"])),

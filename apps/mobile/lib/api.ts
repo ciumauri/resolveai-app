@@ -159,8 +159,12 @@ export const acceptQuote = (requestId: string, quoteId: string) =>
   });
 export const getOrderForRequest = (id: string) =>
   api<ServiceOrder>(`/api/service-requests/${id}/order`);
+export const getOrder = (orderId: string) =>
+  api<ServiceOrder>(`/api/service-orders/${orderId}`);
 export const payManual = (orderId: string) =>
   api<ServiceOrder>(`/api/service-orders/${orderId}/pay-manual`, { method: "POST" });
+export const confirmPix = (orderId: string) =>
+  api<ServiceOrder>(`/api/service-orders/${orderId}/confirm-pix`, { method: "POST" });
 export const checkoutPix = (
   orderId: string,
   body: {

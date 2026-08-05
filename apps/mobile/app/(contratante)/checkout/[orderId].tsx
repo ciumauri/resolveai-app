@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Image, ScrollView, Text } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { checkoutPix, payManual } from "@/lib/api";
+import { checkoutPix, confirmPix, getOrder, payManual } from "@/lib/api";
 import { Field, PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
 import { colors } from "@/lib/theme";
 
@@ -14,6 +14,29 @@ export default function CheckoutScreen() {
   const [qr, setQr] = useState<string | null>(null);
   const [copy, setCopy] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [waitingPix, setWaitingPix] = useState(false);
+  const paidRef = useRef(false);
+
+  useEffect(() => {
+    if (!waitingPix || !orderId) return;
+    const tick = async () => {
+      if (paidRef.current) return;
+      try {
+        const order = await getOrder(orderId);
+        if (order.payment_status === "PAID") {
+          paidRef.current = true;
+          setWaitingPix(false);
+          Alert.alert("Pago", "PIX confirmado.");
+          router.replace("/(contratante)/pedidos");
+        }
+      } catch {
+        /* poll silencioso */
+      }
+    };
+    tick();
+    const id = setInterval(tick, 3500);
+    return () => clearInterval(id);
+  }, [waitingPix, orderId]);
 
   const onPix = async () => {
     setBusy(true);
@@ -26,9 +49,25 @@ export default function CheckoutScreen() {
       });
       setQr(res.qr_code_base64 || null);
       setCopy(res.qr_code || null);
-      Alert.alert("PIX gerado", "Pague no app do banco.");
+      setWaitingPix(true);
+      Alert.alert("PIX gerado", "Pague no app do banco. Aguardamos a confirmação.");
     } catch (e) {
       Alert.alert("PIX indisponível", e instanceof Error ? e.message : "Use pagamento manual");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onConfirmPix = async () => {
+    setBusy(true);
+    try {
+      await confirmPix(orderId);
+      paidRef.current = true;
+      setWaitingPix(false);
+      Alert.alert("Pago", "PIX confirmado.");
+      router.replace("/(contratante)/pedidos");
+    } catch (e) {
+      Alert.alert("Ainda não pago", e instanceof Error ? e.message : "Tente de novo em instantes");
     } finally {
       setBusy(false);
     }
@@ -51,7 +90,7 @@ export default function CheckoutScreen() {
     <Screen>
       <ScrollView>
         <Title>Checkout</Title>
-        <Subtitle>Pague na plataforma — split 10/10/80 automático.</Subtitle>
+        <Subtitle>Pague na plataforma — split automático no ledger.</Subtitle>
         <Field placeholder="Nome" value={first} onChangeText={setFirst} />
         <Field placeholder="Sobrenome" value={last} onChangeText={setLast} />
         <Field placeholder="CPF" value={doc} onChangeText={setDoc} keyboardType="number-pad" />
@@ -66,6 +105,18 @@ export default function CheckoutScreen() {
           <Text selectable style={{ color: colors.muted, fontSize: 12, marginBottom: 12 }}>
             {copy}
           </Text>
+        ) : null}
+        {waitingPix ? (
+          <>
+            <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 8, textAlign: "center" }}>
+              Aguardando confirmação do pagamento…
+            </Text>
+            <PrimaryButton
+              label={busy ? "…" : "Já paguei — confirmar"}
+              onPress={onConfirmPix}
+              disabled={busy}
+            />
+          </>
         ) : null}
         <PrimaryButton
           label="Pagamento manual (sandbox)"
