@@ -8,14 +8,14 @@ from fastapi import HTTPException
 from app.services.ledger_service import get_or_create_wallet
 from app.services import withdrawal_service
 from tests.conftest import auth_header
-from tests.helpers_flow import pay_order, quote_and_accept
+from tests.helpers_flow import pay_and_release, quote_and_accept
 
 
 def _fund_prestador(db, contratante, prestador, city, category):
-    _, _, order = quote_and_accept(
+    req, _, order = quote_and_accept(
         db, contratante=contratante, provider=prestador, city=city, category=category, amount="100.00"
     )
-    pay_order(db, order)
+    pay_and_release(db, order, contratante, req.id)
     prestador.payout_pix_key = "pix@example.com"
     prestador.payout_pix_key_type = "email"
     db.commit()

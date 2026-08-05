@@ -211,6 +211,28 @@ def get_order_for_request(
     return ServiceOrderOut.model_validate(order)
 
 
+@router.post("/service-requests/{request_id}/provider-complete", response_model=ServiceRequestOut)
+def provider_complete(
+    request_id: UUID,
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    """Prestador sinaliza execução. O valor só libera quando o cliente confirmar."""
+    req = marketplace_service.provider_mark_complete(db, current_user, request_id)
+    return _request_out(db, req)
+
+
+@router.post("/service-requests/{request_id}/confirm-complete", response_model=ServiceRequestOut)
+def confirm_complete(
+    request_id: UUID,
+    current_user: User = Depends(require_role(["CONTRATANTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    """Cliente confirma conclusão e libera escrow na carteira."""
+    req = marketplace_service.client_confirm_complete(db, current_user, request_id)
+    return _request_out(db, req)
+
+
 @router.get("/service-orders/{order_id}", response_model=ServiceOrderOut)
 def get_order(
     order_id: UUID,

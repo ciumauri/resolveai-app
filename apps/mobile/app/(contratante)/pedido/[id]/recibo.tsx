@@ -32,7 +32,7 @@ export default function ReciboScreen() {
   return (
     <Screen scroll>
       <Title>Resolvido</Title>
-      <Subtitle>Pagamento confirmado na plataforma. Obrigado por usar o Resolveaí.</Subtitle>
+      <Subtitle>Você confirmou a conclusão. O valor foi liberado na carteira do prestador.</Subtitle>
 
       <Card>
         <Text style={{ fontFamily: fonts.bodySemi, color: colors.muted }}>Total pago</Text>

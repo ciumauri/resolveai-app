@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { createQuote, getServiceRequest, previewFee, type ServiceRequest } from "@/lib/api";
 import {
+  AlertPopup,
   Card,
   Chip,
   Field,
@@ -29,15 +30,16 @@ export default function OrcarScreen() {
     provider_net: string;
   } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
 
   useEffect(() => {
     getServiceRequest(id)
       .then(setReq)
-      .catch((e) => Alert.alert("Erro", e.message));
+      .catch((e) => setAlert({ title: "Erro", message: e.message }));
   }, [id]);
 
   useEffect(() => {
-    const n = Number(amount);
+    const n = Number(String(amount).replace(",", "."));
     if (!n || n <= 0) {
       setSplit(null);
       return;
@@ -57,13 +59,20 @@ export default function OrcarScreen() {
   }, [amount]);
 
   const onSubmit = async () => {
+    const n = Number(String(amount).replace(",", "."));
+    if (!n || n <= 0) {
+      setAlert({ title: "Valor inválido", message: "Informe o valor do orçamento." });
+      return;
+    }
     setBusy(true);
     try {
-      await createQuote(id, { amount: Number(amount), message: message || undefined });
-      Alert.alert("Enviado", "Orçamento enviado ao contratante");
-      router.replace("/(prestador)");
+      await createQuote(id, { amount: n, message: message.trim() || undefined });
+      setAlert({ title: "Enviado", message: "Orçamento enviado ao contratante." });
     } catch (e) {
-      Alert.alert("Erro", e instanceof Error ? e.message : "Falha");
+      setAlert({
+        title: "Erro",
+        message: e instanceof Error ? e.message : "Falha ao enviar orçamento.",
+      });
     } finally {
       setBusy(false);
     }
@@ -71,7 +80,7 @@ export default function OrcarScreen() {
 
   if (!req) return <Loader />;
 
-  const gross = Number(amount) || 0;
+  const gross = Number(String(amount).replace(",", ".")) || 0;
 
   return (
     <Screen scroll>
@@ -94,9 +103,11 @@ export default function OrcarScreen() {
       <Label>Valor ao cliente (R$)</Label>
       <Field
         placeholder="180"
-        keyboardType="decimal-pad"
+        keyboardType={Platform.OS === "web" ? "default" : "decimal-pad"}
+        inputMode="decimal"
         value={amount}
-        onChangeText={setAmount}
+        onChangeText={(t) => setAmount(t.replace(/[^\d.,]/g, ""))}
+        autoCorrect={false}
       />
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
         {["150", "180", "240", "320"].map((v) => (
@@ -110,6 +121,9 @@ export default function OrcarScreen() {
         value={message}
         onChangeText={setMessage}
         multiline
+        numberOfLines={5}
+        scrollEnabled={false}
+        style={{ minHeight: 120 }}
       />
 
       {split && (
@@ -129,7 +143,20 @@ export default function OrcarScreen() {
       <PrimaryButton
         label="Chat (em breve)"
         variant="outline"
-        onPress={() => Alert.alert("Em breve", "Chat em tempo real virá depois.")}
+        onPress={() =>
+          setAlert({ title: "Em breve", message: "Chat em tempo real virá depois." })
+        }
+      />
+
+      <AlertPopup
+        visible={!!alert}
+        title={alert?.title ?? ""}
+        message={alert?.message ?? ""}
+        onClose={() => {
+          const go = alert?.title === "Enviado";
+          setAlert(null);
+          if (go) router.replace("/(prestador)");
+        }}
       />
     </Screen>
   );

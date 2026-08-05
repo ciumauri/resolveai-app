@@ -121,11 +121,13 @@ export function Card({
 }
 
 export function Field(props: TextInputProps) {
+  const multiline = Boolean(props.multiline);
   return (
     <TextInput
       placeholderTextColor={colors.muted}
+      textAlignVertical={multiline ? "top" : "center"}
       {...props}
-      style={[styles.input, props.style]}
+      style={[styles.input, multiline && styles.inputMultiline, props.style]}
     />
   );
 }
@@ -443,7 +445,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     color: colors.ink,
     fontSize: 16,
+    lineHeight: 22,
     fontFamily: fonts.body,
+  },
+  inputMultiline: {
+    minHeight: 120,
+    paddingTop: 14,
+    paddingBottom: 14,
   },
   btn: {
     borderRadius: radius.xl,

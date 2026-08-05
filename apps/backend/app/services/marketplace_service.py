@@ -243,3 +243,80 @@ def get_order(db: Session, order_id: UUID) -> ServiceOrder:
     if not order:
         raise HTTPException(status_code=404, detail="Pedido não encontrado")
     return order
+
+
+def _order_for_request(db: Session, request_id: UUID) -> ServiceOrder:
+    order = db.scalar(
+        select(ServiceOrder)
+        .where(ServiceOrder.request_id == request_id)
+        .order_by(ServiceOrder.created_at.desc())
+    )
+    if not order:
+        raise HTTPException(status_code=404, detail="Pedido ainda não criado")
+    return order
+
+
+def provider_mark_complete(db: Session, prestador: User, request_id: UUID) -> ServiceRequest:
+    """Prestador sinaliza que executou o serviço; liberação do $ só após o cliente confirmar."""
+    from sqlalchemy.orm import joinedload
+
+    from app.services.role_capabilities import can_provide
+
+    if not can_provide(prestador) and prestador.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Apenas quem presta pode sinalizar conclusão")
+
+    req = get_request(db, request_id)
+    order = _order_for_request(db, request_id)
+    if order.prestador_id != prestador.id and prestador.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Este job não é seu")
+    if order.payment_status != ServiceOrderPaymentStatus.PAID.value:
+        raise HTTPException(status_code=400, detail="Aguarde o pagamento do contratante")
+    if req.status == ServiceRequestStatus.DONE.value:
+        raise HTTPException(status_code=400, detail="Serviço já concluído pelo cliente")
+    if req.status not in (
+        ServiceRequestStatus.PAID.value,
+        ServiceRequestStatus.IN_PROGRESS.value,
+    ):
+        raise HTTPException(status_code=400, detail="Pedido não está em execução")
+
+    req.status = ServiceRequestStatus.IN_PROGRESS.value
+    db.commit()
+    return db.scalar(
+        select(ServiceRequest)
+        .options(joinedload(ServiceRequest.city), joinedload(ServiceRequest.category))
+        .where(ServiceRequest.id == request_id)
+    )
+
+
+def client_confirm_complete(db: Session, contratante: User, request_id: UUID) -> ServiceRequest:
+    """Cliente valida o serviço e libera o saldo na carteira do prestador/indicador."""
+    from sqlalchemy.orm import joinedload
+
+    from app.services.ledger_service import release_order_ledger
+
+    req = get_request(db, request_id)
+    if req.contratante_id != contratante.id and contratante.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Só o contratante confirma a conclusão")
+    order = _order_for_request(db, request_id)
+    if order.payment_status != ServiceOrderPaymentStatus.PAID.value:
+        raise HTTPException(status_code=400, detail="Pagamento ainda não confirmado")
+    if req.status == ServiceRequestStatus.DONE.value:
+        return db.scalar(
+            select(ServiceRequest)
+            .options(joinedload(ServiceRequest.city), joinedload(ServiceRequest.category))
+            .where(ServiceRequest.id == request_id)
+        )
+    if req.status not in (
+        ServiceRequestStatus.PAID.value,
+        ServiceRequestStatus.IN_PROGRESS.value,
+    ):
+        raise HTTPException(status_code=400, detail="Pedido não está pronto para confirmação")
+
+    req.status = ServiceRequestStatus.DONE.value
+    release_order_ledger(db, order)
+    db.commit()
+    return db.scalar(
+        select(ServiceRequest)
+        .options(joinedload(ServiceRequest.city), joinedload(ServiceRequest.category))
+        .where(ServiceRequest.id == request_id)
+    )

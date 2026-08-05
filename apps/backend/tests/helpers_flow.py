@@ -46,3 +46,13 @@ def pay_order(db: Session, order, *, psp_provider="manual", psp_payment_id=None)
         psp_provider=psp_provider,
         psp_payment_id=psp_payment_id,
     )
+
+
+def confirm_complete(db: Session, contratante, request_id):
+    """Cliente confirma e libera escrow."""
+    return marketplace_service.client_confirm_complete(db, contratante, request_id)
+
+
+def pay_and_release(db: Session, order, contratante, request_id, **kwargs):
+    pay_order(db, order, **kwargs)
+    return confirm_complete(db, contratante, request_id)

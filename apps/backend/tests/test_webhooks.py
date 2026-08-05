@@ -120,11 +120,11 @@ def test_mp_webhook_happy_path_marks_paid_and_ledger(
     assert res.status_code == 200
     db.refresh(order)
     assert order.payment_status == "PAID"
-    assert Decimal(str(get_or_create_wallet(db, prestador.id).balance_available)) == Decimal("80.00")
-    assert Decimal(str(get_or_create_wallet(db, gerente.id).balance_available)) == Decimal("10.00")
+    assert Decimal(str(get_or_create_wallet(db, prestador.id).balance_pending)) == Decimal("80.00")
+    assert Decimal(str(get_or_create_wallet(db, gerente.id).balance_pending)) == Decimal("10.00")
     ev = db.query(WebhookEvent).filter(WebhookEvent.external_id == "777001").one()
     assert ev.status == "processed"
-    assert db.query(WalletTransaction).filter(WalletTransaction.reason == "PROVIDER_EARNING").count() == 1
+    assert db.query(WalletTransaction).filter(WalletTransaction.reason == "PROVIDER_EARNING_HOLD").count() == 1
 
 
 @pytest.mark.integration

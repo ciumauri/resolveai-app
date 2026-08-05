@@ -62,7 +62,7 @@ export default function CarteiraScreen() {
   return (
     <Screen scroll>
       <Title>Carteira</Title>
-      <Subtitle>Saque via PIX após aprovação do admin.</Subtitle>
+      <Subtitle>Disponível para saque só após o cliente confirmar o serviço.</Subtitle>
 
       <Card ink>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, color: colors.cream + "99" }}>
@@ -79,7 +79,7 @@ export default function CarteiraScreen() {
           {brl(available)}
         </Text>
         <Text style={{ fontFamily: fonts.body, color: colors.cream + "A6", marginTop: 8 }}>
-          Pendente em execução / saque: {brl(pending)}
+          Aguardando confirmação do cliente: {brl(pending)}
         </Text>
       </Card>
 

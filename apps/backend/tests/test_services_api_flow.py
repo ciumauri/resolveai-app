@@ -6,7 +6,7 @@ import pytest
 
 from app.services.matching_service import set_prestador_categories
 from tests.conftest import auth_header
-from tests.helpers_flow import open_request, quote_and_accept, pay_order
+from tests.helpers_flow import open_request, quote_and_accept, pay_and_release, pay_order
 
 
 @pytest.mark.integration
@@ -49,7 +49,7 @@ def test_api_quote_accept_pay_manual_and_wallet(
     )
     assert got.status_code == 200
 
-    # pay manual
+    # pay manual → escrow pending
     paid = client.post(
         f"/api/service-orders/{order_id}/pay-manual",
         headers=auth_header(contratante),
@@ -57,10 +57,22 @@ def test_api_quote_accept_pay_manual_and_wallet(
     assert paid.status_code == 200
     assert paid.json()["payment_status"] == "PAID"
 
-    # wallet prestador
     wallet = client.get("/api/me/wallet", headers=auth_header(prestador))
     assert wallet.status_code == 200
+    assert Decimal(wallet.json()["balance_pending"]) == Decimal("80.00")
+    assert Decimal(wallet.json()["balance_available"]) == Decimal("0.00")
+
+    # cliente confirma → libera
+    done = client.post(
+        f"/api/service-requests/{req.id}/confirm-complete",
+        headers=auth_header(contratante),
+    )
+    assert done.status_code == 200
+    assert done.json()["status"] == "DONE"
+
+    wallet = client.get("/api/me/wallet", headers=auth_header(prestador))
     assert Decimal(wallet.json()["balance_available"]) == Decimal("80.00")
+    assert Decimal(wallet.json()["balance_pending"]) == Decimal("0.00")
 
     # network gerente
     net = client.get("/api/me/network", headers=auth_header(gerente))
@@ -101,10 +113,10 @@ def test_api_quote_accept_pay_manual_and_wallet(
 def test_api_withdrawal_list_after_fund(
     client, db, city, category, contratante, prestador
 ):
-    _, _, order = quote_and_accept(
+    req, _, order = quote_and_accept(
         db, contratante=contratante, provider=prestador, city=city, category=category, amount="100.00"
     )
-    pay_order(db, order)
+    pay_and_release(db, order, contratante, req.id)
     prestador.payout_pix_key = "pix@test.com"
     prestador.payout_pix_key_type = "email"
     db.commit()

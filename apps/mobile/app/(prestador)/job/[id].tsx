@@ -4,10 +4,12 @@ import { useLocalSearchParams } from "expo-router";
 import {
   getOrderForRequest,
   getServiceRequest,
+  providerMarkComplete,
   type ServiceOrder,
   type ServiceRequest,
 } from "@/lib/api";
 import {
+  AlertPopup,
   Card,
   Loader,
   PrimaryButton,
@@ -23,35 +25,64 @@ export default function JobDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [req, setReq] = useState<ServiceRequest | null>(null);
   const [order, setOrder] = useState<ServiceOrder | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
+
+  const reload = async () => {
+    setReq(await getServiceRequest(id));
+    try {
+      setOrder(await getOrderForRequest(id));
+    } catch {
+      setOrder(null);
+    }
+  };
 
   useEffect(() => {
-    (async () => {
-      try {
-        setReq(await getServiceRequest(id));
-        try {
-          setOrder(await getOrderForRequest(id));
-        } catch {
-          /* sem pedido */
-        }
-      } catch (e) {
-        Alert.alert("Erro", e instanceof Error ? e.message : "Falha");
-      }
-    })();
+    reload().catch((e) =>
+      setAlert({ title: "Erro", message: e instanceof Error ? e.message : "Falha" })
+    );
   }, [id]);
 
   if (!req) return <Loader />;
 
   const paid = order?.payment_status === "PAID";
+  const awaitingClient = paid && req.status === "IN_PROGRESS";
+  const done = req.status === "DONE";
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(req.address_text)}`;
+
+  const onMarkDone = async () => {
+    setBusy(true);
+    try {
+      const updated = await providerMarkComplete(id);
+      setReq(updated);
+      setAlert({
+        title: "Sinalizado",
+        message:
+          "Você marcou o serviço como executado. O valor só cai na carteira quando o cliente confirmar.",
+      });
+    } catch (e) {
+      setAlert({
+        title: "Não foi possível",
+        message: e instanceof Error ? e.message : "Falha",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <Screen scroll>
       <Title>{req.title || req.category_name || "Job"}</Title>
-      <Subtitle>{req.city_name} · {req.status}</Subtitle>
+      <Subtitle>
+        {req.city_name} · {req.status}
+      </Subtitle>
 
       {paid ? (
         <Card style={{ backgroundColor: colors.forestBg, borderColor: colors.forest }}>
-          <StatusPill label="Pago · pode executar" tone="ok" />
+          <StatusPill
+            label={done ? "Concluído" : awaitingClient ? "Aguardando cliente" : "Pago · pode executar"}
+            tone="ok"
+          />
           <Text
             style={{
               fontFamily: fonts.display,
@@ -60,10 +91,14 @@ export default function JobDetailScreen() {
               marginTop: spacing.sm,
             }}
           >
-            {brl(order!.provider_net)} garantidos
+            {brl(order!.provider_net)} {done ? "liberados" : "retidos"}
           </Text>
           <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 6 }}>
-            Liberados na carteira após o cliente confirmar.
+            {done
+              ? "Cliente confirmou. Valor disponível para saque."
+              : awaitingClient
+                ? "Você sinalizou a execução. Falta a confirmação do cliente para liberar o pagamento."
+                : "O valor fica retido até o cliente confirmar que o serviço foi feito."}
           </Text>
         </Card>
       ) : order ? (
@@ -96,7 +131,12 @@ export default function JobDetailScreen() {
           <PrimaryButton
             label="Ligar"
             variant="outline"
-            onPress={() => Alert.alert("Em breve", "Telefone do cliente ainda não está na API.")}
+            onPress={() =>
+              setAlert({
+                title: "Em breve",
+                message: "Telefone do cliente ainda não está na API.",
+              })
+            }
           />
         </View>
       </View>
@@ -104,21 +144,35 @@ export default function JobDetailScreen() {
       <Card>
         <Text style={{ fontFamily: fonts.bodySemi }}>Fotos Antes / Depois</Text>
         <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 6 }}>
-          Em breve: a foto “depois” libera a conclusão do job.
+          Em breve: a foto “depois” reforça a evidência para o cliente confirmar.
         </Text>
       </Card>
 
-      <PrimaryButton
-        label="Marcar como concluído"
-        variant="forest"
-        onPress={() =>
-          Alert.alert("Em breve", "Confirmação de conclusão pelo prestador chega na próxima versão.")
-        }
-      />
+      {paid && !done ? (
+        <PrimaryButton
+          label={
+            busy
+              ? "…"
+              : awaitingClient
+                ? "Aguardando confirmação do cliente"
+                : "Sinalizar serviço executado"
+          }
+          variant="forest"
+          onPress={onMarkDone}
+          disabled={busy || awaitingClient}
+        />
+      ) : null}
       <PrimaryButton
         label="Chat (em breve)"
         variant="outline"
-        onPress={() => Alert.alert("Em breve", "Chat ainda não disponível.")}
+        onPress={() => setAlert({ title: "Em breve", message: "Chat ainda não disponível." })}
+      />
+
+      <AlertPopup
+        visible={!!alert}
+        title={alert?.title ?? ""}
+        message={alert?.message ?? ""}
+        onClose={() => setAlert(null)}
       />
     </Screen>
   );

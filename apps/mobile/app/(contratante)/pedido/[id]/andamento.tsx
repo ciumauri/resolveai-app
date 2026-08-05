@@ -1,13 +1,15 @@
 import { useCallback, useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import {
+  clientConfirmComplete,
   getOrderForRequest,
   getServiceRequest,
   type ServiceOrder,
   type ServiceRequest,
 } from "@/lib/api";
 import {
+  AlertPopup,
   Card,
   Loader,
   PrimaryButton,
@@ -23,6 +25,8 @@ export default function AndamentoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [req, setReq] = useState<ServiceRequest | null>(null);
   const [order, setOrder] = useState<ServiceOrder | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -34,35 +38,63 @@ export default function AndamentoScreen() {
             router.replace(`/(contratante)/pedido/${id}/recibo`);
           }
         })
-        .catch((e) => Alert.alert("Erro", e.message));
+        .catch((e) => setAlert({ title: "Erro", message: e.message }));
     }, [id])
   );
 
   if (!req) return <Loader />;
 
+  const paid = order?.payment_status === "PAID";
+  const providerSignaled = req.status === "IN_PROGRESS";
+  const done = req.status === "DONE";
+
   const steps = [
     { label: "Orçamento aceito", done: true },
-    { label: "Pagamento PIX", done: order?.payment_status === "PAID" || order?.payment_status === "PENDING" },
     {
-      label: "Prestador a caminho",
-      done: order?.payment_status === "PAID",
-      active: order?.payment_status === "PAID" && req.status !== "DONE",
+      label: "Pagamento",
+      done: paid || order?.payment_status === "PENDING",
+      active: order?.payment_status === "PENDING",
     },
-    { label: "Serviço concluído", done: req.status === "DONE" },
+    {
+      label: "Prestador a caminho / executando",
+      done: paid && (providerSignaled || done),
+      active: paid && !providerSignaled && !done,
+    },
+    {
+      label: "Prestador sinalizou execução",
+      done: providerSignaled || done,
+      active: providerSignaled && !done,
+    },
+    { label: "Você confirma e libera o pagamento", done },
   ];
 
   const short = id.replace(/-/g, "").slice(0, 4).toUpperCase();
+
+  const onConfirm = async () => {
+    setBusy(true);
+    try {
+      await clientConfirmComplete(id);
+      router.replace(`/(contratante)/pedido/${id}/recibo`);
+    } catch (e) {
+      setAlert({
+        title: "Não foi possível confirmar",
+        message: e instanceof Error ? e.message : "Falha",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <Screen scroll>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
         <Title style={{ marginBottom: 0 }}>Pedido #{short}</Title>
         <StatusPill
-          label={order?.payment_status === "PAID" ? "Pago" : req.status}
-          tone={order?.payment_status === "PAID" ? "ok" : "hot"}
+          label={paid ? (done ? "Concluído" : "Pago") : req.status}
+          tone={paid ? "ok" : "hot"}
         />
       </View>
-      <Subtitle>Acompanhe a execução após o pagamento.</Subtitle>
+      <Subtitle>Você valida a conclusão para liberar o valor ao prestador.</Subtitle>
 
       {order ? (
         <Card>
@@ -99,6 +131,7 @@ export default function AndamentoScreen() {
                 fontFamily: s.active ? fonts.bodySemi : fonts.body,
                 color: s.active ? colors.ink : colors.mutedDark,
                 fontSize: 15,
+                flex: 1,
               }}
             >
               {s.label}
@@ -113,13 +146,30 @@ export default function AndamentoScreen() {
           onPress={() => router.push(`/(contratante)/checkout/${order.id}`)}
         />
       )}
-      {order?.payment_status === "PAID" && (
-        <PrimaryButton
-          label="Confirmar conclusão"
-          variant="ink"
-          onPress={() => router.push(`/(contratante)/pedido/${id}/recibo`)}
-        />
+      {paid && !done && (
+        <>
+          <Card style={{ backgroundColor: colors.forestBg, borderColor: colors.forest }}>
+            <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, lineHeight: 20 }}>
+              {providerSignaled
+                ? "O prestador sinalizou que concluiu. Confirme só se o serviço ficou ok — isso libera o pagamento na carteira dele."
+                : "O valor está retido. Você pode confirmar quando o serviço estiver feito (mesmo sem o prestador sinalizar)."}
+            </Text>
+          </Card>
+          <PrimaryButton
+            label={busy ? "…" : "Confirmar conclusão e liberar pagamento"}
+            variant="ink"
+            onPress={onConfirm}
+            disabled={busy}
+          />
+        </>
       )}
+
+      <AlertPopup
+        visible={!!alert}
+        title={alert?.title ?? ""}
+        message={alert?.message ?? ""}
+        onClose={() => setAlert(null)}
+      />
     </Screen>
   );
 }

@@ -180,6 +180,12 @@ export const payManual = (orderId: string) =>
   api<ServiceOrder>(`/api/service-orders/${orderId}/pay-manual`, { method: "POST" });
 export const confirmPix = (orderId: string) =>
   api<ServiceOrder>(`/api/service-orders/${orderId}/confirm-pix`, { method: "POST" });
+
+export const providerMarkComplete = (requestId: string) =>
+  api<ServiceRequest>(`/api/service-requests/${requestId}/provider-complete`, { method: "POST" });
+
+export const clientConfirmComplete = (requestId: string) =>
+  api<ServiceRequest>(`/api/service-requests/${requestId}/confirm-complete`, { method: "POST" });
 export const checkoutPix = (
   orderId: string,
   body: {

@@ -1,4 +1,4 @@
-"""Ledger: credita wallets no split 10/10/80 após pagamento."""
+"""Ledger: escrow no pagamento e liberação após o cliente confirmar o serviço."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ def get_or_create_wallet(db: Session, user_id) -> Wallet:
     return wallet
 
 
-def credit_wallet(
+def _credit_pending(
     db: Session,
     *,
     user_id,
@@ -32,7 +32,7 @@ def credit_wallet(
     if amount <= 0:
         return
     wallet = get_or_create_wallet(db, user_id)
-    wallet.balance_available = Decimal(str(wallet.balance_available or 0)) + amount
+    wallet.balance_pending = Decimal(str(wallet.balance_pending or 0)) + amount
     db.add(
         WalletTransaction(
             wallet_id=wallet.id,
@@ -45,8 +45,63 @@ def credit_wallet(
     )
 
 
+def _release_pending(
+    db: Session,
+    *,
+    user_id,
+    amount: Decimal,
+    reason: str,
+    service_order_id,
+) -> None:
+    if amount <= 0:
+        return
+    wallet = get_or_create_wallet(db, user_id)
+    pending = Decimal(str(wallet.balance_pending or 0))
+    release = min(pending, amount)
+    wallet.balance_pending = pending - release
+    wallet.balance_available = Decimal(str(wallet.balance_available or 0)) + release
+    db.add(
+        WalletTransaction(
+            wallet_id=wallet.id,
+            amount=release,
+            type=TransactionType.CREDIT,
+            reason=reason,
+            reference_id=service_order_id,
+            service_order_id=service_order_id,
+        )
+    )
+
+
 def apply_order_ledger(db: Session, order: ServiceOrder) -> None:
-    """Credita prestador (provider_net) e indicador (referral_fee). Idempotente se já houver txs."""
+    """Segura o split em balance_pending até o cliente confirmar a conclusão."""
+    existing = db.scalar(
+        select(WalletTransaction).where(
+            WalletTransaction.service_order_id == order.id,
+            WalletTransaction.reason == "PROVIDER_EARNING_HOLD",
+        )
+    )
+    if existing:
+        return
+
+    _credit_pending(
+        db,
+        user_id=order.prestador_id,
+        amount=Decimal(str(order.provider_net)),
+        reason="PROVIDER_EARNING_HOLD",
+        service_order_id=order.id,
+    )
+    if order.referred_by_user_id and Decimal(str(order.referral_fee)) > 0:
+        _credit_pending(
+            db,
+            user_id=order.referred_by_user_id,
+            amount=Decimal(str(order.referral_fee)),
+            reason="REFERRAL_COMMISSION_HOLD",
+            service_order_id=order.id,
+        )
+
+
+def release_order_ledger(db: Session, order: ServiceOrder) -> None:
+    """Libera pending → available após confirmação do contratante."""
     existing = db.scalar(
         select(WalletTransaction).where(
             WalletTransaction.service_order_id == order.id,
@@ -56,7 +111,17 @@ def apply_order_ledger(db: Session, order: ServiceOrder) -> None:
     if existing:
         return
 
-    credit_wallet(
+    hold = db.scalar(
+        select(WalletTransaction).where(
+            WalletTransaction.service_order_id == order.id,
+            WalletTransaction.reason == "PROVIDER_EARNING_HOLD",
+        )
+    )
+    if not hold:
+        # Pedidos antigos creditados direto em available — nada a liberar
+        return
+
+    _release_pending(
         db,
         user_id=order.prestador_id,
         amount=Decimal(str(order.provider_net)),
@@ -64,7 +129,7 @@ def apply_order_ledger(db: Session, order: ServiceOrder) -> None:
         service_order_id=order.id,
     )
     if order.referred_by_user_id and Decimal(str(order.referral_fee)) > 0:
-        credit_wallet(
+        _release_pending(
             db,
             user_id=order.referred_by_user_id,
             amount=Decimal(str(order.referral_fee)),

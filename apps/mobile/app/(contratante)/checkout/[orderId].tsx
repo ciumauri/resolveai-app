@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import { Alert, Image, Text, View } from "react-native";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { Image, Pressable, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { checkoutPix, confirmPix, getOrder, payManual, type ServiceOrder } from "@/lib/api";
 import {
+  AlertPopup,
   Card,
   Field,
   Label,
@@ -13,7 +15,78 @@ import {
   Subtitle,
   Title,
 } from "@/components/ui";
-import { brl, colors, fonts, spacing } from "@/lib/theme";
+import { brl, colors, fonts, radius, spacing } from "@/lib/theme";
+
+function PayMethodCard({
+  active,
+  title,
+  subtitle,
+  icon,
+  onPress,
+  disabled,
+}: {
+  active: boolean;
+  title: string;
+  subtitle: string;
+  icon: ComponentProps<typeof Ionicons>["name"];
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      style={({ pressed }) => [
+        {
+          flex: 1,
+          minHeight: 112,
+          borderRadius: radius.lg,
+          borderWidth: 2,
+          borderColor: active ? colors.ink : colors.borderStrong,
+          backgroundColor: active ? colors.ink : colors.white,
+          padding: spacing.md,
+          opacity: disabled ? 0.55 : pressed ? 0.92 : 1,
+          justifyContent: "space-between",
+        },
+      ]}
+    >
+      <View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 12,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: active ? "rgba(255,255,255,0.12)" : colors.cream,
+        }}
+      >
+        <Ionicons name={icon} size={22} color={active ? colors.cream : colors.ink} />
+      </View>
+      <View>
+        <Text
+          style={{
+            fontFamily: fonts.display,
+            fontSize: 16,
+            color: active ? colors.cream : colors.ink,
+            marginTop: 10,
+          }}
+        >
+          {title}
+        </Text>
+        <Text
+          style={{
+            fontFamily: fonts.body,
+            fontSize: 12,
+            color: active ? colors.cream + "B3" : colors.muted,
+            marginTop: 2,
+          }}
+        >
+          {subtitle}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
 
 /** A7 — Checkout PIX / cartão */
 export default function CheckoutScreen() {
@@ -27,12 +100,13 @@ export default function CheckoutScreen() {
   const [copy, setCopy] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [waitingPix, setWaitingPix] = useState(false);
+  const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
   const paidRef = useRef(false);
 
   useEffect(() => {
     getOrder(orderId)
       .then(setOrder)
-      .catch((e) => Alert.alert("Erro", e.message));
+      .catch((e) => setAlert({ title: "Erro", message: e.message }));
   }, [orderId]);
 
   useEffect(() => {
@@ -69,9 +143,12 @@ export default function CheckoutScreen() {
       setQr(res.qr_code_base64 || null);
       setCopy(res.qr_code || null);
       setWaitingPix(true);
-      Alert.alert("PIX gerado", "Pague no app do banco.");
+      setAlert({ title: "PIX gerado", message: "Pague no app do banco com o QR ou o código copia e cola." });
     } catch (e) {
-      Alert.alert("PIX indisponível", e instanceof Error ? e.message : "Use pagamento manual");
+      setAlert({
+        title: "PIX indisponível",
+        message: e instanceof Error ? e.message : "Use pagamento manual",
+      });
     } finally {
       setBusy(false);
     }
@@ -85,7 +162,10 @@ export default function CheckoutScreen() {
       setWaitingPix(false);
       router.replace(`/(contratante)/pedido/${o.request_id}/andamento`);
     } catch (e) {
-      Alert.alert("Ainda não pago", e instanceof Error ? e.message : "Tente de novo");
+      setAlert({
+        title: "Ainda não pago",
+        message: e instanceof Error ? e.message : "Tente de novo",
+      });
     } finally {
       setBusy(false);
     }
@@ -97,7 +177,7 @@ export default function CheckoutScreen() {
       const o = await payManual(orderId);
       router.replace(`/(contratante)/pedido/${o.request_id}/andamento`);
     } catch (e) {
-      Alert.alert("Erro", e instanceof Error ? e.message : "Falha");
+      setAlert({ title: "Erro", message: e instanceof Error ? e.message : "Falha" });
     } finally {
       setBusy(false);
     }
@@ -114,21 +194,26 @@ export default function CheckoutScreen() {
       </Card>
 
       <Card>
-        <Text style={{ fontFamily: fonts.bodySemi, color: colors.forest }}>Escrow</Text>
+        <Text style={{ fontFamily: fonts.bodySemi, color: colors.forest }}>Valor retido</Text>
         <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 6, lineHeight: 20 }}>
-          O valor fica retido na plataforma até você confirmar a conclusão do serviço.
+          O dinheiro fica guardado na plataforma até você confirmar que o serviço foi concluído.
         </Text>
       </Card>
 
-      <View style={{ flexDirection: "row", gap: 8, marginBottom: spacing.md }}>
-        <PrimaryButton
-          label="PIX"
-          variant={method === "pix" ? "ink" : "outline"}
+      <Label>Forma de pagamento</Label>
+      <View style={{ flexDirection: "row", gap: 10, marginBottom: spacing.md }}>
+        <PayMethodCard
+          active={method === "pix"}
+          title="PIX"
+          subtitle="Aprovação rápida"
+          icon="qr-code-outline"
           onPress={() => setMethod("pix")}
         />
-        <PrimaryButton
-          label="Cartão"
-          variant={method === "card" ? "ink" : "outline"}
+        <PayMethodCard
+          active={method === "card"}
+          title="Cartão"
+          subtitle="Em breve"
+          icon="card-outline"
           onPress={() => setMethod("card")}
         />
       </View>
@@ -136,8 +221,9 @@ export default function CheckoutScreen() {
       {method === "card" ? (
         <Card>
           <StatusPill label="Em breve" tone="neutral" />
-          <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 8 }}>
-            Cartão (Stripe) chega na evolução. Use PIX ou pagamento manual no sandbox.
+          <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 8, lineHeight: 20 }}>
+            Cartão (Stripe) chega na próxima evolução. Por enquanto use PIX ou o pagamento manual no
+            sandbox.
           </Text>
         </Card>
       ) : (
@@ -204,6 +290,13 @@ export default function CheckoutScreen() {
         variant="outline"
         onPress={onManual}
         disabled={busy}
+      />
+
+      <AlertPopup
+        visible={!!alert}
+        title={alert?.title ?? ""}
+        message={alert?.message ?? ""}
+        onClose={() => setAlert(null)}
       />
     </Screen>
   );
