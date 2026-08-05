@@ -72,20 +72,22 @@ def categories(db: Session = Depends(get_db)):
 
 
 @router.get("/fees/preview", response_model=FeePreviewOut)
-def fee_preview(amount: Decimal = Query(..., gt=Decimal("0"))):
+def fee_preview(
+    amount: Decimal = Query(..., gt=Decimal("0")),
+    db: Session = Depends(get_db),
+):
+    from app.services.ledger_settings_service import get_split_percents
+
     gross = Decimal(str(amount)).quantize(Decimal("0.01"))
-    split = split_service_gross(
-        gross,
-        Decimal(str(settings.platform_fee_percent)),
-        Decimal(str(settings.referral_fee_percent)),
-    )
+    platform_pct, referral_pct = get_split_percents(db)
+    split = split_service_gross(gross, platform_pct, referral_pct)
     return FeePreviewOut(
         gross=gross,
         platform_fee=split.platform,
         referral_fee=split.referral,
         provider_net=split.provider,
-        platform_fee_percent=Decimal(str(settings.platform_fee_percent)),
-        referral_fee_percent=Decimal(str(settings.referral_fee_percent)),
+        platform_fee_percent=platform_pct,
+        referral_fee_percent=referral_pct,
     )
 
 

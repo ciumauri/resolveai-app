@@ -7,13 +7,13 @@ from decimal import Decimal
 from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.core.time_br import month_bounds
 from app.models.service_order import ServiceOrder, ServiceOrderPaymentStatus
 from app.models.service_quote import ServiceQuote
 from app.models.service_request import ServiceRequest, ServiceRequestStatus
 from app.models.user import User, UserRole
 from app.models.withdrawal_request import WithdrawalRequest, WithdrawalRequestStatus
+from app.services.ledger_settings_service import get_split_percents
 
 
 def _paid_in_period(start, end):
@@ -32,8 +32,7 @@ def finance_summary(
     year: int | None = None,
     month: int | None = None,
 ) -> dict:
-    fee = Decimal(str(settings.platform_fee_percent))
-    referral = Decimal(str(settings.referral_fee_percent))
+    fee, referral = get_split_percents(db)
     start, end, y, m = month_bounds(year, month)
 
     rows = db.execute(

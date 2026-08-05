@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react"
 import { PanelSurface, PanelTopBar, StatusPill } from "@/components/panel-shell"
 import {
+  adminGetLedgerSettings,
   adminGetMercadoPago,
   adminGetPaymentRouting,
   adminGetStripe,
   adminListWebhooks,
+  adminPutLedgerSettings,
   adminPutMercadoPago,
   adminPutPaymentRouting,
   adminPutStripe,
@@ -25,6 +27,9 @@ export default function AdminGatewaysPage() {
   const [mpToken, setMpToken] = useState("")
   const [pixProvider, setPixProvider] = useState("mercado_pago")
   const [cardProvider, setCardProvider] = useState("stripe")
+  const [platformFee, setPlatformFee] = useState("10")
+  const [referralFee, setReferralFee] = useState("10")
+  const [providerNet, setProviderNet] = useState("80")
   const [meta, setMeta] = useState({ stripeSecret: false, mpToken: false })
   const [webhooks, setWebhooks] = useState<
     Awaited<ReturnType<typeof adminListWebhooks>>["items"]
@@ -36,9 +41,10 @@ export default function AdminGatewaysPage() {
       adminGetStripe(),
       adminGetMercadoPago(),
       adminGetPaymentRouting(),
+      adminGetLedgerSettings(),
       adminListWebhooks({ limit: 40 }).catch(() => ({ items: [], total: 0 })),
     ])
-      .then(([s, m, r, wh]) => {
+      .then(([s, m, r, ledger, wh]) => {
         setStripeMode(s.stripe_mode || "test")
         setStripePub(
           (s.stripe_mode === "live"
@@ -62,6 +68,9 @@ export default function AdminGatewaysPage() {
         }))
         setPixProvider(r.pix_provider)
         setCardProvider(r.card_provider)
+        setPlatformFee(String(ledger.platform_fee_percent))
+        setReferralFee(String(ledger.referral_fee_percent))
+        setProviderNet(String(ledger.provider_net_percent))
         setWebhooks(wh.items)
         setWebhookTotal(wh.total)
       })
@@ -71,8 +80,8 @@ export default function AdminGatewaysPage() {
   return (
     <>
       <PanelTopBar
-        title="Gateways"
-        subtitle="Credenciais e roteamento de PIX / cartão"
+        title="Pagamentos"
+        subtitle="Roteamento por método · constantes do ledger"
         actions={
           <>
             <StatusPill label={meta.mpToken ? "MP · online" : "MP · off"} tone={meta.mpToken ? "ok" : "off"} />
@@ -142,6 +151,75 @@ export default function AdminGatewaysPage() {
             }}
           >
             Salvar roteamento
+          </Button>
+        </PanelSurface>
+
+        <PanelSurface className="space-y-4 bg-ink p-5 text-cream">
+          <div>
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand">
+              Constantes do ledger
+            </p>
+            <p className="text-xs text-cream/55">
+              Alterar afeta só pedidos futuros. Cada ServiceOrder congela seus três valores.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label className="text-cream/70">PLATFORM_FEE_PERCENT</Label>
+              <Input
+                type="number"
+                min={0}
+                max={100}
+                step="0.01"
+                value={platformFee}
+                onChange={(e) => {
+                  setPlatformFee(e.target.value)
+                  const p = Number(e.target.value) || 0
+                  const r = Number(referralFee) || 0
+                  setProviderNet(String(Math.max(0, +(100 - p - r).toFixed(2))))
+                }}
+                className="border-cream/20 bg-[#2A2622] text-cream"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-cream/70">REFERRAL_FEE_PERCENT</Label>
+              <Input
+                type="number"
+                min={0}
+                max={100}
+                step="0.01"
+                value={referralFee}
+                onChange={(e) => {
+                  setReferralFee(e.target.value)
+                  const r = Number(e.target.value) || 0
+                  const p = Number(platformFee) || 0
+                  setProviderNet(String(Math.max(0, +(100 - p - r).toFixed(2))))
+                }}
+                className="border-cream/20 bg-[#2A2622] text-cream"
+              />
+            </div>
+          </div>
+          <p className="rounded-lg border border-cream/15 bg-[#2A2622] px-3 py-2 text-sm text-cream/80">
+            Prestador (residual): <strong className="text-cream">{providerNet}%</strong>
+          </p>
+          <Button
+            className="bg-brand text-white hover:bg-brand-hover"
+            onClick={async () => {
+              try {
+                const saved = await adminPutLedgerSettings({
+                  platform_fee_percent: Number(platformFee),
+                  referral_fee_percent: Number(referralFee),
+                })
+                setPlatformFee(String(saved.platform_fee_percent))
+                setReferralFee(String(saved.referral_fee_percent))
+                setProviderNet(String(saved.provider_net_percent))
+                toast.success("Ledger salvo")
+              } catch (e) {
+                toast.error("Erro", { description: e instanceof Error ? e.message : "Falha" })
+              }
+            }}
+          >
+            Salvar constantes
           </Button>
         </PanelSurface>
 
@@ -234,7 +312,7 @@ export default function AdminGatewaysPage() {
           )}
         </PanelSurface>
 
-        <PanelSurface className="space-y-4 p-5">
+        <PanelSurface className="flex h-full flex-col space-y-4 p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-lg font-extrabold">Stripe</h2>
             <StatusPill
@@ -242,38 +320,40 @@ export default function AdminGatewaysPage() {
               tone={meta.stripeSecret ? "ok" : "off"}
             />
           </div>
-          <div className="space-y-2">
-            <Label>Modo</Label>
-            <select
-              className="flex h-10 w-full rounded-md border border-[#D4CDC2] bg-white px-3 text-sm"
-              value={stripeMode}
-              onChange={(e) => setStripeMode(e.target.value)}
-            >
-              <option value="test">test</option>
-              <option value="live">live</option>
-            </select>
-          </div>
-          <div className="space-y-2">
-            <Label>Publishable key</Label>
-            <Input
-              value={stripePub}
-              onChange={(e) => setStripePub(e.target.value)}
-              className="border-[#D4CDC2] bg-white"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label>Secret (deixe vazio para manter)</Label>
-            <Input
-              type="password"
-              value={stripeSecret}
-              onChange={(e) => setStripeSecret(e.target.value)}
-              placeholder="sk_…"
-              className="border-[#D4CDC2] bg-white"
-            />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label>Modo</Label>
+              <select
+                className="flex h-10 w-full rounded-md border border-[#D4CDC2] bg-white px-3 text-sm"
+                value={stripeMode}
+                onChange={(e) => setStripeMode(e.target.value)}
+              >
+                <option value="test">test</option>
+                <option value="live">live</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label>Publishable key</Label>
+              <Input
+                value={stripePub}
+                onChange={(e) => setStripePub(e.target.value)}
+                className="border-[#D4CDC2] bg-white"
+              />
+            </div>
+            <div className="space-y-2 sm:col-span-2">
+              <Label>Secret (deixe vazio para manter)</Label>
+              <Input
+                type="password"
+                value={stripeSecret}
+                onChange={(e) => setStripeSecret(e.target.value)}
+                placeholder="sk_…"
+                className="border-[#D4CDC2] bg-white"
+              />
+            </div>
           </div>
           <Button
             variant="outline"
-            className="border-ink bg-white"
+            className="mt-auto border-ink bg-white"
             onClick={async () => {
               try {
                 const body: Record<string, unknown> = { stripe_mode: stripeMode }
@@ -296,7 +376,7 @@ export default function AdminGatewaysPage() {
           </Button>
         </PanelSurface>
 
-        <PanelSurface className="space-y-4 p-5 lg:col-span-2">
+        <PanelSurface className="flex h-full flex-col space-y-4 p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-lg font-extrabold">Mercado Pago</h2>
             <StatusPill
@@ -304,7 +384,7 @@ export default function AdminGatewaysPage() {
               tone={meta.mpToken ? "ok" : "off"}
             />
           </div>
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>Modo</Label>
               <select
@@ -316,7 +396,7 @@ export default function AdminGatewaysPage() {
                 <option value="production">production</option>
               </select>
             </div>
-            <div className="space-y-2 md:col-span-2">
+            <div className="space-y-2">
               <Label>Public key</Label>
               <Input
                 value={mpPub}
@@ -324,7 +404,7 @@ export default function AdminGatewaysPage() {
                 className="border-[#D4CDC2] bg-white"
               />
             </div>
-            <div className="space-y-2 md:col-span-3">
+            <div className="space-y-2 sm:col-span-2">
               <Label>Access token (deixe vazio para manter)</Label>
               <Input
                 type="password"
@@ -337,7 +417,7 @@ export default function AdminGatewaysPage() {
           </div>
           <Button
             variant="outline"
-            className="border-ink bg-white"
+            className="mt-auto border-ink bg-white"
             onClick={async () => {
               try {
                 const body: Record<string, unknown> = { mp_mode: mpMode }

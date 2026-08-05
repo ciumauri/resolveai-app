@@ -367,6 +367,17 @@ export const adminPutPaymentRouting = (body: {
   card_provider?: string
 }) => api("/api/admin/payment-routing", { method: "PUT", body: JSON.stringify(body) })
 
+export const adminGetLedgerSettings = () =>
+  api<{
+    platform_fee_percent: number | string
+    referral_fee_percent: number | string
+    provider_net_percent: number | string
+  }>("/api/admin/ledger-settings")
+export const adminPutLedgerSettings = (body: {
+  platform_fee_percent?: number
+  referral_fee_percent?: number
+}) => api("/api/admin/ledger-settings", { method: "PUT", body: JSON.stringify(body) })
+
 export const adminGetPrestadorCategories = (userId: string) =>
   api<string[]>(`/api/admin/users/${userId}/categories`)
 export const adminPutPrestadorCategories = (userId: string, category_ids: string[]) =>

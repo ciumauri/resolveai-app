@@ -10,6 +10,7 @@ from app.models.wallet import Wallet, WalletTransaction, TransactionType
 from app.models.platform_stripe_settings import PlatformStripeSettings
 from app.models.platform_mercado_pago_settings import PlatformMercadoPagoSettings
 from app.models.platform_payment_routing import PlatformPaymentRouting
+from app.models.platform_ledger_settings import PlatformLedgerSettings
 from app.models.withdrawal_request import WithdrawalRequest, WithdrawalRequestStatus
 from app.models.prestador_category import PrestadorCategory
 from app.models.service_request_notification import ServiceRequestNotification
@@ -36,6 +37,7 @@ __all__ = [
     "PlatformStripeSettings",
     "PlatformMercadoPagoSettings",
     "PlatformPaymentRouting",
+    "PlatformLedgerSettings",
     "WithdrawalRequest",
     "WithdrawalRequestStatus",
     "PrestadorCategory",

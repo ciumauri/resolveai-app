@@ -24,6 +24,11 @@ from app.schemas.admin_mercado_pago import (
 )
 from app.schemas.payment_routing import AdminPaymentRoutingResponse, AdminPaymentRoutingUpdate
 from app.schemas.services import AdminCategoryOut, AdminCityOut, CityOut, ServiceCategoryOut
+from app.services.ledger_settings_service import (
+    LedgerSettingsResponse,
+    LedgerSettingsService,
+    LedgerSettingsUpdate,
+)
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -181,6 +186,23 @@ def update_payment_routing(
     db: Session = Depends(get_db),
 ):
     return PaymentRoutingService(db).update(data)
+
+
+@router.get("/ledger-settings", response_model=LedgerSettingsResponse)
+def get_ledger_settings(
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    return LedgerSettingsService(db).get_response()
+
+
+@router.put("/ledger-settings", response_model=LedgerSettingsResponse)
+def update_ledger_settings(
+    data: LedgerSettingsUpdate,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    return LedgerSettingsService(db).update(data)
 
 
 # --- Catálogo (cidades / categorias) ---

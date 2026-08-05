@@ -9,13 +9,13 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
-from app.core.config import settings
 from app.models.service_order import ServiceOrder, ServiceOrderPaymentStatus
 from app.models.service_quote import ServiceQuote, ServiceQuoteStatus
 from app.models.service_request import ServiceRequest, ServiceRequestStatus, ServiceUrgency
 from app.models.user import User, UserRole
 from app.services.catalog_service import get_category, get_city
 from app.services import matching_service
+from app.services.ledger_settings_service import get_split_percents
 from app.services.platform_fee import split_service_gross
 
 
@@ -217,11 +217,8 @@ def accept_quote(db: Session, contratante: User, request_id: UUID, quote_id: UUI
     req.status = ServiceRequestStatus.AWAITING_PAYMENT.value
 
     gross = Decimal(str(quote.amount))
-    split = split_service_gross(
-        gross,
-        Decimal(str(settings.platform_fee_percent)),
-        Decimal(str(settings.referral_fee_percent)),
-    )
+    platform_pct, referral_pct = get_split_percents(db)
+    split = split_service_gross(gross, platform_pct, referral_pct)
 
     order = ServiceOrder(
         request_id=req.id,
