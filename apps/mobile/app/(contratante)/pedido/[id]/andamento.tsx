@@ -18,7 +18,7 @@ import {
   Subtitle,
   Title,
 } from "@/components/ui";
-import { brl, colors, fonts, spacing } from "@/lib/theme";
+import { brl, colors, fonts, requestStatusLabel, spacing } from "@/lib/theme";
 
 /** A8 — Em andamento */
 export default function AndamentoScreen() {
@@ -90,7 +90,7 @@ export default function AndamentoScreen() {
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
         <Title style={{ marginBottom: 0 }}>Pedido #{short}</Title>
         <StatusPill
-          label={paid ? (done ? "Concluído" : "Pago") : req.status}
+          label={paid ? (done ? "Concluído" : "Pago") : requestStatusLabel(req.status)}
           tone={paid ? "ok" : "hot"}
         />
       </View>

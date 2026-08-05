@@ -27,6 +27,17 @@ const URGENCY: Record<string, string> = {
   FLEX: "Sem pressa",
 }
 
+const STATUS_LABEL: Record<string, string> = {
+  OPEN: "Aberto",
+  QUOTED: "Com orçamentos",
+  ACCEPTED: "Aceito",
+  AWAITING_PAYMENT: "Aguardando pagamento",
+  PAID: "Pago",
+  IN_PROGRESS: "Aguardando confirmação",
+  DONE: "Concluído",
+  CANCELED: "Cancelado",
+}
+
 export default function AdminDemandasPage() {
   const [items, setItems] = useState<Awaited<ReturnType<typeof adminListRequests>>["items"]>([])
   const [total, setTotal] = useState(0)
@@ -148,7 +159,7 @@ export default function AdminDemandasPage() {
                 </td>
                 <td className="px-5 py-4">
                   <span className="inline-flex rounded-full bg-[#F2EEE7] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-ink">
-                    {d.status}
+                    {STATUS_LABEL[d.status] || d.status}
                   </span>
                 </td>
                 <td className="px-5 py-4 tabular-nums text-[#57504A]">

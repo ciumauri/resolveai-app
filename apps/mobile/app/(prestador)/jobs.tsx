@@ -11,7 +11,7 @@ import {
   Subtitle,
   Title,
 } from "@/components/ui";
-import { brl, colors, fonts } from "@/lib/theme";
+import { brl, colors, fonts, paymentStatusLabel, paymentStatusTone } from "@/lib/theme";
 
 /** Meus jobs — aceitos / pagos (não o feed aberto) */
 export default function JobsScreen() {
@@ -48,10 +48,9 @@ export default function JobsScreen() {
                   {j.title || "Serviço"}
                 </Text>
                 <StatusPill
-                  label={j.payment_status}
-                  tone={j.payment_status === "PAID" ? "ok" : "hot"}
-                />
-              </View>
+                  label={paymentStatusLabel(j.payment_status)}
+                  tone={paymentStatusTone(j.payment_status)}
+                />              </View>
               <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 6 }}>
                 {j.neighborhood || j.address_text || "—"}
               </Text>

@@ -14,7 +14,7 @@ import {
   Subtitle,
   Title,
 } from "@/components/ui";
-import { brl, colors, fonts, spacing } from "@/lib/theme";
+import { brl, colors, fonts, spacing, withdrawalStatusLabel } from "@/lib/theme";
 
 /** B6 — Carteira · saque PIX */
 export default function CarteiraScreen() {
@@ -103,7 +103,7 @@ export default function CarteiraScreen() {
           <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
             <Text style={{ fontFamily: fonts.display, fontSize: 16 }}>{brl(w.amount_brl)}</Text>
             <StatusPill
-              label={w.status}
+              label={withdrawalStatusLabel(w.status)}
               tone={w.status === "PAID" ? "ok" : w.status === "REJECTED" ? "warn" : "neutral"}
             />
           </View>

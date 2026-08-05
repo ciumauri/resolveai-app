@@ -53,3 +53,106 @@ export function urgencyLabel(u?: string) {
   if (v === "THIS_WEEK") return "Esta semana";
   return "Sem pressa";
 }
+
+/** Status da solicitação — legível para usuário final */
+export function requestStatusLabel(status?: string | null) {
+  switch ((status || "").toUpperCase()) {
+    case "OPEN":
+      return "Aberto";
+    case "QUOTED":
+      return "Com orçamentos";
+    case "ACCEPTED":
+      return "Aceito";
+    case "AWAITING_PAYMENT":
+      return "Aguardando pagamento";
+    case "PAID":
+      return "Pago";
+    case "IN_PROGRESS":
+      return "Aguardando confirmação";
+    case "DONE":
+      return "Concluído";
+    case "CANCELED":
+      return "Cancelado";
+    default:
+      return status || "—";
+  }
+}
+
+export function requestStatusTone(
+  status?: string | null
+): "brand" | "ok" | "hot" | "warn" | "neutral" {
+  switch ((status || "").toUpperCase()) {
+    case "DONE":
+      return "ok";
+    case "PAID":
+    case "IN_PROGRESS":
+      return "brand";
+    case "AWAITING_PAYMENT":
+    case "QUOTED":
+      return "hot";
+    case "CANCELED":
+      return "warn";
+    default:
+      return "neutral";
+  }
+}
+
+/** Status do pagamento do pedido */
+export function paymentStatusLabel(status?: string | null) {
+  switch ((status || "").toUpperCase()) {
+    case "PENDING":
+      return "Aguardando pagamento";
+    case "PAID":
+      return "Pago";
+    case "CANCELED":
+      return "Cancelado";
+    case "REFUNDED":
+      return "Estornado";
+    default:
+      return status || "—";
+  }
+}
+
+export function paymentStatusTone(
+  status?: string | null
+): "brand" | "ok" | "hot" | "warn" | "neutral" {
+  switch ((status || "").toUpperCase()) {
+    case "PAID":
+      return "ok";
+    case "PENDING":
+      return "hot";
+    case "CANCELED":
+    case "REFUNDED":
+      return "warn";
+    default:
+      return "neutral";
+  }
+}
+
+/** Status de orçamento */
+export function quoteStatusLabel(status?: string | null) {
+  switch ((status || "").toUpperCase()) {
+    case "PENDING":
+      return "Novo";
+    case "ACCEPTED":
+      return "Aceito";
+    case "REJECTED":
+      return "Recusado";
+    default:
+      return status || "—";
+  }
+}
+
+/** Status de saque */
+export function withdrawalStatusLabel(status?: string | null) {
+  switch ((status || "").toUpperCase()) {
+    case "PENDING":
+      return "Em análise";
+    case "PAID":
+      return "Pago";
+    case "REJECTED":
+      return "Recusado";
+    default:
+      return status || "—";
+  }
+}

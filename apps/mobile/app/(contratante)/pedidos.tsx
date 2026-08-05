@@ -11,13 +11,13 @@ import {
   Subtitle,
   Title,
 } from "@/components/ui";
-import { colors, fonts, urgencyLabel } from "@/lib/theme";
+import { colors, fonts, requestStatusLabel, requestStatusTone, urgencyLabel } from "@/lib/theme";
 
 function openPath(r: ServiceRequest) {
-  if (r.status === "PAID" || r.status === "DONE") {
+  if (r.status === "DONE") {
     return `/(contratante)/pedido/${r.id}/recibo`;
   }
-  if (r.status === "IN_PROGRESS" || r.status === "AWAITING_PAYMENT") {
+  if (r.status === "PAID" || r.status === "IN_PROGRESS" || r.status === "AWAITING_PAYMENT") {
     return `/(contratante)/pedido/${r.id}/andamento`;
   }
   if ((r.quotes_count || 0) > 0 || r.status === "QUOTED") {
@@ -74,7 +74,7 @@ export default function PedidosScreen() {
                 <Text style={{ fontFamily: fonts.display, fontSize: 16, color: colors.ink, flex: 1 }}>
                   {r.title || r.category_name}
                 </Text>
-                <StatusPill label={r.status} tone="neutral" />
+                <StatusPill label={requestStatusLabel(r.status)} tone={requestStatusTone(r.status)} />
               </View>
               <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 6 }}>
                 {r.neighborhood || "—"} · {urgencyLabel(r.urgency)}

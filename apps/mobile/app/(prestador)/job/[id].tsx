@@ -18,7 +18,7 @@ import {
   Subtitle,
   Title,
 } from "@/components/ui";
-import { brl, colors, fonts, spacing } from "@/lib/theme";
+import { brl, colors, fonts, paymentStatusLabel, paymentStatusTone, requestStatusLabel, spacing } from "@/lib/theme";
 
 /** B5 — Job em execução */
 export default function JobDetailScreen() {
@@ -74,7 +74,7 @@ export default function JobDetailScreen() {
     <Screen scroll>
       <Title>{req.title || req.category_name || "Job"}</Title>
       <Subtitle>
-        {req.city_name} · {req.status}
+        {req.city_name} · {requestStatusLabel(req.status)}
       </Subtitle>
 
       {paid ? (
@@ -103,7 +103,10 @@ export default function JobDetailScreen() {
         </Card>
       ) : order ? (
         <Card>
-          <StatusPill label={order.payment_status} tone="hot" />
+          <StatusPill
+            label={paymentStatusLabel(order.payment_status)}
+            tone={paymentStatusTone(order.payment_status)}
+          />
           <Text style={{ fontFamily: fonts.body, marginTop: 8 }}>
             Aguardando pagamento do contratante.
           </Text>

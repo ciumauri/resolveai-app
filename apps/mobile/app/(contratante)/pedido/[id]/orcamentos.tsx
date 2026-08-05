@@ -17,7 +17,7 @@ import {
   Subtitle,
   Title,
 } from "@/components/ui";
-import { brl, colors, fonts, spacing } from "@/lib/theme";
+import { brl, colors, fonts, quoteStatusLabel, spacing } from "@/lib/theme";
 
 /** A5 — Orçamentos recebidos */
 export default function OrcamentosScreen() {
@@ -70,7 +70,7 @@ export default function OrcamentosScreen() {
               {q.prestador_email || "Prestador"}
             </Text>
             <StatusPill
-              label={q.status === "ACCEPTED" ? "Aceito" : q.status === "PENDING" ? "Novo" : q.status}
+              label={quoteStatusLabel(q.status)}
               tone={q.status === "ACCEPTED" ? "ok" : "brand"}
             />
           </View>

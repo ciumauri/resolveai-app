@@ -20,7 +20,7 @@ import {
   Subtitle,
   Title,
 } from "@/components/ui";
-import { colors, fonts, spacing } from "@/lib/theme";
+import { colors, fonts, requestStatusLabel, spacing } from "@/lib/theme";
 
 /** A2 — Home · categorias */
 export default function ContratanteHome() {
@@ -84,7 +84,7 @@ export default function ContratanteHome() {
               {ongoing.title || ongoing.category_name || "Seu pedido"}
             </Text>
             <Text style={{ color: colors.cream + "A6", marginTop: 4, fontFamily: fonts.body }}>
-              {ongoing.quotes_count || 0} orçamentos · {ongoing.status}
+              {ongoing.quotes_count || 0} orçamentos · {requestStatusLabel(ongoing.status)}
             </Text>
           </Card>
         </Pressable>
