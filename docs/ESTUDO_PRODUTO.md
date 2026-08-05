@@ -1,6 +1,10 @@
 # Estudo de produto — resolveai-app
 
-Documento de Fase 0. Define identidade, reaproveitamento técnico a partir do Registraaê (`photo-events-platform`), domínio de negócio, modelo financeiro, ERD e roadmap.
+> **Histórico Fase 0.** A fonte de verdade atual é [`PRODUTO.md`](./PRODUTO.md).  
+> Matriz de telas: [`TELAS_E_FLUXOS.md`](./TELAS_E_FLUXOS.md) · Roadmap: [`ROADMAP_PRODUTO_FINAL.md`](./ROADMAP_PRODUTO_FINAL.md).  
+> Regras atualizadas: gerente da cidade obrigatório; fatia de indicação **10% gerente** ou **5%+5% prestador+gerente**; aceite visual = hi-fi **47** telas.
+
+Documento de Fase 0. Define identidade, reaproveitamento técnico a partir do Registraaê (`photo-events-platform`), domínio de negócio, modelo financeiro, ERD e roadmap inicial.
 
 **Regra:** o Registraaê continua produto separado. Este repositório é o produto **resolveai-app**.
 
@@ -39,13 +43,14 @@ O que se herda é o **esqueleto de plataforma**: auth, pagamentos MP/Stripe, Doc
 
 ## 3. Premissas de negócio
 
-1. **Cadastro por indicação (código):** obrigatório para **prestador**. Código pode ser de outro **PRESTADOR** ou de um **GERENTE**. Contratante cadastra-se livremente (sem código).
-2. **Indicador ≠ só gerente:** quem tem `ReferralCode` (PRESTADOR ou GERENTE) “possui” os prestadores indicados e recebe **10% vitalício** sobre cada serviço **pago** desses prestadores.
-3. **GERENTE = elevação de privilégio:** além de indicar (e poder prestar), tem acesso exclusivo ao painel web `/gerente` (C1–C4). Não é um papel “só indica”.
-4. Split fixo: `V` pago pelo contratante → 10% plataforma + 10% indicador + 80% prestador.
-5. Prestador sem indicador: **não permitido** no MVP (cadastro bloqueado sem código válido). Gerente criado pelo admin pode prestar sem `referred_by` (os 10% de indicação dessa OS ficam com a plataforma).
-6. Multi-cidade: modelo `City` com flag `active`; seed inicial só Foz do Iguaçu.
-7. Mobile: Expo / React Native, mesma API do web. CONTRATANTE e quem presta (PRESTADOR/GERENTE) usam o app; web = GERENTE + ADMIN.
+> **Atualizado:** regras vigentes em [`PRODUTO.md`](./PRODUTO.md) (gerente da cidade obrigatório; split de indicação 10% ou 5%+5%).
+
+1. **Cadastro por indicação (código):** obrigatório para **prestador**. Código pode ser de outro **PRESTADOR** ou de um **GERENTE**. Contratante cadastra-se livremente (sem código), mas fica ligado ao **gerente da cidade**.
+2. **Fatia de indicação = 10% do bruto:** se o gerente indicou → gerente **10%**; se um prestador indicou → indicador **5%** + gerente da cidade **5%**. Plataforma 10% + executor 80%.
+3. **GERENTE = operador da praça:** um por cidade; painel web `/gerente`; pode prestar no app B.
+4. Prestador sem indicador: **não permitido** (código válido obrigatório). Gerente criado pelo admin presta sem `referred_by` de prestador; a fatia de indicação vai integral ao gerente da cidade / plataforma conforme regra em PRODUTO.md.
+5. Multi-cidade: modelo `City` com flag `active`; seed inicial só Foz do Iguaçu.
+6. Mobile: Expo / React Native. CONTRATANTE e quem presta usam o app; web = GERENTE + ADMIN.
 
 ---
 
@@ -118,7 +123,7 @@ O que se herda é o **esqueleto de plataforma**: auth, pagamentos MP/Stripe, Doc
 - Fluxo solicitação → orçamento/aceite → execução → pagamento
 - Painel do gerente (indicados, comissões)
 - App mobile Expo
-- (fase posterior) chat, avaliação, disputa, agenda
+- Chat, disputa, agenda, KYC (produto final — ver [`ROADMAP_PRODUTO_FINAL.md`](./ROADMAP_PRODUTO_FINAL.md); avaliação já entregue)
 
 ---
 
@@ -126,14 +131,14 @@ O que se herda é o **esqueleto de plataforma**: auth, pagamentos MP/Stripe, Doc
 
 Um usuário tem **um `role` principal**. Capacidades acumuláveis são derivadas do role (não multi-role real no MVP).
 
-| Role | Solicitar / pagar | Atender (matching, 80%) | Código + 10% indicação | Superfície |
-|------|-------------------|-------------------------|------------------------|------------|
+| Role | Solicitar / pagar | Atender (matching, 80%) | Código de indicação | Superfície |
+|------|-------------------|-------------------------|---------------------|------------|
 | **CONTRATANTE** | sim (mobile A) | não | não | só mobile A |
-| **PRESTADOR** | não | sim (mobile B) | sim | mobile B (+ convite) |
-| **GERENTE** | não | sim (mobile B) | sim | **web `/gerente`** + mobile B |
+| **PRESTADOR** | não | sim (mobile B) | sim (5% se indicar) | mobile B (+ convite) |
+| **GERENTE** | não | sim (mobile B) | sim (10% direto ou 5% se prestador indicou) | **web `/gerente`** + mobile B |
 | **ADMIN** | ops | ops | ops | web `/admin` |
 
-**Glossário:** *indicador* = dono do `ReferralCode` / destino de `referred_by_user_id` (PRESTADOR ou GERENTE). *GERENTE* = elevação que libera o painel gerencial web; não é sinônimo exclusivo de indicador.
+**Glossário:** *gerente da cidade* = operador da praça (sempre 5% ou 10% na fatia). *Indicador prestador* = dono do código quando não é o gerente (recebe 5%). Regras completas em [`PRODUTO.md`](./PRODUTO.md).
 
 ### Regras de ouro
 
@@ -269,21 +274,23 @@ WithdrawalRequest
 ## 10. Fluxo operacional MVP (web)
 
 1. Contratante escolhe cidade (Foz) + categoria + descreve o serviço (+ anexos opcionais).
-2. Prestadores ativos na cidade veem a demanda.
-3. Prestador aceita valor fechado ou envia orçamento.
-4. Contratante confirma → checkout (PIX/cartão) → `ServiceOrder` PAID → ledger.
-5. Prestador executa → marca concluído → elegível a saque (regra admin).
-6. Gerente vê comissões e saldo; solicita saque PIX.
+2. Prestadores ativos na cidade veem a demanda (matching broadcast).
+3. Prestador envia orçamento; contratante compara e aceita.
+4. Checkout (PIX/cartão) → `ServiceOrder` PAID → valores em **pendente** (retido).
+5. Prestador sinaliza execução; **cliente confirma conclusão** → libera ledger (80% + fatia de indicação 10% ou 5%+5%).
+6. Gerente da cidade recebe sempre 5% ou 10%; solicita saque PIX (aprovação admin).
+
+Regra completa de split: [`PRODUTO.md`](./PRODUTO.md).
 
 ---
 
 ## 11. Superfícies de produto
 
-| Superfície | Origem | Escopo MVP |
-|------------|--------|------------|
-| **Web gestão** | Fork seletivo Next.js | Admin, gerente, prestador, contratante |
+| Superfície | Origem | Escopo |
+|------------|--------|--------|
+| **Web gestão** | Fork seletivo Next.js | **Só GERENTE + ADMIN** |
 | **API** | Fork seletivo FastAPI | Contratos REST estáveis para web e mobile |
-| **App mobile** | Expo (novo) | Contratante + prestador (pedidos, status, pagamento) |
+| **App mobile** | Expo | CONTRATANTE (A) + PRESTADOR/GERENTE quando presta (B) |
 
 API-first desde o skeleton evita retrabalho quando o app entrar.
 
@@ -348,13 +355,13 @@ Não desenvolver em cima do repositório do Registraaê em produção.
 | **0a** | Repo `resolveai-app` criado | ✅ |
 | **0b** | Este estudo (`docs/ESTUDO_PRODUTO.md`) | ✅ |
 | **1** | Skeleton + strip + rebrand | ✅ |
-| **2** | Domínio + pagamento + split | ✅ MVP (pay-manual + ledger 10/10/80); PIX PSP na evolução |
-| **3** | Painéis web (MVP) | ✅ Shell admin/gerente; D1–D5 + C1–C4 + carteira; web só GERENTE/ADMIN |
-| **3b** | Painéis v2 | Gaps de produto (§8 item 5) + fidelidade ao hi-fi C1–C4/D1–D5 — ver [PAINEIS_ROADMAP.md](./PAINEIS_ROADMAP.md) |
-| **4** | Mobile Expo | Fluxos A/B no app (em paralelo à 3b) |
-| **5** | Multi-cidade | Ativar segunda cidade sem redeploy de schema |
+| **2** | Domínio + pagamento + split | ✅ MVP (pay-manual + ledger); PIX PSP na evolução |
+| **3** | Painéis web (MVP) | ✅ Shell admin/gerente; web só GERENTE/ADMIN |
+| **3b** | Painéis v2 | ✅ — ver [PAINEIS_ROADMAP.md](./PAINEIS_ROADMAP.md) (arquivado) |
+| **4a–4e** | Produto final 47 telas | Em curso — ver [`ROADMAP_PRODUTO_FINAL.md`](./ROADMAP_PRODUTO_FINAL.md) |
+| **5** | Multi-cidade | 2ª praça operacional |
 
-Critério visual da **3b:** telas C1–C4 e D1–D5 em [`docs/Design do projeto de matching híbrido/Resolveai App.dc.html`](./Design%20do%20projeto%20de%20matching%20híbrido/Resolveai%20App.dc.html) são aceitação de UI (não só referência opcional).
+**Aceite visual atual:** hi-fi **47** telas em [`MVP design completo e fluxos fechados/`](./MVP%20design%20completo%20e%20fluxos%20fechados/). O design de 24 telas (matching híbrido) é histórico.
 
 ---
 
@@ -369,13 +376,15 @@ Critério visual da **3b:** telas C1–C4 e D1–D5 em [`docs/Design do projeto 
 | Mobile stack | Expo / React Native |
 | Web vs mobile | Web = GERENTE/ADMIN; mobile A = CONTRATANTE; mobile B = PRESTADOR e GERENTE (quando prestam) |
 | Nome | resolveai-app |
+| Gerente da cidade | Todo usuário da praça ligado ao gerente; comissão 10% ou 5% sempre (ver PRODUTO.md) |
+| Indicação prestador | Permitida; fatia 5% + 5% gerente — nunca 30% (ver PRODUTO.md) |
 
 ---
 
 ## 17. Próximo passo imediato
 
-**Papéis acumuláveis (Opção A)** documentados e implementados: GERENTE = elevação com `/gerente`; PRESTADOR também indica; CONTRATANTE exclusivo. Próximo foco: consolidar **Fase 4** (mobile Expo — fluxos A/B, convite/rede no prestador) e **Fase 5** (multi-cidade).
+Fonte de verdade e backlog: [`PRODUTO.md`](./PRODUTO.md) + [`ROADMAP_PRODUTO_FINAL.md`](./ROADMAP_PRODUTO_FINAL.md). **Fase atual: 4a** (ledger cidade/5/5 + gaps do fluxo feliz).
 
 ---
 
-*Documento gerado na abertura do projeto resolveai-app. Fonte de análise: photo-events-platform (Registraaê). Atualizado com status pós-Fase 3b.*
+*Documento gerado na abertura do projeto resolveai-app. Fonte de análise: photo-events-platform (Registraaê). Arquivado como histórico Fase 0; regras vigentes em PRODUTO.md.*

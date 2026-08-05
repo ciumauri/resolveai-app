@@ -1,0 +1,121 @@
+# Resolveaí — produto (fonte de verdade)
+
+Documento canônico do produto. Substitui o estudo de Fase 0 para decisões atuais de negócio, superfícies e aceite visual.
+
+| Campo | Valor |
+|-------|--------|
+| Produto / repositório | **resolveai-app** |
+| Negócio | Marketplace de manutenção, construção e instalação |
+| Cidade piloto | Foz do Iguaçu |
+| Fase atual | **4a** (fechar gaps do fluxo feliz + ledger cidade/5/5) |
+| Aceite visual | [Hi-fi 47 telas](./MVP%20design%20completo%20e%20fluxos%20fechados/Resolveai%20App.dc.html) |
+
+O design de **24 telas** em [`Design do projeto de matching híbrido/`](./Design%20do%20projeto%20de%20matching%20híbrido/) é **histórico (superseded)** — não usar como aceite.
+
+---
+
+## Índice
+
+| Doc | Papel |
+|-----|--------|
+| **Este arquivo** | Regras de negócio e decisões travadas |
+| [`TELAS_E_FLUXOS.md`](./TELAS_E_FLUXOS.md) | Matriz das 47 telas ↔ código ↔ status |
+| [`ROADMAP_PRODUTO_FINAL.md`](./ROADMAP_PRODUTO_FINAL.md) | Checklist por fase (4a–4e, 5) |
+| [`ESTUDO_PRODUTO.md`](./ESTUDO_PRODUTO.md) | Histórico Fase 0 (origem Registraaê) |
+| [`PAINEIS_ROADMAP.md`](./PAINEIS_ROADMAP.md) | Arquivo Fase 3b (concluída) |
+
+---
+
+## Superfícies
+
+| Papel | Superfície |
+|-------|------------|
+| **CONTRATANTE** | App mobile A (Expo) |
+| **PRESTADOR** | App mobile B (Expo); pode indicar com código |
+| **GERENTE** | Web `/gerente` + app B quando presta; **um gerente por cidade** |
+| **ADMIN** | Web `/admin` |
+
+Web consumidor legado (`/solicitar`, etc.) não é superfície oficial.
+
+---
+
+## Gerente da cidade (obrigatório)
+
+1. Cada cidade ativa tem **um gerente responsável**.
+2. Todo usuário da cidade (contratante e prestador) fica **ligado a esse gerente** no cadastro.
+3. O gerente é o operador local da praça (rede, indicação, comissão, suporte operacional via painel).
+
+---
+
+## Split financeiro
+
+Sobre o bruto `V` pago pelo contratante:
+
+| Destino | % |
+|---------|---|
+| Plataforma | **10%** |
+| Fatia de indicação | **10%** |
+| Prestador executor | **80%** |
+
+A fatia de indicação **nunca** vira 20% extras (não existe cenário de 30% de comissão).
+
+### Distribuição da fatia de 10%
+
+| Quem indicou o prestador executor | Gerente da cidade | Prestador indicador |
+|-----------------------------------|-------------------|---------------------|
+| Código do **gerente** | **10%** | — |
+| Código de um **prestador** | **5%** | **5%** |
+
+Consequência: em todo serviço pago da praça, o gerente da cidade recebe **sempre 5% ou 10%**.
+
+### Ledger e escrow
+
+- Split é **contábil interno** (não no PSP). Saque PIX aprovado pelo admin.
+- Pagamento → valor do prestador e comissões entram em **pendente** (retido).
+- Prestador sinaliza execução; **só o cliente confirma conclusão** → libera para disponível.
+- Chamado/disputa (produto final) trava o repasse até decisão do admin.
+
+### Fora de escopo de negócio
+
+- Crédito R$ 30 de indicação ao contratante (aparece só no mock A13): **não implementar** até regra própria.
+- Split automático no PSP / Connect.
+- SMS OTP (auth oficial = e-mail/senha + Google onde existir).
+
+---
+
+## Matching
+
+Broadcast por **cidade + categoria**: pedido OPEN notifica prestadores elegíveis; orçamentos concorrentes; contratante escolhe. Ranking suave por perfil completo (produto final).
+
+---
+
+## Auth
+
+| Canal | Método |
+|-------|--------|
+| Mobile | E-mail + senha; recuperação / troca obrigatória |
+| Web painéis | E-mail + senha (+ Google OAuth onde já existir) |
+
+Telas A14–A16 do design (telefone/SMS) mapeiam para login/cadastro/completar perfil **sem SMS**.
+
+Cadastro de prestador exige **código de indicação válido** (gerente ou prestador).
+
+---
+
+## Decisões travadas
+
+| Tema | Decisão |
+|------|--------|
+| Aceite UI | Hi-fi **47** telas |
+| Auth | E-mail/senha (+ Google); sem SMS no escopo |
+| Vínculo praça | Usuário → gerente da cidade, obrigatório |
+| Indicação | Gerente e prestador podem ter código; split 10% ou 5%+5% |
+| Escrow | Liberação após confirmação do cliente |
+| PSP | Ledger interno + saque manual |
+| Multi-cidade schema | Já existe; 2ª praça operacional = Fase 5 |
+
+---
+
+## Próximo passo
+
+Ver checklist em [`ROADMAP_PRODUTO_FINAL.md`](./ROADMAP_PRODUTO_FINAL.md) — começar pela **Fase 4a**.

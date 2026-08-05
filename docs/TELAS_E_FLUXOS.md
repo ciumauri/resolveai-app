@@ -1,0 +1,119 @@
+# Telas e fluxos — matriz 47 ↔ código
+
+Aceite visual: [`MVP design completo e fluxos fechados/Resolveai App.dc.html`](./MVP%20design%20completo%20e%20fluxos%20fechados/Resolveai%20App.dc.html).
+
+Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FINAL.md`](./ROADMAP_PRODUTO_FINAL.md).
+
+| Status | Significado |
+|--------|-------------|
+| ✅ | Entregue e usável |
+| ⚠️ | Existe, incompleto vs design |
+| ❌ | Ausente |
+
+---
+
+## A · CONTRATANTE (mobile) — 16 telas
+
+| ID | Design | Rota atual | Status | Gap |
+|----|--------|------------|--------|-----|
+| A1 | Entrada | `/` | ✅ | — |
+| A2 | Home · categorias | `/(contratante)` | ✅ | — |
+| A3 | Descrever o serviço | `/(contratante)/descrever` | ⚠️ | Upload de fotos |
+| A4 | Publicado · aguardando | `/(contratante)/pedido/[id]` | ✅ | — |
+| A5 | Orçamentos recebidos | `…/orcamentos` | ⚠️ | Chat stub |
+| A6 | Perfil do prestador | `/(contratante)/prestador/[id]` | ✅ | — |
+| A7 | Checkout PIX / cartão | `/(contratante)/checkout/[orderId]` | ⚠️ | Cartão na UI (“em breve”); PIX ok |
+| A8 | Serviço em andamento | `…/andamento` | ✅ | — |
+| A9 | Recibo · split | `…/recibo` | ⚠️ | Split ainda 1 destinatário de indicação; falta 5/5 |
+| A10 | Chat com o prestador | — | ❌ | Fase 4c |
+| A11 | Meus pedidos · histórico | `/(contratante)/pedidos` | ⚠️ | Filtros Todos/Concluídos parciais |
+| A12 | Deu problema · escrow retido | — | ❌ | Fase 4d |
+| A13 | Conta do contratante | `/(contratante)/conta` | ⚠️ | Endereços/PIX; sem crédito R$ 30 (não implementar) |
+| A14 | Entrar ou criar conta | `/login`, `/cadastro` | ✅ | E-mail/senha (não SMS) |
+| A15 | Código de verificação | `/recuperar-senha` | ⚠️ | Mapeado a recuperação por e-mail, não OTP SMS |
+| A16 | Completar cadastro | `/cadastro`, `/nova-senha` | ⚠️ | Parcial; sem fluxo SMS |
+
+---
+
+## B · PRESTADOR (mobile) — 13 telas
+
+| ID | Design | Rota atual | Status | Gap |
+|----|--------|------------|--------|-----|
+| B1 | Código de indicação | `/prestador-codigo` | ✅ | Copy: gerente **ou** prestador |
+| B2 | Código inválido | `/prestador-codigo` | ✅ | — |
+| B3 | Demandas na cidade | `/(prestador)` | ✅ | — |
+| B4 | Enviar orçamento · split | `/(prestador)/orcar/[id]` | ⚠️ | Preview ainda 10/10/80 simples; chat stub |
+| B5 | Job em execução | `/(prestador)/job/[id]` | ⚠️ | Fotos antes/depois stub |
+| B6 | Carteira · saque PIX | `/(prestador)/carteira` | ✅ | — |
+| B7 | Documentos · 2/4 | — | ❌ | Fase 4b KYC |
+| B8 | Categorias e área · 3/4 | — | ❌ | Fase 4b |
+| B9 | Chave PIX · 4/4 | — | ❌ | Fase 4b (PIX já no perfil genérico) |
+| B10 | Em análise · acesso limitado | — | ❌ | Fase 4b gate orçar |
+| B11 | Meus jobs · agenda | `/(prestador)/jobs` | ⚠️ | Lista ok; sem Abas Agendados/Orçados do design |
+| B12 | Chat · a caminho | — | ❌ | Fase 4c |
+| B13 | Meu perfil · visão cliente | `/(prestador)/conta` | ⚠️ | Conta básica; falta editar bio/fotos/ranking |
+
+---
+
+## C · GERENTE (web) — 9 telas
+
+| ID | Design | Rota atual | Status | Gap |
+|----|--------|------------|--------|-----|
+| C1 | Visão geral | `/gerente` | ✅ | — |
+| C2 | Meus indicados | `/gerente/indicados` | ✅ | — |
+| C3 | Comissões · extrato | `/gerente/comissoes` | ⚠️ | Ajustar após ledger 5/5 |
+| C4 | Convidar prestador | `/gerente/convidar` | ✅ | Nav lateral: copiar link |
+| C5 | Carteira e saque | `/gerente/carteira` | ✅ | — |
+| C6 | Detalhe do indicado | — | ⚠️/❌ | Sem rota dedicada; Fase 4e |
+| C7 | Entrar no painel | `/login` | ✅ | Auth web compartilhado |
+| C8 | Recuperar senha | `/recuperar-senha` | ✅ | — |
+| C9 | Criar nova senha | `/redefinir-senha`, `/nova-senha` | ✅ | — |
+
+---
+
+## D · ADMIN (web) — 9 telas
+
+| ID | Design | Rota atual | Status | Gap |
+|----|--------|------------|--------|-----|
+| D1 | Dashboard operacional | `/admin` | ✅ | — |
+| D2 | Saques · aprovação | `/admin/saques` | ✅ | — |
+| D3 | Cidades · expansão | `/admin/cidades` | ✅ | 2ª praça = Fase 5 |
+| D4 | Categorias de serviço | `/admin/categorias` | ✅ | — |
+| D5 | Gateways · roteamento | `/admin/gateways` | ✅ | — |
+| D6 | Fila de verificação | — | ❌ | Fase 4b |
+| D7 | Chamados · dinheiro retido | — | ❌ | Fase 4d |
+| D8 | Pedido · ledger e timeline | `/admin/pedidos` | ⚠️ | Lista + split; falta detalhe timeline D8 |
+| D9 | Gerentes e códigos | `/admin/usuarios` | ⚠️ | Criar/promover gerente existe; falta tela dedicada D9 |
+
+Extra entregue (fora do hi-fi original): `/admin/demandas` (solicitações OPEN).
+
+---
+
+## Fluxos fechados (critérios de aceite)
+
+### Fluxo feliz contratante
+
+`A1 → A2 → A3 → A4 → A5 → A6 → A7 → A8 → A9`
+
+Pagamento na plataforma; valor retido até confirmação; recibo com split (10 / 10ou5+5 / 80).
+
+### Onboarding prestador
+
+`B1 → B7 → B8 → B9 → B10` → aprovação em **D6** → orçar em B3/B4.
+
+Hoje: B1 funciona; B7–B10 e D6 ausentes (prestador orça sem KYC).
+
+### Escrow / disputa
+
+`A12` abre chamado → repasse travado → **D7** (liberar / dividir / reembolsar) → **D8** timeline.
+
+### Auth
+
+- Mobile: A14–A16 → `/login`, `/cadastro`, `/recuperar-senha`, `/nova-senha` (e-mail).
+- Web: C7–C9 → mesmas rotas de auth do frontend.
+
+### Indicação e comissão
+
+- Cadastro com código de gerente → gerente da cidade **10%** em serviços desse prestador.
+- Cadastro com código de prestador → indicador **5%** + gerente da cidade **5%**.
+- Todo usuário da cidade ligado ao gerente da praça (ver `PRODUTO.md`).

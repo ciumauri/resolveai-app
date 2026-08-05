@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#E7E2D9; font-family:"Instrument Sans",system-ui,sans-serif; color:#16130F; -webkit-font-smoothing:antialiased; }
+  a { color:#C2400F; text-decoration:none; }
+  a:hover { color:#FF5B22; }
+  ::selection { background:#FF5B22; color:#fff; }
+  * { box-sizing:border-box; }
+</style>
+</helmet>
+
+<div style="padding:64px 64px 120px; display:flex; flex-direction:column; gap:72px; background:#E7E2D9; background-image:radial-gradient(#16130F14 1px, transparent 1px); background-size:22px 22px;">
+
+  <div style="display:flex; flex-wrap:wrap; gap:40px; align-items:flex-end; justify-content:space-between; border-bottom:2px solid #16130F; padding-bottom:28px;">
+    <div style="max-width:640px;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:18px;">
+        <div style="width:38px; height:38px; border-radius:11px; background:#FF5B22; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:900; font-size:22px; color:#fff; line-height:1;">R</div>
+        <span style="font-family:'Archivo',sans-serif; font-weight:800; font-size:22px; letter-spacing:-0.02em;">Resolveaí</span>
+      </div>
+      <h1 style="font-family:'Archivo',sans-serif; font-weight:900; font-size:56px; line-height:0.95; letter-spacing:-0.035em; margin:0 0 14px;">Marketplace de<br>serviços — Foz do Iguaçu</h1>
+      <p style="margin:0; font-size:17px; line-height:1.5; color:#57504A; text-wrap:pretty; max-width:520px;">24 telas hi-fi das quatro superfícies do MVP. Cadastro por indicação, orçamento, pagamento na plataforma e ledger 10 / 10 / 80.</p>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(2,minmax(150px,1fr)); gap:14px;">
+      <div style="background:#fff; border:1px solid #16130F; border-radius:12px; padding:14px 16px;">
+        <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:8px;">Plataforma</div>
+        <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:30px; line-height:1;">10%</div>
+      </div>
+      <div style="background:#fff; border:1px solid #16130F; border-radius:12px; padding:14px 16px;">
+        <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:8px;">Indicador</div>
+        <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:30px; line-height:1;">10%</div>
+      </div>
+      <div style="background:#16130F; color:#F2EEE7; border:1px solid #16130F; border-radius:12px; padding:14px 16px; grid-column:span 2;">
+        <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#FF5B22; margin-bottom:8px;">Prestador</div>
+        <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:30px; line-height:1;">80%</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex; flex-wrap:wrap; gap:16px;">
+    <div style="background:#fff; border:1px solid #16130F; border-radius:12px; padding:18px 22px; display:flex; gap:34px; align-items:center; flex-wrap:wrap;">
+      <div>
+        <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:8px;">Display</div>
+        <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:26px; letter-spacing:-0.03em; line-height:1;">Archivo 900</div>
+      </div>
+      <div style="width:1px; align-self:stretch; background:#E0D9CD;"></div>
+      <div>
+        <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:8px;">Texto</div>
+        <div style="font-size:20px; line-height:1;">Instrument Sans 400 / 600</div>
+      </div>
+      <div style="width:1px; align-self:stretch; background:#E0D9CD;"></div>
+      <div style="display:flex; gap:8px;">
+        <div style="width:34px; height:34px; border-radius:8px; background:#16130F; border:1px solid #16130F;"></div>
+        <div style="width:34px; height:34px; border-radius:8px; background:#FF5B22; border:1px solid #16130F;"></div>
+        <div style="width:34px; height:34px; border-radius:8px; background:#0E6B4F; border:1px solid #16130F;"></div>
+        <div style="width:34px; height:34px; border-radius:8px; background:#F2EEE7; border:1px solid #16130F;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CONTRATANTE ================= -->
+  <div style="display:flex; flex-direction:column; gap:32px;">
+    <div style="display:flex; align-items:baseline; gap:16px; flex-wrap:wrap;">
+      <span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:13px; letter-spacing:0.16em; text-transform:uppercase; background:#16130F; color:#F2EEE7; padding:7px 12px; border-radius:6px;">A · Contratante</span>
+      <h2 style="font-family:'Archivo',sans-serif; font-weight:800; font-size:34px; letter-spacing:-0.03em; margin:0;">App mobile — pedir, aprovar, pagar</h2>
+      <span style="font-size:14px; color:#57504A;">9 telas</span>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:44px;">
+
+      <!-- A1 -->
+      <div id="a1" data-screen-label="A1 Entrada" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#FF5B22; color:#fff; padding:4px 8px; border-radius:5px;">A1</span><span style="font-weight:600; font-size:14px;">Entrada</span></div>
+        <div style="width:390px; height:844px; background:#16130F; border:1px solid #16130F; border-radius:32px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; flex-direction:column; color:#F2EEE7;">
+          <div style="display:flex; justify-content:space-between; padding:16px 26px 0; font-size:12px; font-weight:600; opacity:.6;"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="flex:1; padding:56px 30px 30px; display:flex; flex-direction:column;">
+            <div style="width:64px; height:64px; border-radius:18px; background:#FF5B22; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:900; font-size:38px; line-height:1; margin-bottom:auto;">R</div>
+            <h3 style="font-family:'Archivo',sans-serif; font-weight:900; font-size:46px; line-height:0.95; letter-spacing:-0.04em; margin:0 0 18px;">Quebrou?<br>Alguém resolve<br>hoje.</h3>
+            <p style="margin:0 0 34px; font-size:16px; line-height:1.5; color:#F2EEE7A6; text-wrap:pretty;">Eletricista, encanador, pintor, montador. Prestadores verificados de Foz do Iguaçu.</p>
+            <a href="#a2" style="display:block; text-align:center; background:#FF5B22; color:#fff; font-weight:700; font-size:17px; padding:18px; border-radius:14px; margin-bottom:12px;">Pedir um serviço</a>
+            <div style="text-align:center; font-size:15px; color:#F2EEE7A6; padding:6px;">Sou prestador · tenho um código</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- A2 -->
+      <div id="a2" data-screen-label="A2 Home" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#FF5B22; color:#fff; padding:4px 8px; border-radius:5px;">A2</span><span style="font-weight:600; font-size:14px;">Home · categorias</span></div>
+        <div style="width:390px; height:844px; background:#F2EEE7; border:1px solid #16130F; border-radius:32px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; padding:16px 26px 0; font-size:12px; font-weight:600; color:#8A827A;"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="padding:18px 22px 14px; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A;">Cidade</div>
+              <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:20px; letter-spacing:-0.02em;">Foz do Iguaçu ▾</div>
+            </div>
+            <div style="width:40px; height:40px; border-radius:12px; background:#fff; border:1px solid #E0D9CD; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px;">MC</div>
+          </div>
+          <div style="flex:1; overflow:hidden; padding:0 22px;">
+            <div style="background:#16130F; color:#F2EEE7; border-radius:18px; padding:20px; margin-bottom:22px;">
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#FF5B22; margin-bottom:8px;">Em andamento</div>
+              <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:19px; letter-spacing:-0.02em; margin-bottom:4px;">Vazamento na pia</div>
+              <div style="font-size:14px; color:#F2EEE7A6;">2 orçamentos recebidos · aguardando você</div>
+            </div>
+            <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:22px; letter-spacing:-0.025em; margin-bottom:14px;">O que você precisa?</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <sc-for list="{{ cats }}" as="c" hint-placeholder-count="8">
+                <div onClick="{{ c.pick }}" style="{{ c.style }}">
+                  <div style="font-size:26px; line-height:1; margin-bottom:12px;">{{ c.icon }}</div>
+                  <div style="font-weight:600; font-size:15px;">{{ c.name }}</div>
+                  <div style="font-size:12px; color:#8A827A; margin-top:2px;">{{ c.count }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex; border-top:1px solid #E0D9CD; background:#fff; padding:12px 22px 26px;">
+            <div style="flex:1; text-align:center; font-size:11px; font-weight:700; color:#16130F;">Início</div>
+            <div style="flex:1; text-align:center; font-size:11px; font-weight:600; color:#8A827A;">Pedidos</div>
+            <div style="flex:1; text-align:center; font-size:11px; font-weight:600; color:#8A827A;">Conta</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- A3 -->
+      <div id="a3" data-screen-label="A3 Descrever serviço" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#FF5B22; color:#fff; padding:4px 8px; border-radius:5px;">A3</span><span style="font-weight:600; font-size:14px;">Descrever o serviço</span></div>
+        <div style="width:390px; height:844px; background:#F2EEE7; border:1px solid #16130F; border-radius:32px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; padding:16px 26px 0; font-size:12px; font-weight:600; color:#8A827A;"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="padding:16px 22px; display:flex; align-items:center; gap:14px; border-bottom:1px solid #E0D9CD;">
+            <a href="#a2" style="font-size:20px; color:#16130F;">←</a>
+            <div style="flex:1;">
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A;">Etapa 2 de 3</div>
+              <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:18px;">Hidráulica</div>
+            </div>
+            <div style="display:flex; gap:4px;"><div style="width:22px; height:4px; border-radius:2px; background:#FF5B22;"></div><div style="width:22px; height:4px; border-radius:2px; background:#FF5B22;"></div><div style="width:22px; height:4px; border-radius:2px; background:#E0D9CD;"></div></div>
+          </div>
+          <div style="flex:1; padding:22px; display:flex; flex-direction:column; gap:20px; overflow:hidden;">
+            <div>
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:8px;">Descreva o problema</div>
+              <div style="background:#fff; border:1px solid #16130F; border-radius:14px; padding:16px; font-size:16px; line-height:1.5; min-height:130px;">Pia da cozinha vazando no sifão. Já troquei a borracha e continua pingando. Preciso resolver hoje ou amanhã.</div>
+            </div>
+            <div>
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:8px;">Fotos <span style="text-transform:none; letter-spacing:0; font-weight:500;">(opcional)</span></div>
+              <div style="display:flex; gap:10px;">
+                <div style="width:86px; height:86px; border-radius:12px; background:#DCD5C8; border:1px solid #E0D9CD;"></div>
+                <div style="width:86px; height:86px; border-radius:12px; background:#DCD5C8; border:1px solid #E0D9CD;"></div>
+                <div style="width:86px; height:86px; border-radius:12px; border:1.5px dashed #A79E92; display:flex; align-items:center; justify-content:center; font-size:26px; color:#8A827A;">+</div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:8px;">Endereço</div>
+              <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:16px; font-size:16px;">R. Almirante Barroso, 1240 — Centro</div>
+            </div>
+            <div>
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:8px;">Urgência</div>
+              <div style="display:flex; gap:8px;">
+                <div style="flex:1; text-align:center; background:#16130F; color:#F2EEE7; border-radius:11px; padding:12px; font-weight:600; font-size:14px;">Hoje</div>
+                <div style="flex:1; text-align:center; background:#fff; border:1px solid #E0D9CD; border-radius:11px; padding:12px; font-weight:500; font-size:14px;">Esta semana</div>
+                <div style="flex:1; text-align:center; background:#fff; border:1px solid #E0D9CD; border-radius:11px; padding:12px; font-weight:500; font-size:14px;">Sem pressa</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:16px 22px 30px; background:#fff; border-top:1px solid #E0D9CD;">
+            <a href="#a4" style="display:block; text-align:center; background:#FF5B22; color:#fff; font-weight:700; font-size:17px; padding:18px; border-radius:14px;">Publicar pedido</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- A4 -->
+      <div id="a4" data-screen-label="A4 Pedido publicado" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#FF5B22; color:#fff; padding:4px 8px; border-radius:5px;">A4</span><span style="font-weight:600; font-size:14px;">Publicado · aguardando</span></div>
+        <div style="width:390px; height:844px; background:#F2EEE7; border:1px solid #16130F; border-radius:32px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; padding:16px 26px 0; font-size:12px; font-weight:600; color:#8A827A;"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="flex:1; padding:40px 26px; display:flex; flex-direction:column; align-items:center; text-align:center;">
+            <div style="width:96px; height:96px; border-radius:50%; border:2px solid #16130F; background:#FFEDE4; display:flex; align-items:center; justify-content:center; font-size:40px; margin:40px 0 26px;">📣</div>
+            <h3 style="font-family:'Archivo',sans-serif; font-weight:900; font-size:32px; line-height:1; letter-spacing:-0.03em; margin:0 0 12px;">Pedido no ar</h3>
+            <p style="margin:0 0 34px; font-size:16px; line-height:1.5; color:#57504A; max-width:280px; text-wrap:pretty;">Prestadores de hidráulica em Foz já foram avisados. Os orçamentos chegam aqui.</p>
+            <div style="width:100%; background:#fff; border:1px solid #16130F; border-radius:16px; padding:18px; text-align:left; margin-bottom:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <span style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A;">Pedido #1042</span>
+                <span style="font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; background:#FFEDE4; color:#C2400F; padding:4px 8px; border-radius:5px;">Aberto</span>
+              </div>
+              <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:19px; margin-bottom:6px;">Vazamento no sifão da pia</div>
+              <div style="font-size:14px; color:#57504A;">Hidráulica · Centro · hoje</div>
+            </div>
+            <div style="width:100%; display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; gap:12px; align-items:center; background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:14px;">
+                <div style="width:8px; height:8px; border-radius:50%; background:#0E6B4F;"></div>
+                <div style="flex:1; text-align:left; font-size:15px; font-weight:600;">7 prestadores notificados</div>
+              </div>
+              <div style="display:flex; gap:12px; align-items:center; background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:14px;">
+                <div style="width:8px; height:8px; border-radius:50%; background:#FF5B22;"></div>
+                <div style="flex:1; text-align:left; font-size:15px; font-weight:600;">2 orçamentos recebidos</div>
+                <a href="#a5" style="font-size:14px; font-weight:700;">Ver</a>
+              </div>
+            </div>
+          </div>
+          <div style="padding:16px 22px 30px;">
+            <a href="#a5" style="display:block; text-align:center; background:#16130F; color:#F2EEE7; font-weight:700; font-size:17px; padding:18px; border-radius:14px;">Ver orçamentos</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- A5 -->
+      <div id="a5" data-screen-label="A5 Orçamentos" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#FF5B22; color:#fff; padding:4px 8px; border-radius:5px;">A5</span><span style="font-weight:600; font-size:14px;">Orçamentos recebidos</span></div>
+        <div style="width:390px; height:844px; background:#F2EEE7; border:1px solid #16130F; border-radius:32px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; padding:16px 26px 0; font-size:12px; font-weight:600; color:#8A827A;"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="padding:16px 22px; display:flex; align-items:center; gap:14px; border-bottom:1px solid #E0D9CD;">
+            <a href="#a4" style="font-size:20px; color:#16130F;">←</a>
+            <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:19px;">2 orçamentos</div>
+          </div>
+          <div style="flex:1; padding:20px 22px; display:flex; flex-direction:column; gap:14px; overflow:hidden;">
+            <sc-for list="{{ quotes }}" as="q" hint-placeholder-count="2">
+              <div style="{{ q.style }}">
+                <div style="display:flex; gap:14px; align-items:center; margin-bottom:16px;">
+                  <div style="width:52px; height:52px; border-radius:14px; background:#DCD5C8; border:1px solid #E0D9CD; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:800; font-size:18px;">{{ q.initials }}</div>
+                  <div style="flex:1;">
+                    <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px; letter-spacing:-0.01em;">{{ q.name }}</div>
+                    <div style="font-size:13px; color:#8A827A;">{{ q.meta }}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:22px; letter-spacing:-0.02em;">{{ q.price }}</div>
+                    <div style="font-size:11px; color:#8A827A;">valor final</div>
+                  </div>
+                </div>
+                <div style="font-size:14px; line-height:1.5; color:#57504A; margin-bottom:16px;">{{ q.msg }}</div>
+                <div style="display:flex; gap:10px;">
+                  <div onClick="{{ q.accept }}" style="{{ q.btnStyle }}">{{ q.btnLabel }}</div>
+                  <div style="padding:13px 16px; border:1px solid #E0D9CD; border-radius:11px; font-weight:600; font-size:14px; background:#fff;">Chat</div>
+                </div>
+              </div>
+            </sc-for>
+            <div style="text-align:center; font-size:13px; color:#8A827A; padding:8px;">Você paga só depois de aceitar.</div>
+          </div>
+          <div style="padding:16px 22px 30px; background:#fff; border-top:1px solid #E0D9CD;">
+            <a href="#a6" style="display:block; text-align:center; background:#FF5B22; color:#fff; font-weight:700; font-size:17px; padding:18px; border-radius:14px;">Continuar para pagamento</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- A6 -->
+      <div id="a6" data-screen-label="A6 Perfil do prestador" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#FF5B22; color:#fff; padding:4px 8px; border-radius:5px;">A6</span><span style="font-weight:600; font-size:14px;">Perfil do prestador</span></div>
+        <div style="width:390px; height:844px; background:#F2EEE7; border:1px solid #16130F; border-radius:32px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; padding:16px 26px 0; font-size:12px; font-weight:600; color:#8A827A;"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="background:#16130F; color:#F2EEE7; padding:22px; display:flex; gap:16px; align-items:center;">
+            <a href="#a5" style="font-size:20px; color:#F2EEE7;">←</a>
+            <div style="width:56px; height:56px; border-radius:16px; background:#FF5B22; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:800; font-size:20px; color:#fff;">JS</div>
+            <div>
+              <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:21px; letter-spacing:-0.02em;">João Souza</div>
+              <div style="font-size:13px; color:#F2EEE7A6;">Hidráulica · Foz do Iguaçu</div>
+            </div>
+          </div>
+          <div style="flex:1; padding:22px; display:flex; flex-direction:column; gap:18px; overflow:hidden;">
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+              <div style="background:#fff; border:1px solid #E0D9CD; border-radius:13px; padding:14px;">
+                <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:22px;">4,8</div>
+                <div style="font-size:11px; color:#8A827A;">42 avaliações</div>
+              </div>
+              <div style="background:#fff; border:1px solid #E0D9CD; border-radius:13px; padding:14px;">
+                <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:22px;">61</div>
+                <div style="font-size:11px; color:#8A827A;">serviços</div>
+              </div>
+              <div style="background:#fff; border:1px solid #E0D9CD; border-radius:13px; padding:14px;">
+                <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:22px;">2h</div>
+                <div style="font-size:11px; color:#8A827A;">resposta</div>
+              </div>
+            </div>
+            <div style="background:#E3F1EA; border:1px solid #0E6B4F; border-radius:13px; padding:14px 16px; display:flex; gap:10px; align-items:center;">
+              <span style="font-size:16px;">✓</span>
+              <span style="font-size:14px; font-weight:600; color:#0E6B4F;">Documento e CPF verificados</span>
+            </div>
+            <div>
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:10px;">Trabalhos anteriores</div>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+                <div style="aspect-ratio:1; border-radius:11px; background:#DCD5C8; border:1px solid #E0D9CD;"></div>
+                <div style="aspect-ratio:1; border-radius:11px; background:#DCD5C8; border:1px solid #E0D9CD;"></div>
+                <div style="aspect-ratio:1; border-radius:11px; background:#DCD5C8; border:1px solid #E0D9CD;"></div>
+              </div>
+            </div>
+            <div style="background:#fff; border:1px solid #E0D9CD; border-radius:13px; padding:16px;">
+              <div style="font-size:14px; line-height:1.5; color:#57504A; margin-bottom:10px;">“Chegou no horário, resolveu em 40 minutos e limpou tudo. Recomendo.”</div>
+              <div style="font-size:12px; font-weight:600; color:#8A827A;">Ana P. · há 2 semanas</div>
+            </div>
+          </div>
+          <div style="padding:16px 22px 30px; background:#fff; border-top:1px solid #E0D9CD; display:flex; gap:10px; align-items:center;">
+            <div>
+              <div style="font-size:11px; color:#8A827A;">Orçamento</div>
+              <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:24px; letter-spacing:-0.02em;">R$ 180</div>
+            </div>
+            <a href="#a7" style="flex:1; text-align:center; background:#FF5B22; color:#fff; font-weight:700; font-size:16px; padding:17px; border-radius:14px;">Aceitar e pagar</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- A7 -->
+      <div id="a7" data-screen-label="A7 Checkout" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#FF5B22; color:#fff; padding:4px 8px; border-radius:5px;">A7</span><span style="font-weight:600; font-size:14px;">Checkout PIX / cartão</span></div>
+        <div style="width:390px; height:844px; background:#F2EEE7; border:1px solid #16130F; border-radius:32px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; padding:16px 26px 0; font-size:12px; font-weight:600; color:#8A827A;"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="padding:16px 22px; display:flex; align-items:center; gap:14px; border-bottom:1px solid #E0D9CD;">
+            <a href="#a6" style="font-size:20px; color:#16130F;">←</a>
+            <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:19px;">Pagamento</div>
+          </div>
+          <div style="flex:1; padding:22px; display:flex; flex-direction:column; gap:18px; overflow:hidden;">
+            <div style="background:#16130F; color:#F2EEE7; border-radius:18px; padding:22px;">
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#FF5B22; margin-bottom:10px;">Total do serviço</div>
+              <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:46px; line-height:1; letter-spacing:-0.04em;">{{ grossFmt }}</div>
+              <div style="font-size:14px; color:#F2EEE7A6; margin-top:8px;">Sem taxa extra para você.</div>
+            </div>
+            <div>
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:10px;">Forma de pagamento</div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid #16130F; border-radius:14px; padding:16px;">
+                  <div style="width:22px; height:22px; border-radius:50%; border:6px solid #FF5B22; background:#fff;"></div>
+                  <div style="flex:1;">
+                    <div style="font-weight:700; font-size:16px;">PIX</div>
+                    <div style="font-size:13px; color:#8A827A;">Confirmação na hora</div>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:14px; background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:16px;">
+                  <div style="width:22px; height:22px; border-radius:50%; border:1.5px solid #A79E92;"></div>
+                  <div style="flex:1;">
+                    <div style="font-weight:700; font-size:16px;">Cartão de crédito</div>
+                    <div style="font-size:13px; color:#8A827A;">Até 3x sem juros</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:16px;">
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:12px;">Escrow</div>
+              <div style="font-size:14px; line-height:1.5; color:#57504A;">O valor fica retido na Resolveaí e é liberado ao prestador quando você confirmar a conclusão.</div>
+            </div>
+          </div>
+          <div style="padding:16px 22px 30px; background:#fff; border-top:1px solid #E0D9CD;">
+            <a href="#a8" style="display:block; text-align:center; background:#FF5B22; color:#fff; font-weight:700; font-size:17px; padding:18px; border-radius:14px;">Pagar {{ grossFmt }} com PIX</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- A8 -->
+      <div id="a8" data-screen-label="A8 Serviço em andamento" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#FF5B22; color:#fff; padding:4px 8px; border-radius:5px;">A8</span><span style="font-weight:600; font-size:14px;">Em andamento</span></div>
+        <div style="width:390px; height:844px; background:#F2EEE7; border:1px solid #16130F; border-radius:32px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; padding:16px 26px 0; font-size:12px; font-weight:600; color:#8A827A;"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="padding:16px 22px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #E0D9CD;">
+            <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:19px;">Pedido #1042</div>
+            <span style="font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; background:#E3F1EA; color:#0E6B4F; padding:5px 9px; border-radius:5px;">Pago</span>
+          </div>
+          <div style="flex:1; padding:22px; display:flex; flex-direction:column; gap:22px; overflow:hidden;">
+            <div style="display:flex; gap:14px; align-items:center; background:#fff; border:1px solid #16130F; border-radius:16px; padding:16px;">
+              <div style="width:48px; height:48px; border-radius:14px; background:#FF5B22; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:800; font-size:17px; color:#fff;">JS</div>
+              <div style="flex:1;">
+                <div style="font-weight:700; font-size:16px;">João Souza</div>
+                <div style="font-size:13px; color:#8A827A;">Chega entre 14h e 15h</div>
+              </div>
+              <div style="width:40px; height:40px; border-radius:12px; background:#F2EEE7; border:1px solid #E0D9CD; display:flex; align-items:center; justify-content:center; font-size:17px;">📞</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:0;">
+              <div style="display:flex; gap:14px;">
+                <div style="display:flex; flex-direction:column; align-items:center;"><div style="width:14px; height:14px; border-radius:50%; background:#0E6B4F;"></div><div style="width:2px; flex:1; background:#0E6B4F;"></div></div>
+                <div style="padding-bottom:24px;"><div style="font-weight:700; font-size:15px;">Orçamento aceito</div><div style="font-size:13px; color:#8A827A;">Hoje, 10:12</div></div>
+              </div>
+              <div style="display:flex; gap:14px;">
+                <div style="display:flex; flex-direction:column; align-items:center;"><div style="width:14px; height:14px; border-radius:50%; background:#0E6B4F;"></div><div style="width:2px; flex:1; background:#0E6B4F;"></div></div>
+                <div style="padding-bottom:24px;"><div style="font-weight:700; font-size:15px;">Pagamento confirmado</div><div style="font-size:13px; color:#8A827A;">Hoje, 10:14 · PIX</div></div>
+              </div>
+              <div style="display:flex; gap:14px;">
+                <div style="display:flex; flex-direction:column; align-items:center;"><div style="width:14px; height:14px; border-radius:50%; background:#FF5B22; box-shadow:0 0 0 5px #FF5B2233;"></div><div style="width:2px; flex:1; background:#E0D9CD;"></div></div>
+                <div style="padding-bottom:24px;"><div style="font-weight:700; font-size:15px;">Prestador a caminho</div><div style="font-size:13px; color:#8A827A;">Agora</div></div>
+              </div>
+              <div style="display:flex; gap:14px;">
+                <div style="display:flex; flex-direction:column; align-items:center;"><div style="width:14px; height:14px; border-radius:50%; border:2px solid #C9C1B4; background:#F2EEE7;"></div></div>
+                <div><div style="font-weight:700; font-size:15px; color:#8A827A;">Serviço concluído</div><div style="font-size:13px; color:#A79E92;">Você confirma e o valor é liberado</div></div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:16px 22px 30px; background:#fff; border-top:1px solid #E0D9CD;">
+            <a href="#a9" style="display:block; text-align:center; background:#16130F; color:#F2EEE7; font-weight:700; font-size:17px; padding:18px; border-radius:14px;">Confirmar conclusão</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- A9 -->
+      <div id="a9" data-screen-label="A9 Recibo" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#FF5B22; color:#fff; padding:4px 8px; border-radius:5px;">A9</span><span style="font-weight:600; font-size:14px;">Recibo · split visível</span></div>
+        <div style="width:390px; height:844px; background:#F2EEE7; border:1px solid #16130F; border-radius:32px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; padding:16px 26px 0; font-size:12px; font-weight:600; color:#8A827A;"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="flex:1; padding:30px 22px; display:flex; flex-direction:column; gap:20px; overflow:hidden;">
+            <div style="text-align:center;">
+              <div style="width:76px; height:76px; border-radius:50%; background:#0E6B4F; color:#fff; display:flex; align-items:center; justify-content:center; font-size:34px; margin:8px auto 18px;">✓</div>
+              <h3 style="font-family:'Archivo',sans-serif; font-weight:900; font-size:30px; letter-spacing:-0.03em; margin:0 0 8px;">Resolvido</h3>
+              <p style="margin:0; font-size:15px; color:#57504A;">Pedido #1042 · 3 ago 2026</p>
+            </div>
+            <div style="background:#fff; border:1px solid #16130F; border-radius:16px; overflow:hidden;">
+              <div style="padding:16px; border-bottom:1px solid #E0D9CD; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:600; font-size:15px;">Total pago</span>
+                <span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:22px;">{{ grossFmt }}</span>
+              </div>
+              <sc-if value="{{ showSplit }}" hint-placeholder-val="{{ true }}">
+              <div style="padding:16px; display:flex; flex-direction:column; gap:12px;">
+                <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A;">Como foi distribuído</div>
+                <div style="display:flex; height:12px; border-radius:6px; overflow:hidden; border:1px solid #16130F;">
+                  <div style="{{ barProv }}"></div>
+                  <div style="{{ barRef }}"></div>
+                  <div style="{{ barPlat }}"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:14px;"><span style="display:flex; gap:8px; align-items:center;"><span style="width:9px; height:9px; border-radius:2px; background:#FF5B22;"></span>Prestador · {{ provPct }}</span><span style="font-weight:700;">{{ provFmt }}</span></div>
+                <div style="display:flex; justify-content:space-between; font-size:14px;"><span style="display:flex; gap:8px; align-items:center;"><span style="width:9px; height:9px; border-radius:2px; background:#0E6B4F;"></span>Indicador · {{ refPct }}</span><span style="font-weight:700;">{{ refFmt }}</span></div>
+                <div style="display:flex; justify-content:space-between; font-size:14px;"><span style="display:flex; gap:8px; align-items:center;"><span style="width:9px; height:9px; border-radius:2px; background:#16130F;"></span>Resolveaí · {{ platPct }}</span><span style="font-weight:700;">{{ platFmt }}</span></div>
+              </div>
+              </sc-if>
+            </div>
+            <div style="background:#fff; border:1px solid #E0D9CD; border-radius:16px; padding:18px; text-align:center;">
+              <div style="font-weight:700; font-size:16px; margin-bottom:12px;">Como foi o João?</div>
+              <div style="display:flex; gap:8px; justify-content:center; font-size:30px;">
+                <span>★</span><span>★</span><span>★</span><span>★</span><span style="opacity:.28;">★</span>
+              </div>
+            </div>
+          </div>
+          <div style="padding:16px 22px 30px;">
+            <a href="#a2" style="display:block; text-align:center; background:#FF5B22; color:#fff; font-weight:700; font-size:17px; padding:18px; border-radius:14px;">Enviar avaliação</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= PRESTADOR ================= -->
+  <div style="display:flex; flex-direction:column; gap:32px;">
+    <div style="display:flex; align-items:baseline; gap:16px; flex-wrap:wrap;">
+      <span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:13px; letter-spacing:0.16em; text-transform:uppercase; background:#FF5B22; color:#fff; padding:7px 12px; border-radius:6px;">B · Prestador</span>
+      <h2 style="font-family:'Archivo',sans-serif; font-weight:800; font-size:34px; letter-spacing:-0.03em; margin:0;">App mobile — só entra com código</h2>
+      <span style="font-size:14px; color:#57504A;">6 telas</span>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:44px;">
+
+      <!-- B1 -->
+      <div id="b1" data-screen-label="B1 Código de indicação" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#16130F; color:#fff; padding:4px 8px; border-radius:5px;">B1</span><span style="font-weight:600; font-size:14px;">Código de indicação</span></div>
+        <div style="width:390px; height:844px; background:#F2EEE7; border:1px solid #16130F; border-radius:32px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; padding:16px 26px 0; font-size:12px; font-weight:600; color:#8A827A;"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="flex:1; padding:44px 26px 26px; display:flex; flex-direction:column;">
+            <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:14px;">Cadastro de prestador · 1 de 4</div>
+            <h3 style="font-family:'Archivo',sans-serif; font-weight:900; font-size:36px; line-height:1; letter-spacing:-0.035em; margin:0 0 14px;">Qual é o seu código?</h3>
+            <p style="margin:0 0 32px; font-size:16px; line-height:1.5; color:#57504A; text-wrap:pretty;">Prestador entra na Resolveaí por indicação de um gerente. Sem código, o cadastro não abre.</p>
+            <div style="background:#fff; border:2px solid #16130F; border-radius:16px; padding:22px; margin-bottom:14px;">
+              <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:34px; letter-spacing:0.22em; text-align:center;">FOZ<span style="color:#C9C1B4;">·</span>7K2</div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; background:#E3F1EA; border:1px solid #0E6B4F; border-radius:13px; padding:14px 16px; margin-bottom:auto;">
+              <span style="font-size:15px;">✓</span>
+              <span style="font-size:14px; font-weight:600; color:#0E6B4F;">Código válido — Marcos Ferreira</span>
+            </div>
+            <div style="font-size:13px; line-height:1.5; color:#8A827A; margin-bottom:14px;">Quem indicou recebe 10% de cada serviço que você concluir. Não sai do seu bolso — já está no preço.</div>
+            <a href="#b3" style="display:block; text-align:center; background:#FF5B22; color:#fff; font-weight:700; font-size:17px; padding:18px; border-radius:14px;">Continuar</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- B2 -->
+      <div id="b2" data-screen-label="B2 Código inválido" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#B3261E; color:#fff; padding:4px 8px; border-radius:5px;">B2</span><span style="font-weight:600; font-size:14px;">Código inválido · erro</span></div>
+        <div style="width:390px; height:844px; background:#F2EEE7; border:1px solid #16130F; border-radius:32px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; padding:16px 26px 0; font-size:12px; font-weight:600; color:#8A827A;"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="flex:1; padding:44px 26px 26px; display:flex; flex-direction:column;">
+            <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:14px;">Cadastro de prestador · 1 de 4</div>
+            <h3 style="font-family:'Archivo',sans-serif; font-weight:900; font-size:36px; line-height:1; letter-spacing:-0.035em; margin:0 0 32px;">Qual é o seu código?</h3>
+            <div style="background:#fff; border:2px solid #B3261E; border-radius:16px; padding:22px; margin-bottom:12px;">
+              <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:34px; letter-spacing:0.22em; text-align:center; color:#B3261E;">FOZ<span style="opacity:.4;">·</span>9X1</div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:flex-start; background:#FBE8E6; border:1px solid #B3261E; border-radius:13px; padding:14px 16px; margin-bottom:22px;">
+              <span style="font-size:15px; color:#B3261E;">!</span>
+              <div>
+                <div style="font-size:14px; font-weight:700; color:#B3261E; margin-bottom:2px;">Código não encontrado ou desativado</div>
+                <div style="font-size:13px; color:#8A5049;">Confirme com quem te indicou. Códigos têm 6 caracteres.</div>
+              </div>
+            </div>
+            <div style="background:#fff; border:1px solid #E0D9CD; border-radius:16px; padding:18px; margin-bottom:auto;">
+              <div style="font-weight:700; font-size:15px; margin-bottom:8px;">Não tem código?</div>
+              <div style="font-size:14px; line-height:1.5; color:#57504A; margin-bottom:14px;">Deixe seu WhatsApp. Um gerente de Foz do Iguaçu entra em contato.</div>
+              <div style="background:#F2EEE7; border:1px solid #E0D9CD; border-radius:11px; padding:14px; font-size:15px; color:#8A827A;">(45) 9 ____-____</div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:16px;">
+              <div style="flex:1; text-align:center; background:#DCD5C8; color:#A79E92; font-weight:700; font-size:17px; padding:18px; border-radius:14px;">Continuar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B3 -->
+      <div id="b3" data-screen-label="B3 Feed de demandas" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#16130F; color:#fff; padding:4px 8px; border-radius:5px;">B3</span><span style="font-weight:600; font-size:14px;">Demandas na cidade</span></div>
+        <div style="width:390px; height:844px; background:#F2EEE7; border:1px solid #16130F; border-radius:32px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; padding:16px 26px 0; font-size:12px; font-weight:600; color:#8A827A;"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="padding:18px 22px 14px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
+              <div>
+                <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A;">Hidráulica · Foz</div>
+                <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:26px; letter-spacing:-0.03em;">5 demandas abertas</div>
+              </div>
+              <div style="background:#16130F; color:#F2EEE7; border-radius:11px; padding:8px 12px; text-align:right;">
+                <div style="font-size:10px; color:#FF5B22; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;">Carteira</div>
+                <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:16px;">R$ 1.184</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <div style="background:#16130F; color:#F2EEE7; border-radius:9px; padding:8px 13px; font-size:13px; font-weight:600;">Todas</div>
+              <div style="background:#fff; border:1px solid #E0D9CD; border-radius:9px; padding:8px 13px; font-size:13px; font-weight:500;">Hoje</div>
+              <div style="background:#fff; border:1px solid #E0D9CD; border-radius:9px; padding:8px 13px; font-size:13px; font-weight:500;">Centro</div>
+            </div>
+          </div>
+          <div style="flex:1; padding:0 22px; display:flex; flex-direction:column; gap:12px; overflow:hidden;">
+            <sc-for list="{{ demands }}" as="d" hint-placeholder-count="4">
+              <div style="{{ d.style }}">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <span style="{{ d.tagStyle }}">{{ d.urgency }}</span>
+                  <span style="font-size:12px; color:#8A827A;">{{ d.ago }}</span>
+                </div>
+                <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px; letter-spacing:-0.01em; margin-bottom:5px;">{{ d.title }}</div>
+                <div style="font-size:13px; color:#57504A; margin-bottom:12px;">{{ d.sub }}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:13px; color:#8A827A;">{{ d.quotes }}</span>
+                  <span style="font-weight:700; font-size:14px; color:#C2400F;">Orçar →</span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex; border-top:1px solid #E0D9CD; background:#fff; padding:12px 22px 26px;">
+            <div style="flex:1; text-align:center; font-size:11px; font-weight:700;">Demandas</div>
+            <div style="flex:1; text-align:center; font-size:11px; font-weight:600; color:#8A827A;">Meus jobs</div>
+            <div style="flex:1; text-align:center; font-size:11px; font-weight:600; color:#8A827A;">Carteira</div>
+            <div style="flex:1; text-align:center; font-size:11px; font-weight:600; color:#8A827A;">Conta</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B4 -->
+      <div id="b4" data-screen-label="B4 Enviar orçamento" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#16130F; color:#fff; padding:4px 8px; border-radius:5px;">B4</span><span style="font-weight:600; font-size:14px;">Enviar orçamento · split ao vivo</span></div>
+        <div style="width:390px; height:844px; background:#F2EEE7; border:1px solid #16130F; border-radius:32px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; padding:16px 26px 0; font-size:12px; font-weight:600; color:#8A827A;"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="padding:16px 22px; display:flex; align-items:center; gap:14px; border-bottom:1px solid #E0D9CD;">
+            <a href="#b3" style="font-size:20px; color:#16130F;">←</a>
+            <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:19px;">Demanda #1042</div>
+          </div>
+          <div style="flex:1; padding:20px 22px; display:flex; flex-direction:column; gap:18px; overflow:hidden;">
+            <div style="background:#fff; border:1px solid #E0D9CD; border-radius:16px; padding:18px;">
+              <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:18px; margin-bottom:8px;">Vazamento no sifão da pia</div>
+              <div style="font-size:14px; line-height:1.5; color:#57504A; margin-bottom:14px;">Pia da cozinha vazando no sifão. Já troquei a borracha e continua pingando.</div>
+              <div style="display:flex; gap:8px; margin-bottom:14px;">
+                <div style="width:62px; height:62px; border-radius:10px; background:#DCD5C8; border:1px solid #E0D9CD;"></div>
+                <div style="width:62px; height:62px; border-radius:10px; background:#DCD5C8; border:1px solid #E0D9CD;"></div>
+              </div>
+              <div style="display:flex; gap:16px; font-size:13px; color:#8A827A;"><span>📍 Centro · 3,2 km</span><span>⏱ Hoje</span></div>
+            </div>
+            <div>
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:10px;">Seu valor para o cliente</div>
+              <div style="display:flex; align-items:center; gap:12px; background:#fff; border:2px solid #16130F; border-radius:16px; padding:14px 18px;">
+                <span style="font-family:'Archivo',sans-serif; font-weight:800; font-size:24px; color:#8A827A;">R$</span>
+                <input type="number" value="{{ amount }}" onChange="{{ setAmount }}" style="flex:1; border:none; outline:none; background:transparent; font-family:'Archivo',sans-serif; font-weight:900; font-size:38px; letter-spacing:-0.03em; color:#16130F; width:100%; -moz-appearance:textfield;">
+              </div>
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                <div onClick="{{ setA150 }}" style="flex:1; text-align:center; background:#fff; border:1px solid #E0D9CD; border-radius:10px; padding:10px; font-size:13px; font-weight:600;" style-hover="border-color:#16130F">150</div>
+                <div onClick="{{ setA180 }}" style="flex:1; text-align:center; background:#fff; border:1px solid #E0D9CD; border-radius:10px; padding:10px; font-size:13px; font-weight:600;" style-hover="border-color:#16130F">180</div>
+                <div onClick="{{ setA240 }}" style="flex:1; text-align:center; background:#fff; border:1px solid #E0D9CD; border-radius:10px; padding:10px; font-size:13px; font-weight:600;" style-hover="border-color:#16130F">240</div>
+                <div onClick="{{ setA320 }}" style="flex:1; text-align:center; background:#fff; border:1px solid #E0D9CD; border-radius:10px; padding:10px; font-size:13px; font-weight:600;" style-hover="border-color:#16130F">320</div>
+              </div>
+            </div>
+            <div style="background:#16130F; color:#F2EEE7; border-radius:16px; padding:18px;">
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#FF5B22; margin-bottom:14px;">Você recebe</div>
+              <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:40px; line-height:1; letter-spacing:-0.04em; margin-bottom:14px;">{{ provFmt }}</div>
+              <div style="display:flex; flex-direction:column; gap:7px; font-size:13px; color:#F2EEE7A6; border-top:1px solid #F2EEE726; padding-top:12px;">
+                <div style="display:flex; justify-content:space-between;"><span>Taxa Resolveaí · {{ platPct }}</span><span>−{{ platFmt }}</span></div>
+                <div style="display:flex; justify-content:space-between;"><span>Indicação Marcos F. · {{ refPct }}</span><span>−{{ refFmt }}</span></div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:16px 22px 30px; background:#fff; border-top:1px solid #E0D9CD;">
+            <a href="#b5" style="display:block; text-align:center; background:#FF5B22; color:#fff; font-weight:700; font-size:17px; padding:18px; border-radius:14px;">Enviar orçamento</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- B5 -->
+      <div id="b5" data-screen-label="B5 Job em execução" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#16130F; color:#fff; padding:4px 8px; border-radius:5px;">B5</span><span style="font-weight:600; font-size:14px;">Job em execução</span></div>
+        <div style="width:390px; height:844px; background:#F2EEE7; border:1px solid #16130F; border-radius:32px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; padding:16px 26px 0; font-size:12px; font-weight:600; color:#8A827A;"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="background:#0E6B4F; color:#fff; padding:20px 22px;">
+            <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; opacity:.75; margin-bottom:6px;">Pago · pode executar</div>
+            <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:26px; letter-spacing:-0.03em;">R$ 144 garantidos</div>
+          </div>
+          <div style="flex:1; padding:20px 22px; display:flex; flex-direction:column; gap:18px; overflow:hidden;">
+            <div style="background:#fff; border:1px solid #16130F; border-radius:16px; padding:18px;">
+              <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:18px; margin-bottom:12px;">Vazamento no sifão da pia</div>
+              <div style="display:flex; flex-direction:column; gap:10px; font-size:14px;">
+                <div style="display:flex; justify-content:space-between;"><span style="color:#8A827A;">Cliente</span><span style="font-weight:600;">Maria Camargo</span></div>
+                <div style="display:flex; justify-content:space-between;"><span style="color:#8A827A;">Endereço</span><span style="font-weight:600;">Alm. Barroso, 1240</span></div>
+                <div style="display:flex; justify-content:space-between;"><span style="color:#8A827A;">Janela</span><span style="font-weight:600;">Hoje, 14h–15h</span></div>
+              </div>
+              <div style="display:flex; gap:10px; margin-top:16px;">
+                <div style="flex:1; text-align:center; background:#F2EEE7; border:1px solid #E0D9CD; border-radius:11px; padding:12px; font-weight:600; font-size:14px;">Rota</div>
+                <div style="flex:1; text-align:center; background:#F2EEE7; border:1px solid #E0D9CD; border-radius:11px; padding:12px; font-weight:600; font-size:14px;">Ligar</div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:10px;">Registro do serviço</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                  <div style="aspect-ratio:1; border-radius:13px; background:#DCD5C8; border:1px solid #E0D9CD; margin-bottom:6px;"></div>
+                  <div style="font-size:12px; font-weight:600; color:#57504A;">Antes ✓</div>
+                </div>
+                <div>
+                  <div style="aspect-ratio:1; border-radius:13px; border:1.5px dashed #A79E92; display:flex; align-items:center; justify-content:center; font-size:28px; color:#8A827A; margin-bottom:6px;">+</div>
+                  <div style="font-size:12px; font-weight:600; color:#8A827A;">Depois</div>
+                </div>
+              </div>
+            </div>
+            <div style="background:#FFEDE4; border:1px solid #FF5B22; border-radius:13px; padding:14px 16px; font-size:13px; line-height:1.5; color:#C2400F;">A foto do “depois” libera a conclusão. O saldo cai na carteira quando o cliente confirmar.</div>
+          </div>
+          <div style="padding:16px 22px 30px; background:#fff; border-top:1px solid #E0D9CD;">
+            <a href="#b6" style="display:block; text-align:center; background:#16130F; color:#F2EEE7; font-weight:700; font-size:17px; padding:18px; border-radius:14px;">Marcar como concluído</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- B6 -->
+      <div id="b6" data-screen-label="B6 Carteira e saque" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#16130F; color:#fff; padding:4px 8px; border-radius:5px;">B6</span><span style="font-weight:600; font-size:14px;">Carteira · saque PIX</span></div>
+        <div style="width:390px; height:844px; background:#F2EEE7; border:1px solid #16130F; border-radius:32px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; padding:16px 26px 0; font-size:12px; font-weight:600; color:#8A827A;"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="background:#16130F; color:#F2EEE7; padding:22px;">
+            <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#FF5B22; margin-bottom:10px;">Disponível para saque</div>
+            <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:48px; line-height:1; letter-spacing:-0.04em; margin-bottom:18px;">R$ 1.184<span style="font-size:26px; opacity:.55;">,00</span></div>
+            <div style="display:flex; gap:10px;">
+              <div style="flex:1; background:#FF5B22; color:#fff; text-align:center; font-weight:700; font-size:15px; padding:15px; border-radius:12px;">Sacar via PIX</div>
+              <div style="padding:15px 18px; border:1px solid #F2EEE740; border-radius:12px; font-weight:600; font-size:15px;">Extrato</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; color:#F2EEE7A6; margin-top:16px; border-top:1px solid #F2EEE726; padding-top:14px;">
+              <span>Pendente (em execução)</span><span style="font-weight:600;">R$ 288,00</span>
+            </div>
+          </div>
+          <div style="flex:1; padding:20px 22px; overflow:hidden;">
+            <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:14px;">Movimentação</div>
+            <div style="display:flex; flex-direction:column;">
+              <sc-for list="{{ ledger }}" as="t" hint-placeholder-count="5">
+                <div style="display:flex; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid #E0D9CD;">
+                  <div style="{{ t.dotStyle }}"></div>
+                  <div style="flex:1;">
+                    <div style="font-weight:600; font-size:15px;">{{ t.label }}</div>
+                    <div style="font-size:12px; color:#8A827A;">{{ t.date }}</div>
+                  </div>
+                  <div style="{{ t.amtStyle }}">{{ t.amount }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex; border-top:1px solid #E0D9CD; background:#fff; padding:12px 22px 26px;">
+            <div style="flex:1; text-align:center; font-size:11px; font-weight:600; color:#8A827A;">Demandas</div>
+            <div style="flex:1; text-align:center; font-size:11px; font-weight:600; color:#8A827A;">Meus jobs</div>
+            <div style="flex:1; text-align:center; font-size:11px; font-weight:700;">Carteira</div>
+            <div style="flex:1; text-align:center; font-size:11px; font-weight:600; color:#8A827A;">Conta</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= GERENTE ================= -->
+  <div style="display:flex; flex-direction:column; gap:32px;">
+    <div style="display:flex; align-items:baseline; gap:16px; flex-wrap:wrap;">
+      <span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:13px; letter-spacing:0.16em; text-transform:uppercase; background:#0E6B4F; color:#fff; padding:7px 12px; border-radius:6px;">C · Gerente</span>
+      <h2 style="font-family:'Archivo',sans-serif; font-weight:800; font-size:34px; letter-spacing:-0.03em; margin:0;">Painel web — rede e comissão vitalícia</h2>
+      <span style="font-size:14px; color:#57504A;">4 telas</span>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:44px;">
+
+      <!-- C1 -->
+      <div id="c1" data-screen-label="C1 Gerente visão geral" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#0E6B4F; color:#fff; padding:4px 8px; border-radius:5px;">C1</span><span style="font-weight:600; font-size:14px;">Visão geral</span></div>
+        <div style="width:1240px; height:800px; background:#F2EEE7; border:1px solid #16130F; border-radius:16px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex;">
+          <div style="width:236px; background:#16130F; color:#F2EEE7; padding:22px 18px; display:flex; flex-direction:column; gap:26px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:30px; height:30px; border-radius:9px; background:#FF5B22; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:900; font-size:17px; color:#fff;">R</div>
+              <span style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px;">Resolveaí</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:3px;">
+              <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#F2EEE766; padding:0 12px 8px;">Gerente</div>
+              <div style="background:#F2EEE714; border-radius:9px; padding:11px 12px; font-size:14px; font-weight:600;">Visão geral</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Meus indicados</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Comissões</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Carteira</div>
+            </div>
+            <div style="margin-top:auto; background:#F2EEE714; border-radius:12px; padding:14px;">
+              <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#FF5B22; margin-bottom:8px;">Seu código</div>
+              <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:20px; letter-spacing:0.16em;">FOZ·7K2</div>
+              <div style="font-size:12px; color:#F2EEE7A6; margin-top:8px;">Copiar link ↗</div>
+            </div>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+            <div style="padding:22px 30px; border-bottom:1px solid #E0D9CD; display:flex; justify-content:space-between; align-items:center; background:#fff;">
+              <div>
+                <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A;">Foz do Iguaçu</div>
+                <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:26px; letter-spacing:-0.03em;">Marcos Ferreira</div>
+              </div>
+              <div style="display:flex; gap:10px; align-items:center;">
+                <div style="background:#FF5B22; color:#fff; font-weight:700; font-size:14px; padding:11px 17px; border-radius:10px;">Convidar prestador</div>
+                <div style="width:40px; height:40px; border-radius:11px; background:#F2EEE7; border:1px solid #E0D9CD; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;">MF</div>
+              </div>
+            </div>
+            <div style="flex:1; padding:26px 30px; display:flex; flex-direction:column; gap:22px; overflow:hidden;">
+              <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px;">
+                <div style="background:#16130F; color:#F2EEE7; border-radius:14px; padding:18px;">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#FF5B22; margin-bottom:10px;">Comissão do mês</div>
+                  <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:32px; letter-spacing:-0.03em;">R$ 3.418</div>
+                  <div style="font-size:12px; color:#F2EEE7A6; margin-top:6px;">+18% vs. julho</div>
+                </div>
+                <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:18px;">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:10px;">Prestadores ativos</div>
+                  <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:32px; letter-spacing:-0.03em;">14</div>
+                  <div style="font-size:12px; color:#8A827A; margin-top:6px;">de 19 indicados</div>
+                </div>
+                <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:18px;">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:10px;">Serviços pagos</div>
+                  <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:32px; letter-spacing:-0.03em;">127</div>
+                  <div style="font-size:12px; color:#8A827A; margin-top:6px;">agosto/2026</div>
+                </div>
+                <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:18px;">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:10px;">Saldo em carteira</div>
+                  <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:32px; letter-spacing:-0.03em; color:#0E6B4F;">R$ 2.740</div>
+                  <div style="font-size:12px; color:#8A827A; margin-top:6px;">disponível</div>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:14px; flex:1; overflow:hidden;">
+                <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:20px; display:flex; flex-direction:column;">
+                  <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:20px;">
+                    <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px;">Comissão por mês</div>
+                    <div style="font-size:12px; color:#8A827A;">últimos 6 meses</div>
+                  </div>
+                  <div style="flex:1; display:flex; align-items:flex-end; gap:14px;">
+                    <sc-for list="{{ bars }}" as="b" hint-placeholder-count="6">
+                      <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:8px;">
+                        <div style="font-size:11px; font-weight:700; color:#57504A;">{{ b.v }}</div>
+                        <div style="{{ b.style }}"></div>
+                        <div style="font-size:11px; color:#8A827A; font-weight:600;">{{ b.m }}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:20px; display:flex; flex-direction:column;">
+                  <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px; margin-bottom:18px;">Top indicados</div>
+                  <div style="display:flex; flex-direction:column; gap:14px;">
+                    <sc-for list="{{ topRefs }}" as="r" hint-placeholder-count="4">
+                      <div style="display:flex; align-items:center; gap:12px;">
+                        <div style="width:34px; height:34px; border-radius:10px; background:#DCD5C8; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:800; font-size:12px;">{{ r.ini }}</div>
+                        <div style="flex:1;">
+                          <div style="font-weight:600; font-size:14px;">{{ r.name }}</div>
+                          <div style="font-size:12px; color:#8A827A;">{{ r.jobs }}</div>
+                        </div>
+                        <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:15px; color:#0E6B4F;">{{ r.comm }}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C2 -->
+      <div id="c2" data-screen-label="C2 Meus indicados" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#0E6B4F; color:#fff; padding:4px 8px; border-radius:5px;">C2</span><span style="font-weight:600; font-size:14px;">Meus indicados</span></div>
+        <div style="width:1240px; height:800px; background:#F2EEE7; border:1px solid #16130F; border-radius:16px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex;">
+          <div style="width:236px; background:#16130F; color:#F2EEE7; padding:22px 18px; display:flex; flex-direction:column; gap:26px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:30px; height:30px; border-radius:9px; background:#FF5B22; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:900; font-size:17px; color:#fff;">R</div>
+              <span style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px;">Resolveaí</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:3px;">
+              <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#F2EEE766; padding:0 12px 8px;">Gerente</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Visão geral</div>
+              <div style="background:#F2EEE714; border-radius:9px; padding:11px 12px; font-size:14px; font-weight:600;">Meus indicados</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Comissões</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Carteira</div>
+            </div>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+            <div style="padding:22px 30px; border-bottom:1px solid #E0D9CD; background:#fff; display:flex; justify-content:space-between; align-items:center;">
+              <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:26px; letter-spacing:-0.03em;">19 indicados</div>
+              <div style="display:flex; gap:10px;">
+                <div style="background:#F2EEE7; border:1px solid #E0D9CD; border-radius:10px; padding:11px 15px; font-size:14px; color:#8A827A;">Buscar prestador…</div>
+                <div style="background:#FF5B22; color:#fff; font-weight:700; font-size:14px; padding:11px 17px; border-radius:10px;">Convidar</div>
+              </div>
+            </div>
+            <div style="flex:1; padding:26px 30px; overflow:hidden;">
+              <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; overflow:hidden;">
+                <div style="display:grid; grid-template-columns:2fr 1.2fr 1fr 1fr 1.1fr 0.9fr; padding:14px 20px; background:#F2EEE7; border-bottom:1px solid #E0D9CD; font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A;">
+                  <div>Prestador</div><div>Categoria</div><div>Serviços</div><div>Nota</div><div>Comissão gerada</div><div>Status</div>
+                </div>
+                <sc-for list="{{ network }}" as="n" hint-placeholder-count="8">
+                  <div style="display:grid; grid-template-columns:2fr 1.2fr 1fr 1fr 1.1fr 0.9fr; padding:15px 20px; border-bottom:1px solid #EFEAE1; align-items:center; font-size:14px;" style-hover="background:#FAF8F4">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                      <div style="width:32px; height:32px; border-radius:9px; background:#DCD5C8; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:800; font-size:11px;">{{ n.ini }}</div>
+                      <div><div style="font-weight:600;">{{ n.name }}</div><div style="font-size:12px; color:#8A827A;">desde {{ n.since }}</div></div>
+                    </div>
+                    <div style="color:#57504A;">{{ n.cat }}</div>
+                    <div style="font-weight:600;">{{ n.jobs }}</div>
+                    <div style="color:#57504A;">{{ n.rating }}</div>
+                    <div style="font-family:'Archivo',sans-serif; font-weight:800; color:#0E6B4F;">{{ n.comm }}</div>
+                    <div><span style="{{ n.badgeStyle }}">{{ n.status }}</span></div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C3 -->
+      <div id="c3" data-screen-label="C3 Comissões extrato" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#0E6B4F; color:#fff; padding:4px 8px; border-radius:5px;">C3</span><span style="font-weight:600; font-size:14px;">Comissões · extrato</span></div>
+        <div style="width:1240px; height:800px; background:#F2EEE7; border:1px solid #16130F; border-radius:16px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex;">
+          <div style="width:236px; background:#16130F; color:#F2EEE7; padding:22px 18px; display:flex; flex-direction:column; gap:26px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:30px; height:30px; border-radius:9px; background:#FF5B22; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:900; font-size:17px; color:#fff;">R</div>
+              <span style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px;">Resolveaí</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:3px;">
+              <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#F2EEE766; padding:0 12px 8px;">Gerente</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Visão geral</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Meus indicados</div>
+              <div style="background:#F2EEE714; border-radius:9px; padding:11px 12px; font-size:14px; font-weight:600;">Comissões</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Carteira</div>
+            </div>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+            <div style="padding:22px 30px; border-bottom:1px solid #E0D9CD; background:#fff; display:flex; justify-content:space-between; align-items:center;">
+              <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:26px; letter-spacing:-0.03em;">Comissões</div>
+              <div style="display:flex; gap:8px;">
+                <div style="background:#16130F; color:#F2EEE7; border-radius:9px; padding:9px 14px; font-size:13px; font-weight:600;">Agosto</div>
+                <div style="background:#F2EEE7; border:1px solid #E0D9CD; border-radius:9px; padding:9px 14px; font-size:13px;">Julho</div>
+                <div style="background:#F2EEE7; border:1px solid #E0D9CD; border-radius:9px; padding:9px 14px; font-size:13px;">Tudo</div>
+                <div style="background:#F2EEE7; border:1px solid #E0D9CD; border-radius:9px; padding:9px 14px; font-size:13px;">CSV ↓</div>
+              </div>
+            </div>
+            <div style="flex:1; padding:26px 30px; display:flex; flex-direction:column; gap:18px; overflow:hidden;">
+              <div style="display:flex; gap:14px;">
+                <div style="flex:1; background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:18px;">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:10px;">Bruto intermediado</div>
+                  <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:28px;">R$ 34.180</div>
+                </div>
+                <div style="flex:1; background:#16130F; color:#F2EEE7; border-radius:14px; padding:18px;">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#FF5B22; margin-bottom:10px;">Sua comissão · 10%</div>
+                  <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:28px;">R$ 3.418</div>
+                </div>
+                <div style="flex:1; background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:18px;">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:10px;">Já creditado</div>
+                  <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:28px; color:#0E6B4F;">R$ 2.740</div>
+                </div>
+                <div style="flex:1; background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:18px;">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:10px;">Pendente</div>
+                  <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:28px; color:#C2400F;">R$ 678</div>
+                </div>
+              </div>
+              <div style="flex:1; background:#fff; border:1px solid #E0D9CD; border-radius:14px; overflow:hidden;">
+                <div style="display:grid; grid-template-columns:0.7fr 1.6fr 1.4fr 1fr 1fr 0.9fr; padding:14px 20px; background:#F2EEE7; border-bottom:1px solid #E0D9CD; font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A;">
+                  <div>Pedido</div><div>Serviço</div><div>Prestador</div><div>Bruto</div><div>Comissão</div><div>Status</div>
+                </div>
+                <sc-for list="{{ commissions }}" as="c" hint-placeholder-count="7">
+                  <div style="display:grid; grid-template-columns:0.7fr 1.6fr 1.4fr 1fr 1fr 0.9fr; padding:15px 20px; border-bottom:1px solid #EFEAE1; align-items:center; font-size:14px;" style-hover="background:#FAF8F4">
+                    <div style="font-family:'Archivo',sans-serif; font-weight:700; color:#8A827A;">{{ c.id }}</div>
+                    <div style="font-weight:600;">{{ c.svc }}</div>
+                    <div style="color:#57504A;">{{ c.prov }}</div>
+                    <div style="color:#57504A;">{{ c.gross }}</div>
+                    <div style="font-family:'Archivo',sans-serif; font-weight:800; color:#0E6B4F;">{{ c.comm }}</div>
+                    <div><span style="{{ c.badgeStyle }}">{{ c.status }}</span></div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C4 -->
+      <div id="c4" data-screen-label="C4 Convidar prestador" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#0E6B4F; color:#fff; padding:4px 8px; border-radius:5px;">C4</span><span style="font-weight:600; font-size:14px;">Convidar prestador · modal</span></div>
+        <div style="width:1240px; height:800px; background:#F2EEE7; border:1px solid #16130F; border-radius:16px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex; position:relative;">
+          <div style="width:236px; background:#16130F; color:#F2EEE7; padding:22px 18px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:30px; height:30px; border-radius:9px; background:#FF5B22; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:900; font-size:17px; color:#fff;">R</div>
+              <span style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px;">Resolveaí</span>
+            </div>
+          </div>
+          <div style="flex:1; background:#F2EEE7;"></div>
+          <div style="position:absolute; inset:0; background:#16130F80; display:flex; align-items:center; justify-content:center;">
+            <div style="width:560px; background:#fff; border:1px solid #16130F; border-radius:20px; padding:34px; box-shadow:10px 10px 0 #16130F2e;">
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:10px;">Convite</div>
+              <h3 style="font-family:'Archivo',sans-serif; font-weight:900; font-size:32px; letter-spacing:-0.035em; margin:0 0 12px;">Traga um prestador</h3>
+              <p style="margin:0 0 26px; font-size:16px; line-height:1.5; color:#57504A; text-wrap:pretty;">Ele se cadastra com o seu código e você passa a receber 10% de cada serviço pago dele — sem prazo de validade.</p>
+              <div style="background:#16130F; color:#F2EEE7; border-radius:16px; padding:24px; text-align:center; margin-bottom:16px;">
+                <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#FF5B22; margin-bottom:12px;">Seu código permanente</div>
+                <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:44px; letter-spacing:0.2em; line-height:1;">FOZ·7K2</div>
+              </div>
+              <div style="background:#F2EEE7; border:1px solid #E0D9CD; border-radius:12px; padding:14px 16px; font-size:14px; color:#57504A; margin-bottom:22px; word-break:break-all;">resolveai.app/entrar?cod=FOZ7K2</div>
+              <div style="display:flex; gap:10px;">
+                <div style="flex:1; text-align:center; background:#FF5B22; color:#fff; font-weight:700; font-size:16px; padding:16px; border-radius:12px;">Enviar no WhatsApp</div>
+                <div style="padding:16px 22px; border:1px solid #16130F; border-radius:12px; font-weight:600; font-size:16px;">Copiar link</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= ADMIN ================= -->
+  <div style="display:flex; flex-direction:column; gap:32px;">
+    <div style="display:flex; align-items:baseline; gap:16px; flex-wrap:wrap;">
+      <span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:13px; letter-spacing:0.16em; text-transform:uppercase; background:#57504A; color:#fff; padding:7px 12px; border-radius:6px;">D · Admin</span>
+      <h2 style="font-family:'Archivo',sans-serif; font-weight:800; font-size:34px; letter-spacing:-0.03em; margin:0;">Painel web — operação, cidades e ledger</h2>
+      <span style="font-size:14px; color:#57504A;">5 telas</span>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:44px;">
+
+      <!-- D1 -->
+      <div id="d1" data-screen-label="D1 Admin dashboard" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#57504A; color:#fff; padding:4px 8px; border-radius:5px;">D1</span><span style="font-weight:600; font-size:14px;">Dashboard operacional</span></div>
+        <div style="width:1240px; height:800px; background:#F2EEE7; border:1px solid #16130F; border-radius:16px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex;">
+          <div style="width:236px; background:#16130F; color:#F2EEE7; padding:22px 18px; display:flex; flex-direction:column; gap:26px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:30px; height:30px; border-radius:9px; background:#FF5B22; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:900; font-size:17px; color:#fff;">R</div>
+              <span style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px;">Resolveaí</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:3px;">
+              <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#F2EEE766; padding:0 12px 8px;">Admin</div>
+              <div style="background:#F2EEE714; border-radius:9px; padding:11px 12px; font-size:14px; font-weight:600;">Dashboard</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Pedidos</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Usuários</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Saques</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Cidades</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Categorias</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Gateways</div>
+            </div>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+            <div style="padding:22px 30px; border-bottom:1px solid #E0D9CD; background:#fff; display:flex; justify-content:space-between; align-items:center;">
+              <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:26px; letter-spacing:-0.03em;">Operação · agosto 2026</div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <span style="font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; background:#E3F1EA; color:#0E6B4F; padding:6px 10px; border-radius:5px;">MP · online</span>
+                <span style="font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; background:#E3F1EA; color:#0E6B4F; padding:6px 10px; border-radius:5px;">Stripe · online</span>
+              </div>
+            </div>
+            <div style="flex:1; padding:26px 30px; display:flex; flex-direction:column; gap:18px; overflow:hidden;">
+              <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px;">
+                <div style="background:#16130F; color:#F2EEE7; border-radius:14px; padding:18px;">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#FF5B22; margin-bottom:10px;">GMV do mês</div>
+                  <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:32px; letter-spacing:-0.03em;">R$ 214.860</div>
+                </div>
+                <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:18px;">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:10px;">Receita plataforma</div>
+                  <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:32px; letter-spacing:-0.03em;">R$ 21.486</div>
+                </div>
+                <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:18px;">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A; margin-bottom:10px;">Serviços concluídos</div>
+                  <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:32px; letter-spacing:-0.03em;">812</div>
+                </div>
+                <div style="background:#fff; border:1px solid #B3261E; border-radius:14px; padding:18px;">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#B3261E; margin-bottom:10px;">Saques a aprovar</div>
+                  <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:32px; letter-spacing:-0.03em; color:#B3261E;">6</div>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; flex:1; overflow:hidden;">
+                <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:20px; display:flex; flex-direction:column;">
+                  <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px; margin-bottom:20px;">Funil do mês</div>
+                  <div style="display:flex; flex-direction:column; gap:14px;">
+                    <sc-for list="{{ funnel }}" as="f" hint-placeholder-count="5">
+                      <div>
+                        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;"><span style="font-weight:600;">{{ f.label }}</span><span style="color:#8A827A;">{{ f.n }}</span></div>
+                        <div style="height:12px; background:#F2EEE7; border-radius:6px; overflow:hidden;"><div style="{{ f.style }}"></div></div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:20px; display:flex; flex-direction:column;">
+                  <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px; margin-bottom:18px;">Ledger 10 / 10 / 80 · acumulado</div>
+                  <div style="display:flex; height:26px; border-radius:8px; overflow:hidden; border:1px solid #16130F; margin-bottom:20px;">
+                    <div style="width:80%; background:#FF5B22;"></div>
+                    <div style="width:10%; background:#0E6B4F;"></div>
+                    <div style="width:10%; background:#16130F;"></div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid #EFEAE1;"><span style="display:flex; gap:9px; align-items:center; font-size:14px;"><span style="width:10px; height:10px; border-radius:3px; background:#FF5B22;"></span>Prestadores · wallets</span><span style="font-family:'Archivo',sans-serif; font-weight:800; font-size:16px;">R$ 171.888</span></div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid #EFEAE1;"><span style="display:flex; gap:9px; align-items:center; font-size:14px;"><span style="width:10px; height:10px; border-radius:3px; background:#0E6B4F;"></span>Gerentes · comissões</span><span style="font-family:'Archivo',sans-serif; font-weight:800; font-size:16px;">R$ 21.486</span></div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;"><span style="display:flex; gap:9px; align-items:center; font-size:14px;"><span style="width:10px; height:10px; border-radius:3px; background:#16130F;"></span>Plataforma · retido</span><span style="font-family:'Archivo',sans-serif; font-weight:800; font-size:16px;">R$ 21.486</span></div>
+                  </div>
+                  <div style="margin-top:auto; background:#FFEDE4; border:1px solid #FF5B22; border-radius:11px; padding:13px 15px; font-size:13px; line-height:1.45; color:#C2400F;">Split contábil interno. Saque PIX aprovado manualmente — sem split no PSP no MVP.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D2 -->
+      <div id="d2" data-screen-label="D2 Saques" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#57504A; color:#fff; padding:4px 8px; border-radius:5px;">D2</span><span style="font-weight:600; font-size:14px;">Saques · aprovação (clicável)</span></div>
+        <div style="width:1240px; height:800px; background:#F2EEE7; border:1px solid #16130F; border-radius:16px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex;">
+          <div style="width:236px; background:#16130F; color:#F2EEE7; padding:22px 18px; display:flex; flex-direction:column; gap:26px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:30px; height:30px; border-radius:9px; background:#FF5B22; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:900; font-size:17px; color:#fff;">R</div>
+              <span style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px;">Resolveaí</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:3px;">
+              <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#F2EEE766; padding:0 12px 8px;">Admin</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Dashboard</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Pedidos</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Usuários</div>
+              <div style="background:#F2EEE714; border-radius:9px; padding:11px 12px; font-size:14px; font-weight:600; display:flex; justify-content:space-between;"><span>Saques</span><span style="background:#B3261E; color:#fff; font-size:11px; font-weight:800; padding:1px 7px; border-radius:9px;">{{ pendingCount }}</span></div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Cidades</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Categorias</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Gateways</div>
+            </div>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+            <div style="padding:22px 30px; border-bottom:1px solid #E0D9CD; background:#fff;">
+              <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:26px; letter-spacing:-0.03em;">Solicitações de saque</div>
+              <div style="font-size:14px; color:#8A827A; margin-top:4px;">Aprovação manual · transferência PIX pela conta da plataforma</div>
+            </div>
+            <div style="flex:1; padding:26px 30px; overflow:hidden;">
+              <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; overflow:hidden;">
+                <div style="display:grid; grid-template-columns:1.6fr 1fr 1.6fr 1fr 1fr 1.5fr; padding:14px 20px; background:#F2EEE7; border-bottom:1px solid #E0D9CD; font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8A827A;">
+                  <div>Solicitante</div><div>Papel</div><div>Chave PIX</div><div>Valor</div><div>Pedido</div><div>Ação</div>
+                </div>
+                <sc-for list="{{ withdrawals }}" as="w" hint-placeholder-count="6">
+                  <div style="display:grid; grid-template-columns:1.6fr 1fr 1.6fr 1fr 1fr 1.5fr; padding:15px 20px; border-bottom:1px solid #EFEAE1; align-items:center; font-size:14px;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                      <div style="width:32px; height:32px; border-radius:9px; background:#DCD5C8; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:800; font-size:11px;">{{ w.ini }}</div>
+                      <div style="font-weight:600;">{{ w.name }}</div>
+                    </div>
+                    <div><span style="{{ w.roleStyle }}">{{ w.role }}</span></div>
+                    <div style="color:#57504A; font-size:13px;">{{ w.pix }}</div>
+                    <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:16px;">{{ w.amount }}</div>
+                    <div style="color:#8A827A; font-size:13px;">{{ w.ref }}</div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                      <sc-if value="{{ w.pending }}" hint-placeholder-val="{{ true }}">
+                        <div onClick="{{ w.approve }}" style="background:#0E6B4F; color:#fff; font-weight:700; font-size:13px; padding:9px 14px; border-radius:9px; cursor:pointer;" style-hover="background:#0A5741">Aprovar</div>
+                      </sc-if>
+                      <sc-if value="{{ w.pending }}" hint-placeholder-val="{{ true }}">
+                        <div onClick="{{ w.reject }}" style="border:1px solid #E0D9CD; color:#57504A; font-weight:600; font-size:13px; padding:9px 14px; border-radius:9px; cursor:pointer;" style-hover="border-color:#B3261E; color:#B3261E">Recusar</div>
+                      </sc-if>
+                      <sc-if value="{{ w.done }}" hint-placeholder-val="{{ false }}">
+                        <span style="{{ w.doneStyle }}">{{ w.doneLabel }}</span>
+                      </sc-if>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D3 -->
+      <div id="d3" data-screen-label="D3 Cidades" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#57504A; color:#fff; padding:4px 8px; border-radius:5px;">D3</span><span style="font-weight:600; font-size:14px;">Cidades · expansão</span></div>
+        <div style="width:1240px; height:800px; background:#F2EEE7; border:1px solid #16130F; border-radius:16px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex;">
+          <div style="width:236px; background:#16130F; color:#F2EEE7; padding:22px 18px; display:flex; flex-direction:column; gap:26px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:30px; height:30px; border-radius:9px; background:#FF5B22; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:900; font-size:17px; color:#fff;">R</div>
+              <span style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px;">Resolveaí</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:3px;">
+              <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#F2EEE766; padding:0 12px 8px;">Admin</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Dashboard</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Pedidos</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Usuários</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Saques</div>
+              <div style="background:#F2EEE714; border-radius:9px; padding:11px 12px; font-size:14px; font-weight:600;">Cidades</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Categorias</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Gateways</div>
+            </div>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+            <div style="padding:22px 30px; border-bottom:1px solid #E0D9CD; background:#fff; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:26px; letter-spacing:-0.03em;">Cidades</div>
+                <div style="font-size:14px; color:#8A827A; margin-top:4px;">Ativar uma cidade libera cadastro de prestador e pedidos naquela praça</div>
+              </div>
+              <div style="background:#FF5B22; color:#fff; font-weight:700; font-size:14px; padding:11px 17px; border-radius:10px;">Nova cidade</div>
+            </div>
+            <div style="flex:1; padding:26px 30px; display:flex; flex-direction:column; gap:14px; overflow:hidden;">
+              <sc-for list="{{ cities }}" as="ct" hint-placeholder-count="4">
+                <div style="{{ ct.style }}">
+                  <div style="display:flex; align-items:center; gap:18px;">
+                    <div style="{{ ct.flagStyle }}">{{ ct.abbr }}</div>
+                    <div style="flex:1;">
+                      <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+                        <span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:21px; letter-spacing:-0.02em;">{{ ct.name }}</span>
+                        <span style="{{ ct.badgeStyle }}">{{ ct.status }}</span>
+                      </div>
+                      <div style="font-size:13px; color:#8A827A;">{{ ct.slug }}</div>
+                    </div>
+                    <div style="display:flex; gap:34px; text-align:right;">
+                      <div><div style="font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#8A827A; margin-bottom:4px;">Prestadores</div><div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:19px;">{{ ct.providers }}</div></div>
+                      <div><div style="font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#8A827A; margin-bottom:4px;">Gerentes</div><div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:19px;">{{ ct.managers }}</div></div>
+                      <div><div style="font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#8A827A; margin-bottom:4px;">GMV mês</div><div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:19px;">{{ ct.gmv }}</div></div>
+                      <div><div style="font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#8A827A; margin-bottom:4px;">Ativa</div><div onClick="{{ ct.toggle }}" style="{{ ct.toggleStyle }}"><div style="{{ ct.knobStyle }}"></div></div></div>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+              <div style="background:#fff; border:1.5px dashed #A79E92; border-radius:14px; padding:26px; text-align:center;">
+                <div style="font-weight:700; font-size:16px; margin-bottom:6px;">Fase 5 · multi-cidade</div>
+                <div style="font-size:14px; color:#8A827A;">Ativar a segunda praça não exige redeploy de schema.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D4 -->
+      <div id="d4" data-screen-label="D4 Categorias" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#57504A; color:#fff; padding:4px 8px; border-radius:5px;">D4</span><span style="font-weight:600; font-size:14px;">Categorias de serviço</span></div>
+        <div style="width:1240px; height:800px; background:#F2EEE7; border:1px solid #16130F; border-radius:16px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex;">
+          <div style="width:236px; background:#16130F; color:#F2EEE7; padding:22px 18px; display:flex; flex-direction:column; gap:26px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:30px; height:30px; border-radius:9px; background:#FF5B22; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:900; font-size:17px; color:#fff;">R</div>
+              <span style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px;">Resolveaí</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:3px;">
+              <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#F2EEE766; padding:0 12px 8px;">Admin</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Dashboard</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Pedidos</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Usuários</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Saques</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Cidades</div>
+              <div style="background:#F2EEE714; border-radius:9px; padding:11px 12px; font-size:14px; font-weight:600;">Categorias</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Gateways</div>
+            </div>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+            <div style="padding:22px 30px; border-bottom:1px solid #E0D9CD; background:#fff; display:flex; justify-content:space-between; align-items:center;">
+              <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:26px; letter-spacing:-0.03em;">Categorias · Foz do Iguaçu</div>
+              <div style="background:#FF5B22; color:#fff; font-weight:700; font-size:14px; padding:11px 17px; border-radius:10px;">Nova categoria</div>
+            </div>
+            <div style="flex:1; padding:26px 30px; overflow:hidden;">
+              <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px;">
+                <sc-for list="{{ adminCats }}" as="ac" hint-placeholder-count="8">
+                  <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:18px;" style-hover="border-color:#16130F">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;">
+                      <span style="font-size:24px;">{{ ac.icon }}</span>
+                      <span style="{{ ac.badgeStyle }}">{{ ac.status }}</span>
+                    </div>
+                    <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px; letter-spacing:-0.01em; margin-bottom:3px;">{{ ac.name }}</div>
+                    <div style="font-size:12px; color:#8A827A; margin-bottom:14px;">{{ ac.slug }}</div>
+                    <div style="display:flex; justify-content:space-between; padding-top:12px; border-top:1px solid #EFEAE1; font-size:13px;">
+                      <span style="color:#8A827A;">{{ ac.providers }} prestadores</span>
+                      <span style="font-weight:700;">{{ ac.ticket }}</span>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D5 -->
+      <div id="d5" data-screen-label="D5 Gateways" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Archivo',sans-serif; font-weight:900; font-size:11px; letter-spacing:0.1em; background:#57504A; color:#fff; padding:4px 8px; border-radius:5px;">D5</span><span style="font-weight:600; font-size:14px;">Gateways · roteamento</span></div>
+        <div style="width:1240px; height:800px; background:#F2EEE7; border:1px solid #16130F; border-radius:16px; overflow:hidden; box-shadow:7px 7px 0 #16130F1f; display:flex;">
+          <div style="width:236px; background:#16130F; color:#F2EEE7; padding:22px 18px; display:flex; flex-direction:column; gap:26px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:30px; height:30px; border-radius:9px; background:#FF5B22; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:900; font-size:17px; color:#fff;">R</div>
+              <span style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px;">Resolveaí</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:3px;">
+              <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#F2EEE766; padding:0 12px 8px;">Admin</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Dashboard</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Pedidos</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Usuários</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Saques</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Cidades</div>
+              <div style="padding:11px 12px; font-size:14px; color:#F2EEE7A6;">Categorias</div>
+              <div style="background:#F2EEE714; border-radius:9px; padding:11px 12px; font-size:14px; font-weight:600;">Gateways</div>
+            </div>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+            <div style="padding:22px 30px; border-bottom:1px solid #E0D9CD; background:#fff;">
+              <div style="font-family:'Archivo',sans-serif; font-weight:900; font-size:26px; letter-spacing:-0.03em;">Pagamentos</div>
+              <div style="font-size:14px; color:#8A827A; margin-top:4px;">Roteamento por método · herdado do skeleton</div>
+            </div>
+            <div style="flex:1; padding:26px 30px; display:flex; gap:14px; overflow:hidden;">
+              <div style="flex:1.3; display:flex; flex-direction:column; gap:14px;">
+                <div style="background:#fff; border:1px solid #16130F; border-radius:14px; padding:20px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                    <div>
+                      <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:19px;">Mercado Pago</div>
+                      <div style="font-size:13px; color:#8A827A;">PIX · cartão · webhook v2</div>
+                    </div>
+                    <span style="font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; background:#E3F1EA; color:#0E6B4F; padding:6px 10px; border-radius:5px;">Ativo</span>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:11px; font-size:14px;">
+                    <div style="display:flex; justify-content:space-between;"><span style="color:#8A827A;">Ambiente</span><span style="font-weight:600;">Produção</span></div>
+                    <div style="display:flex; justify-content:space-between;"><span style="color:#8A827A;">Access token</span><span style="font-weight:600; font-family:'Archivo',sans-serif;">APP_USR•••••4f2a</span></div>
+                    <div style="display:flex; justify-content:space-between;"><span style="color:#8A827A;">Webhook</span><span style="font-weight:600; color:#0E6B4F;">recebendo · 12 min</span></div>
+                  </div>
+                </div>
+                <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:20px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                    <div>
+                      <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:19px;">Stripe</div>
+                      <div style="font-size:13px; color:#8A827A;">Cartão internacional · fallback</div>
+                    </div>
+                    <span style="font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; background:#F2EEE7; border:1px solid #E0D9CD; color:#57504A; padding:6px 10px; border-radius:5px;">Standby</span>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:11px; font-size:14px;">
+                    <div style="display:flex; justify-content:space-between;"><span style="color:#8A827A;">Ambiente</span><span style="font-weight:600;">Produção</span></div>
+                    <div style="display:flex; justify-content:space-between;"><span style="color:#8A827A;">Uso no mês</span><span style="font-weight:600;">3 cobranças</span></div>
+                  </div>
+                </div>
+              </div>
+              <div style="flex:1; display:flex; flex-direction:column; gap:14px;">
+                <div style="background:#16130F; color:#F2EEE7; border-radius:14px; padding:20px;">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#FF5B22; margin-bottom:16px;">Constantes do ledger</div>
+                  <div style="display:flex; flex-direction:column; gap:14px;">
+                    <div>
+                      <div style="font-size:12px; color:#F2EEE7A6; margin-bottom:5px;">PLATFORM_FEE_PERCENT</div>
+                      <div style="background:#F2EEE714; border:1px solid #F2EEE733; border-radius:9px; padding:11px 14px; font-family:'Archivo',sans-serif; font-weight:800; font-size:18px;">10</div>
+                    </div>
+                    <div>
+                      <div style="font-size:12px; color:#F2EEE7A6; margin-bottom:5px;">REFERRAL_FEE_PERCENT</div>
+                      <div style="background:#F2EEE714; border:1px solid #F2EEE733; border-radius:9px; padding:11px 14px; font-family:'Archivo',sans-serif; font-weight:800; font-size:18px;">10</div>
+                    </div>
+                  </div>
+                  <div style="font-size:12px; line-height:1.5; color:#F2EEE7A6; margin-top:16px; padding-top:14px; border-top:1px solid #F2EEE726;">Alterar afeta só pedidos futuros. Cada ServiceOrder congela seus três valores.</div>
+                </div>
+                <div style="background:#fff; border:1px solid #E0D9CD; border-radius:14px; padding:20px; flex:1;">
+                  <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px; margin-bottom:16px;">Últimos webhooks</div>
+                  <div style="display:flex; flex-direction:column;">
+                    <sc-for list="{{ hooks }}" as="h" hint-placeholder-count="5">
+                      <div style="display:flex; gap:12px; align-items:center; padding:11px 0; border-bottom:1px solid #EFEAE1;">
+                        <div style="{{ h.dotStyle }}"></div>
+                        <div style="flex:1; font-size:13px; font-weight:600;">{{ h.event }}</div>
+                        <div style="font-size:12px; color:#8A827A;">{{ h.time }}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div style="border-top:2px solid #16130F; padding-top:26px; display:flex; flex-wrap:wrap; gap:30px; font-size:14px; color:#57504A;">
+    <div><strong style="color:#16130F;">Navegação:</strong> os CTAs principais do app do contratante (<a href="#a1">A1</a> → <a href="#a9">A9</a>) e do prestador (<a href="#b1">B1</a> → <a href="#b6">B6</a>) são clicáveis.</div>
+    <div><strong style="color:#16130F;">Interativo:</strong> valor do orçamento em <a href="#b4">B4</a> recalcula o split em <a href="#a7">A7</a> e <a href="#a9">A9</a>; aprovação de saque em <a href="#d2">D2</a>; toggle de cidade em <a href="#d3">D3</a>.</div>
+  </div>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showSplitToContratante&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Produto&quot;},&quot;platformFeePercent&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:10,&quot;min&quot;:0,&quot;max&quot;:30,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Ledger&quot;},&quot;referralFeePercent&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:10,&quot;min&quot;:0,&quot;max&quot;:30,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Ledger&quot;}}">
+const BRL = n => "R$ " + n.toLocaleString("pt-BR", {minimumFractionDigits:0, maximumFractionDigits:0});
+
+const CARD = "background:#fff; border:1px solid #E0D9CD; border-radius:16px; padding:18px; cursor:pointer; transition:border-color .15s";
+const CARD_ON = "background:#fff; border:2px solid #16130F; border-radius:16px; padding:17px; cursor:pointer; box-shadow:3px 3px 0 #16130F";
+
+const badge = (bg, fg, bd) => "font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; background:" + bg + "; color:" + fg + "; padding:4px 9px; border-radius:5px; border:1px solid " + (bd || bg) + "; display:inline-block";
+
+class Component extends DCLogic {
+  state = {
+    amount: 180,
+    cat: "hidraulica",
+    accepted: null,
+    wd: {},
+    cityOn: { foz: true, cdl: false, mcr: false, sma: false }
+  };
+
+  renderVals() {
+    const platPct = Number(this.props.platformFeePercent ?? 10);
+    const refPct = Number(this.props.referralFeePercent ?? 10);
+    const provPct = Math.max(0, 100 - platPct - refPct);
+    const showSplit = this.props.showSplitToContratante ?? true;
+
+    const gross = Math.max(0, Number(this.state.amount) || 0);
+    const plat = Math.round(gross * platPct / 100);
+    const ref = Math.round(gross * refPct / 100);
+    const prov = gross - plat - ref;
+
+    const setA = v => () => this.setState({ amount: v });
+
+    const cats = [
+      { slug:"hidraulica", icon:"🔧", name:"Hidráulica", count:"12 prestadores" },
+      { slug:"eletrica", icon:"⚡", name:"Elétrica", count:"9 prestadores" },
+      { slug:"pintura", icon:"🎨", name:"Pintura", count:"7 prestadores" },
+      { slug:"pedreiro", icon:"🧱", name:"Alvenaria", count:"11 prestadores" },
+      { slug:"montagem", icon:"🪛", name:"Montagem", count:"14 prestadores" },
+      { slug:"climatizacao", icon:"❄️", name:"Ar-condicionado", count:"6 prestadores" },
+      { slug:"marcenaria", icon:"🪚", name:"Marcenaria", count:"4 prestadores" },
+      { slug:"jardim", icon:"🌿", name:"Jardinagem", count:"5 prestadores" }
+    ].map(c => ({
+      ...c,
+      style: (this.state.cat === c.slug ? CARD_ON : CARD).replace("padding:18px", "padding:16px").replace("padding:17px", "padding:15px"),
+      pick: () => this.setState({ cat: c.slug })
+    }));
+
+    const rawQuotes = [
+      { id:"js", initials:"JS", name:"João Souza", meta:"4,8 ★ · 61 serviços · 3,2 km", price:"R$ 180", msg:"Troco o sifão e reviso a saída. Levo peça. Consigo hoje entre 14h e 15h." },
+      { id:"rl", initials:"RL", name:"Rafael Lima", meta:"4,6 ★ · 28 serviços · 6,8 km", price:"R$ 145", msg:"Posso ir amanhã de manhã. Se precisar trocar o sifão, a peça é por fora." }
+    ];
+    const quotes = rawQuotes.map(q => {
+      const on = this.state.accepted === q.id;
+      return {
+        ...q,
+        style: on ? "background:#fff; border:2px solid #16130F; border-radius:18px; padding:17px; box-shadow:3px 3px 0 #FF5B22" : "background:#fff; border:1px solid #E0D9CD; border-radius:18px; padding:18px",
+        btnStyle: "flex:1; text-align:center; padding:13px; border-radius:11px; font-weight:700; font-size:14px; cursor:pointer; background:" + (on ? "#0E6B4F" : "#16130F") + "; color:#fff",
+        btnLabel: on ? "Aceito ✓" : "Aceitar",
+        accept: () => this.setState({ accepted: on ? null : q.id })
+      };
+    });
+
+    const demands = [
+      { title:"Vazamento no sifão da pia", sub:"Centro · 3,2 km · R. Alm. Barroso", urgency:"Hoje", ago:"12 min", quotes:"2 orçamentos enviados", hot:true },
+      { title:"Instalar chuveiro elétrico", sub:"Jardim São Paulo · 5,1 km", urgency:"Hoje", ago:"40 min", quotes:"nenhum orçamento", hot:true },
+      { title:"Caixa d'água com infiltração", sub:"Vila A · 8,4 km", urgency:"Esta semana", ago:"2 h", quotes:"1 orçamento enviado", hot:false },
+      { title:"Trocar registro do banheiro", sub:"Porto Meira · 11 km", urgency:"Sem pressa", ago:"1 d", quotes:"3 orçamentos enviados", hot:false }
+    ].map(d => ({
+      ...d,
+      style: "background:#fff; border:1px solid " + (d.hot ? "#16130F" : "#E0D9CD") + "; border-radius:16px; padding:16px; cursor:pointer",
+      tagStyle: d.urgency === "Hoje"
+        ? badge("#FFEDE4", "#C2400F", "#FF5B22")
+        : (d.urgency === "Esta semana" ? badge("#F2EEE7", "#57504A", "#E0D9CD") : badge("#F2EEE7", "#8A827A", "#E0D9CD"))
+    }));
+
+    const ledger = [
+      { label:"Serviço #1042 · 80%", date:"3 ago · Vazamento pia", amount:"+ R$ 144", kind:"in" },
+      { label:"Serviço #1038 · 80%", date:"2 ago · Chuveiro elétrico", amount:"+ R$ 216", kind:"in" },
+      { label:"Saque PIX", date:"1 ago · aprovado", amount:"− R$ 900", kind:"out" },
+      { label:"Serviço #1031 · 80%", date:"30 jul · Caixa d'água", amount:"+ R$ 480", kind:"in" },
+      { label:"Serviço #1029 · 80%", date:"29 jul · Registro banheiro", amount:"+ R$ 120", kind:"in" }
+    ].map(t => ({
+      ...t,
+      dotStyle: "width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:" + (t.kind === "in" ? "#E3F1EA" : "#F2EEE7") + "; border:1px solid " + (t.kind === "in" ? "#0E6B4F" : "#E0D9CD"),
+      amtStyle: "font-family:'Archivo',sans-serif; font-weight:800; font-size:15px; color:" + (t.kind === "in" ? "#0E6B4F" : "#57504A")
+    }));
+
+    const barVals = [1620, 1880, 2310, 2140, 2890, 3418];
+    const barMonths = ["mar", "abr", "mai", "jun", "jul", "ago"];
+    const maxBar = Math.max(...barVals);
+    const bars = barVals.map((v, i) => ({
+      v: (v / 1000).toFixed(1).replace(".", ",") + "k",
+      m: barMonths[i],
+      style: "width:100%; height:" + Math.round((v / maxBar) * 170) + "px; border-radius:6px 6px 0 0; background:" + (i === barVals.length - 1 ? "#FF5B22" : "#16130F") + "; border:1px solid #16130F"
+    }));
+
+    const topRefs = [
+      { ini:"JS", name:"João Souza", jobs:"18 serviços · hidráulica", comm:"R$ 486" },
+      { ini:"AC", name:"Aline Cardoso", jobs:"15 serviços · pintura", comm:"R$ 412" },
+      { ini:"RL", name:"Rafael Lima", jobs:"12 serviços · hidráulica", comm:"R$ 338" },
+      { ini:"BT", name:"Bruno Tavares", jobs:"11 serviços · montagem", comm:"R$ 297" }
+    ];
+
+    const ACTIVE = badge("#E3F1EA", "#0E6B4F", "#0E6B4F");
+    const IDLE = badge("#F2EEE7", "#8A827A", "#E0D9CD");
+    const PEND = badge("#FFEDE4", "#C2400F", "#FF5B22");
+
+    const network = [
+      { ini:"JS", name:"João Souza", since:"fev/26", cat:"Hidráulica", jobs:"18", rating:"4,8 ★", comm:"R$ 486", status:"Ativo", on:1 },
+      { ini:"AC", name:"Aline Cardoso", since:"mar/26", cat:"Pintura", jobs:"15", rating:"4,9 ★", comm:"R$ 412", status:"Ativo", on:1 },
+      { ini:"RL", name:"Rafael Lima", since:"mar/26", cat:"Hidráulica", jobs:"12", rating:"4,6 ★", comm:"R$ 338", status:"Ativo", on:1 },
+      { ini:"BT", name:"Bruno Tavares", since:"abr/26", cat:"Montagem", jobs:"11", rating:"4,7 ★", comm:"R$ 297", status:"Ativo", on:1 },
+      { ini:"MG", name:"Marina Gomes", since:"mai/26", cat:"Elétrica", jobs:"8", rating:"4,5 ★", comm:"R$ 214", status:"Ativo", on:1 },
+      { ini:"CD", name:"Carlos Duarte", since:"jun/26", cat:"Alvenaria", jobs:"3", rating:"4,2 ★", comm:"R$ 96", status:"Ocioso", on:0 },
+      { ini:"PS", name:"Paulo Santos", since:"jul/26", cat:"Climatização", jobs:"1", rating:"—", comm:"R$ 32", status:"Ocioso", on:0 },
+      { ini:"VN", name:"Vera Nunes", since:"jul/26", cat:"Jardinagem", jobs:"0", rating:"—", comm:"R$ 0", status:"Cadastro", on:2 }
+    ].map(n => ({ ...n, badgeStyle: n.on === 1 ? ACTIVE : (n.on === 2 ? PEND : IDLE) }));
+
+    const commissions = [
+      { id:"#1042", svc:"Vazamento no sifão", prov:"João Souza", gross:"R$ 180", comm:"R$ 18", status:"Creditado", ok:1 },
+      { id:"#1041", svc:"Pintura de quarto", prov:"Aline Cardoso", gross:"R$ 1.400", comm:"R$ 140", status:"Creditado", ok:1 },
+      { id:"#1040", svc:"Montagem de guarda-roupa", prov:"Bruno Tavares", gross:"R$ 320", comm:"R$ 32", status:"Creditado", ok:1 },
+      { id:"#1039", svc:"Troca de disjuntor", prov:"Marina Gomes", gross:"R$ 260", comm:"R$ 26", status:"Pendente", ok:0 },
+      { id:"#1038", svc:"Chuveiro elétrico", prov:"Rafael Lima", gross:"R$ 270", comm:"R$ 27", status:"Creditado", ok:1 },
+      { id:"#1037", svc:"Reboco de muro", prov:"Carlos Duarte", gross:"R$ 960", comm:"R$ 96", status:"Pendente", ok:0 },
+      { id:"#1036", svc:"Instalação de split", prov:"Paulo Santos", gross:"R$ 320", comm:"R$ 32", status:"Creditado", ok:1 }
+    ].map(c => ({ ...c, badgeStyle: c.ok ? ACTIVE : PEND }));
+
+    const funnelRaw = [
+      { label:"Pedidos publicados", n:"1.284", pct:100 },
+      { label:"Com orçamento", n:"1.106", pct:86 },
+      { label:"Orçamento aceito", n:"902", pct:70 },
+      { label:"Pago", n:"864", pct:67 },
+      { label:"Concluído", n:"812", pct:63 }
+    ];
+    const funnel = funnelRaw.map((f, i) => ({
+      ...f,
+      style: "height:100%; width:" + f.pct + "%; background:" + (i === funnelRaw.length - 1 ? "#0E6B4F" : "#FF5B22") + "; border-radius:6px"
+    }));
+
+    const wdRaw = [
+      { id:"w1", ini:"JS", name:"João Souza", role:"Prestador", pix:"cpf ***.418.***-22", amount:"R$ 1.184", ref:"#1042 +3" },
+      { id:"w2", ini:"MF", name:"Marcos Ferreira", role:"Gerente", pix:"marcos@resolveai.app", amount:"R$ 2.740", ref:"comissões ago" },
+      { id:"w3", ini:"AC", name:"Aline Cardoso", role:"Prestador", pix:"(45) 9 9812-4400", amount:"R$ 3.360", ref:"#1041 +6" },
+      { id:"w4", ini:"BT", name:"Bruno Tavares", role:"Prestador", pix:"cpf ***.902.***-07", amount:"R$ 768", ref:"#1040 +2" },
+      { id:"w5", ini:"LS", name:"Lúcia Santos", role:"Gerente", pix:"lucia.s@gmail.com", amount:"R$ 940", ref:"comissões ago" },
+      { id:"w6", ini:"MG", name:"Marina Gomes", role:"Prestador", pix:"cpf ***.115.***-91", amount:"R$ 624", ref:"#1039 +1" }
+    ];
+    const withdrawals = wdRaw.map(w => {
+      const st = this.state.wd[w.id];
+      return {
+        ...w,
+        roleStyle: w.role === "Gerente" ? badge("#E3F1EA", "#0E6B4F", "#0E6B4F") : badge("#FFEDE4", "#C2400F", "#FF5B22"),
+        pending: !st,
+        done: !!st,
+        doneLabel: st === "ok" ? "Pago via PIX ✓" : "Recusado",
+        doneStyle: st === "ok" ? badge("#E3F1EA", "#0E6B4F", "#0E6B4F") : badge("#FBE8E6", "#B3261E", "#B3261E"),
+        approve: () => this.setState(s => ({ wd: { ...s.wd, [w.id]: "ok" } })),
+        reject: () => this.setState(s => ({ wd: { ...s.wd, [w.id]: "no" } }))
+      };
+    });
+    const pendingCount = wdRaw.filter(w => !this.state.wd[w.id]).length;
+
+    const cityRaw = [
+      { key:"foz", abbr:"FOZ", name:"Foz do Iguaçu", slug:"foz-do-iguacu · PR", providers:"64", managers:"5", gmv:"R$ 214.860" },
+      { key:"cdl", abbr:"CDL", name:"Cascavel", slug:"cascavel · PR", providers:"0", managers:"1", gmv:"—" },
+      { key:"mcr", abbr:"MCR", name:"Medianeira", slug:"medianeira · PR", providers:"0", managers:"0", gmv:"—" },
+      { key:"sma", abbr:"SMI", name:"Santa Terezinha de Itaipu", slug:"santa-terezinha-itaipu · PR", providers:"0", managers:"0", gmv:"—" }
+    ];
+    const cities = cityRaw.map(c => {
+      const on = this.state.cityOn[c.key];
+      return {
+        ...c,
+        status: on ? "Ativa" : "Inativa",
+        badgeStyle: on ? ACTIVE : IDLE,
+        style: "background:#fff; border:1px solid " + (on ? "#16130F" : "#E0D9CD") + "; border-radius:14px; padding:20px",
+        flagStyle: "width:54px; height:54px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-family:'Archivo',sans-serif; font-weight:900; font-size:14px; letter-spacing:0.04em; background:" + (on ? "#16130F" : "#F2EEE7") + "; color:" + (on ? "#F2EEE7" : "#8A827A") + "; border:1px solid " + (on ? "#16130F" : "#E0D9CD"),
+        toggleStyle: "width:48px; height:26px; border-radius:13px; padding:3px; cursor:pointer; display:flex; justify-content:" + (on ? "flex-end" : "flex-start") + "; background:" + (on ? "#0E6B4F" : "#DCD5C8") + "; border:1px solid " + (on ? "#0E6B4F" : "#C9C1B4") + "; transition:background .15s",
+        knobStyle: "width:20px; height:20px; border-radius:50%; background:#fff;",
+        toggle: () => this.setState(s => ({ cityOn: { ...s.cityOn, [c.key]: !s.cityOn[c.key] } }))
+      };
+    });
+
+    const adminCats = [
+      { icon:"🔧", name:"Hidráulica", slug:"hidraulica", providers:"12", ticket:"R$ 240", on:1 },
+      { icon:"⚡", name:"Elétrica", slug:"eletrica", providers:"9", ticket:"R$ 280", on:1 },
+      { icon:"🎨", name:"Pintura", slug:"pintura", providers:"7", ticket:"R$ 1.150", on:1 },
+      { icon:"🧱", name:"Alvenaria", slug:"pedreiro", providers:"11", ticket:"R$ 1.860", on:1 },
+      { icon:"🪛", name:"Montagem", slug:"montagem", providers:"14", ticket:"R$ 210", on:1 },
+      { icon:"❄️", name:"Ar-condicionado", slug:"climatizacao", providers:"6", ticket:"R$ 420", on:1 },
+      { icon:"🪚", name:"Marcenaria", slug:"marcenaria", providers:"4", ticket:"R$ 890", on:1 },
+      { icon:"🌿", name:"Jardinagem", slug:"jardim", providers:"5", ticket:"R$ 180", on:0 }
+    ].map(a => ({ ...a, status: a.on ? "Ativa" : "Rascunho", badgeStyle: a.on ? ACTIVE : IDLE }));
+
+    const hooks = [
+      { event:"payment.updated · PAID #1042", time:"12 min", ok:1 },
+      { event:"payment.updated · PAID #1041", time:"48 min", ok:1 },
+      { event:"payment.updated · PAID #1040", time:"2 h", ok:1 },
+      { event:"payment.updated · retry 1", time:"3 h", ok:0 },
+      { event:"payment.updated · PAID #1039", time:"5 h", ok:1 }
+    ].map(h => ({
+      ...h,
+      dotStyle: "width:9px; height:9px; border-radius:50%; background:" + (h.ok ? "#0E6B4F" : "#C2400F")
+    }));
+
+    return {
+      amount: this.state.amount,
+      setAmount: e => this.setState({ amount: e.target.value }),
+      setA150: setA(150), setA180: setA(180), setA240: setA(240), setA320: setA(320),
+      grossFmt: BRL(gross), platFmt: BRL(plat), refFmt: BRL(ref), provFmt: BRL(prov),
+      showSplit,
+      platPct: platPct + "%", refPct: refPct + "%", provPct: provPct + "%",
+      barProv: "width:" + provPct + "%; background:#FF5B22",
+      barRef: "width:" + refPct + "%; background:#0E6B4F",
+      barPlat: "width:" + platPct + "%; background:#16130F",
+      cats, quotes, demands, ledger, bars, topRefs, network, commissions,
+      funnel, withdrawals, pendingCount, cities, adminCats, hooks
+    };
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1,15 +1,18 @@
 # resolveai-app
 
 Marketplace de manutenção, construção e instalação (marido de aluguel).  
-Cidade piloto: **Foz do Iguaçu**. Split: **10% plataforma + 10% indicador + 80% prestador**.
+Cidade piloto: **Foz do Iguaçu**. Split: **10% plataforma + 10% indicação + 80% prestador** (indicação: **10% gerente** ou **5%+5% prestador+gerente**).
 
 Produto e repositório **independentes** do Registraaê. A base técnica (auth, pagamentos, Docker, UI kit) foi herdada e refatorada.
 
 ## Documentação
 
-- [Estudo de produto (Fase 0)](docs/ESTUDO_PRODUTO.md)
-- [Roadmap dos painéis Admin / Gerente (Fase 3b)](docs/PAINEIS_ROADMAP.md)
-- Design hi-fi: `docs/Design do projeto de matching híbrido/`
+- **[Produto — fonte de verdade](docs/PRODUTO.md)**
+- **[Telas e fluxos (47)](docs/TELAS_E_FLUXOS.md)**
+- **[Roadmap produto final](docs/ROADMAP_PRODUTO_FINAL.md)**
+- [Estudo Fase 0 (histórico)](docs/ESTUDO_PRODUTO.md)
+- [Painéis 3b (arquivado)](docs/PAINEIS_ROADMAP.md)
+- Aceite visual: `docs/MVP design completo e fluxos fechados/` (47 telas)
 - Migrations: `apps/backend/alembic/README_RESOLVEAI.md`
 
 ## Stack
@@ -23,8 +26,8 @@ Produto e repositório **independentes** do Registraaê. A base técnica (auth, 
 
 ## Fase atual
 
-**3b (painéis v2)** em paralelo com **4 (mobile Expo)**.  
-MVP de domínio/split (Fase 2) e painéis mínimos (Fase 3) já entregues. Detalhe das tasks: [PAINEIS_ROADMAP.md](docs/PAINEIS_ROADMAP.md).
+**4a** — fechar gaps do fluxo feliz + ledger cidade/5/5.  
+Detalhe: [ROADMAP_PRODUTO_FINAL.md](docs/ROADMAP_PRODUTO_FINAL.md).
 
 ## Subir local
 
@@ -46,4 +49,4 @@ cd ../.. && pnpm install && pnpm dev:frontend
 cd apps/mobile && npm install && npm start
 ```
 
-Fluxo de teste: use seed (admin/gerente) no painel web → cadastre prestador no mobile com código + Foz → contratante solicita → prestador orça → contratante aceita e paga.
+Fluxo de teste: use seed (admin/gerente) no painel web → cadastre prestador no mobile com código + Foz → contratante solicita → prestador orça → contratante aceita e paga → confirma conclusão.
