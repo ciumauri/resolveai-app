@@ -16,6 +16,7 @@ export function AuthGate({
 
   if (loading) return <Loader />;
   if (!user) return <Redirect href="/login" />;
+  if (user.must_change_password) return <Redirect href="/nova-senha" />;
   if (!allow.includes(user.role)) return <Redirect href="/" />;
 
   return <>{children}</>;

@@ -25,6 +25,10 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (authLoading || !user) return
+    if (user.must_change_password) {
+      router.replace("/nova-senha")
+      return
+    }
     const dest = panelHomeForRole(user.role)
     if (dest) router.replace(dest)
   }, [user, authLoading, router])
@@ -104,6 +108,14 @@ export default function LoginPage() {
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </Button>
             </div>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <Link
+              href="/recuperar-senha"
+              className="text-sm text-brand hover:underline"
+            >
+              Esqueci a senha
+            </Link>
           </div>
           <Button type="submit" className="w-full bg-brand hover:bg-brand-hover" disabled={isLoading}>
             {isLoading ? (

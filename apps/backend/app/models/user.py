@@ -57,6 +57,7 @@ class User(Base):
     slug = Column(String, unique=True, index=True, nullable=True)
     is_blocked = Column(Boolean, nullable=False, default=False)
     block_reason = Column(String(500), nullable=True)
+    must_change_password = Column(Boolean, nullable=False, default=False)
 
     city_id = Column(
         PG_UUID(as_uuid=True) if not _use_sqlite() else CompatUUID(),

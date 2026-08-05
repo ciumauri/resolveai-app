@@ -37,6 +37,7 @@ class AdminService:
             created_at=user.created_at,
             referral_code=code,
             city_id=user.city_id,
+            must_change_password=bool(getattr(user, "must_change_password", False)),
         )
 
     def list_users(
@@ -120,6 +121,19 @@ class AdminService:
             )
         referral_service.regenerate_referral_code(self.db, user)
         return user
+
+    def reset_user_password(self, user_id: UUID, new_password: str, admin_id: UUID) -> User:
+        user = self.user_repo.get_by_id(user_id)
+        if not user or user.deleted_at is not None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado")
+        if user.role == UserRole.ADMIN and user_id != admin_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Não é permitido redefinir a senha de outro administrador.",
+            )
+        user.password_hash = get_password_hash(new_password)
+        user.must_change_password = True
+        return self.user_repo.update(user)
 
     def update_user_block(self, user_id: UUID, data: AdminUserUpdate, admin_id: UUID) -> User:
         user = self.user_repo.get_by_id(user_id)

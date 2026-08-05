@@ -69,18 +69,32 @@ def test_contratante_cannot_set_payout(client, contratante):
 
 @pytest.mark.integration
 def test_forgot_password_does_not_leak_user(client, contratante):
-    with patch(
-        "app.services.auth_service.email_service.send_password_reset_email",
-        return_value=True,
+    with (
+        patch("app.services.auth_service.email_service.is_configured", return_value=True),
+        patch(
+            "app.services.auth_service.email_service.send_password_reset_email",
+            return_value=True,
+        ),
     ):
         res = client.post(
             "/api/auth/forgot-password",
             json={"email": contratante.email},
         )
-    assert res.status_code == 200
+        assert res.status_code == 200
 
-    res2 = client.post(
-        "/api/auth/forgot-password",
-        json={"email": "naoexiste@example.com"},
-    )
-    assert res2.status_code == 200
+        res2 = client.post(
+            "/api/auth/forgot-password",
+            json={"email": "naoexiste@example.com"},
+        )
+        assert res2.status_code == 200
+
+
+@pytest.mark.integration
+def test_forgot_password_unavailable_without_email(client):
+    with patch("app.services.auth_service.email_service.is_configured", return_value=False):
+        res = client.post(
+            "/api/auth/forgot-password",
+            json={"email": "alguem@example.com"},
+        )
+    assert res.status_code == 503
+

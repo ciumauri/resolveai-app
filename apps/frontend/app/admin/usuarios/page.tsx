@@ -16,6 +16,7 @@ import {
   adminPromoteGerente,
   adminPutPrestadorCategories,
   adminRegenerateReferralCode,
+  adminResetUserPassword,
   type AdminUser,
   type Category,
 } from "@/lib/api/services"
@@ -314,6 +315,32 @@ export default function AdminUsuariosPage() {
                 </td>
                 <td className="px-5 py-4">
                   <div className="flex flex-wrap gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="border-[#D4CDC2] bg-white"
+                      onClick={async () => {
+                        if (
+                          !confirm(
+                            `Resetar senha de ${u.email} para 123456?\nNo próximo login a pessoa será obrigada a criar uma nova senha.`
+                          )
+                        ) {
+                          return
+                        }
+                        try {
+                          const res = await adminResetUserPassword(u.id)
+                          toast.success("Senha resetada para 123456", {
+                            description: `${res.email} deve trocar no primeiro acesso.`,
+                          })
+                        } catch (e) {
+                          toast.error("Erro", {
+                            description: e instanceof Error ? e.message : "Falha",
+                          })
+                        }
+                      }}
+                    >
+                      Resetar senha
+                    </Button>
                     {(u.role === "PRESTADOR" || u.role === "GERENTE") && (
                       <Button
                         size="sm"

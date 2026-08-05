@@ -141,6 +141,10 @@ export function PanelShell({ children, role, nav }: PanelShellProps) {
       router.replace("/login")
       return
     }
+    if (user.must_change_password) {
+      router.replace("/nova-senha")
+      return
+    }
     if (role === "GERENTE" && user.role !== "GERENTE" && user.role !== "ADMIN") {
       router.replace("/login")
       return

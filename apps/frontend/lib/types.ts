@@ -11,4 +11,5 @@ export interface User {
   payout_pix_key_type?: string | null
   payout_account_holder?: string | null
   created_at?: string
+  must_change_password?: boolean
 }

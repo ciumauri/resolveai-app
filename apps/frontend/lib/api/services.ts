@@ -298,6 +298,16 @@ export const adminPromoteGerente = (id: string) =>
   api<AdminUser>(`/api/admin/users/${id}/promote-gerente`, { method: "POST" })
 export const adminRegenerateReferralCode = (id: string) =>
   api<AdminUser>(`/api/admin/users/${id}/regenerate-referral-code`, { method: "POST" })
+export const adminResetUserPassword = (id: string) =>
+  api<{
+    message: string
+    email: string
+    temporary_password: string
+    must_change_password: boolean
+  }>(`/api/admin/users/${id}/reset-password`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  })
 export const adminListOrders = () =>
   api<{
     items: Array<{

@@ -16,7 +16,7 @@ from app.services.stripe_settings_service import StripeSettingsService
 from app.services.mercado_pago_settings_service import MercadoPagoSettingsService
 from app.services.payment_routing_service import PaymentRoutingService
 from app.services import catalog_service
-from app.schemas.user import AdminCreateGerente, AdminUserResponse, AdminUserUpdate
+from app.schemas.user import AdminCreateGerente, AdminResetPassword, AdminUserResponse, AdminUserUpdate
 from app.schemas.admin_stripe import AdminStripeSettingsResponse, AdminStripeSettingsUpdate
 from app.schemas.admin_mercado_pago import (
     AdminMercadoPagoSettingsResponse,
@@ -116,6 +116,27 @@ def regenerate_referral_code(
     service = AdminService(db)
     user = service.regenerate_user_referral_code(user_id)
     return service.to_admin_response(user)
+
+
+@router.post(
+    "/users/{user_id}/reset-password",
+    response_model=dict,
+    summary="Redefinir senha de um usuário",
+)
+def reset_user_password(
+    user_id: UUID,
+    data: AdminResetPassword = AdminResetPassword(),
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    service = AdminService(db)
+    user = service.reset_user_password(user_id, data.new_password, current_user.id)
+    return {
+        "message": "Senha redefinida. Usuário deve trocar no próximo acesso.",
+        "email": user.email,
+        "temporary_password": data.new_password,
+        "must_change_password": True,
+    }
 
 
 @router.delete("/users/{user_id}", status_code=204, summary="Excluir usuário")

@@ -14,6 +14,7 @@ from app.schemas.user import (
     UserUpdateSlug,
     ForgotPasswordRequest,
     ResetPasswordRequest,
+    ChangePasswordRequest,
     MessageResponse,
 )
 from app.schemas.withdrawal import UserPayoutProfileUpdate
@@ -117,6 +118,15 @@ def forgot_password(data: ForgotPasswordRequest, db: Session = Depends(get_db)):
 @router.post("/reset-password", response_model=MessageResponse)
 def reset_password(data: ResetPasswordRequest, db: Session = Depends(get_db)):
     return AuthService(db).reset_password(data)
+
+
+@router.post("/change-password", response_model=MessageResponse)
+def change_password(
+    data: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return AuthService(db).change_password(current_user, data)
 
 
 @router.delete("/me", status_code=204)

@@ -21,6 +21,7 @@ export type User = {
   role: "CONTRATANTE" | "PRESTADOR" | "GERENTE" | "ADMIN";
   slug?: string | null;
   city_id?: string | null;
+  must_change_password?: boolean;
 };
 
 export type City = { id: string; slug: string; name: string; active: boolean };
@@ -106,6 +107,18 @@ export const login = (email: string, password: string) =>
   api<{ access_token: string; refresh_token: string; user: User }>("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
+  });
+
+export const forgotPassword = (email: string) =>
+  api<{ message: string }>("/api/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+
+export const changePassword = (current_password: string, new_password: string) =>
+  api<{ message: string }>("/api/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify({ current_password, new_password }),
   });
 
 export const register = (body: {

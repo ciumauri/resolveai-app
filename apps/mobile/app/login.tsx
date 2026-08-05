@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/lib/auth";
 import { AlertPopup, Field, PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
+import { colors, fonts } from "@/lib/theme";
 
 export default function LoginScreen() {
   const { login } = useAuth();
@@ -20,6 +21,10 @@ export default function LoginScreen() {
     setBusy(true);
     try {
       const user = await login(email, password);
+      if (user.must_change_password) {
+        router.replace("/nova-senha");
+        return;
+      }
       if (user.role === "PRESTADOR" || user.role === "GERENTE" || user.role === "ADMIN") {
         router.replace("/(prestador)");
       } else if (user.role === "CONTRATANTE") {
@@ -58,6 +63,11 @@ export default function LoginScreen() {
         onChangeText={setPassword}
         onSubmitEditing={onSubmit}
       />
+      <Pressable onPress={() => router.push("/recuperar-senha")} style={{ marginBottom: 12 }}>
+        <Text style={{ fontFamily: fonts.bodySemi, color: colors.brand, fontSize: 14 }}>
+          Esqueci a senha
+        </Text>
+      </Pressable>
       <PrimaryButton label={busy ? "Entrando…" : "Entrar"} onPress={onSubmit} disabled={busy} />
       <View style={{ marginTop: 12 }}>
         <PrimaryButton

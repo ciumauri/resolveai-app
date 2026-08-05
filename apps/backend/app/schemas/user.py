@@ -36,6 +36,7 @@ class UserResponse(UserBase):
     payout_pix_key: str | None = None
     payout_pix_key_type: str | None = None
     payout_account_holder: str | None = None
+    must_change_password: bool = False
 
 
 class UserUpdateSlug(BaseModel):
@@ -77,6 +78,20 @@ class ResetPasswordRequest(BaseModel):
         return v
 
 
+class ChangePasswordRequest(BaseModel):
+    """Troca de senha autenticada (obrigatória após reset temporário)."""
+
+    current_password: str
+    new_password: str
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_password_length(cls, v: str) -> str:
+        if len(v) < 6:
+            raise ValueError("A senha deve ter pelo menos 6 caracteres")
+        return v
+
+
 class MessageResponse(BaseModel):
     message: str
 
@@ -96,6 +111,7 @@ class AdminUserResponse(BaseModel):
     created_at: datetime
     referral_code: str | None = None
     city_id: UUID | None = None
+    must_change_password: bool = False
 
 
 class AdminCreateGerente(BaseModel):
@@ -104,6 +120,22 @@ class AdminCreateGerente(BaseModel):
     city_id: UUID | None = None
 
     @field_validator("password")
+    @classmethod
+    def validate_password_length(cls, v: str) -> str:
+        if len(v) < 6:
+            raise ValueError("A senha deve ter pelo menos 6 caracteres")
+        return v
+
+
+DEFAULT_TEMP_PASSWORD = "123456"
+
+
+class AdminResetPassword(BaseModel):
+    """Admin redefine senha. Padrão 123456 — usuário deve trocar no próximo login."""
+
+    new_password: str = DEFAULT_TEMP_PASSWORD
+
+    @field_validator("new_password")
     @classmethod
     def validate_password_length(cls, v: str) -> str:
         if len(v) < 6:

@@ -17,7 +17,15 @@ from app.core.auth import (
     create_refresh_token,
     decode_token,
 )
-from app.schemas.user import UserCreate, UserLogin, UserUpdateSlug, ForgotPasswordRequest, ResetPasswordRequest
+from app.schemas.user import (
+    DEFAULT_TEMP_PASSWORD,
+    ChangePasswordRequest,
+    ForgotPasswordRequest,
+    ResetPasswordRequest,
+    UserCreate,
+    UserLogin,
+    UserUpdateSlug,
+)
 from app.services.email_service import email_service
 
 log = logging.getLogger(__name__)
@@ -144,7 +152,8 @@ class AuthService:
                 "id": str(user.id),
                 "email": user.email,
                 "role": user.role.value,
-            }
+                "must_change_password": bool(getattr(user, "must_change_password", False)),
+            },
         }
 
     _PASSWORD_RESET_SENT_MESSAGE = (
@@ -153,6 +162,14 @@ class AuthService:
 
     def request_password_reset(self, data: ForgotPasswordRequest) -> dict:
         """Solicita redefinição de senha. Resposta genérica para não revelar se o e-mail existe."""
+        if not email_service.is_configured():
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=(
+                    "Recuperação por e-mail indisponível no momento. "
+                    "Peça ao administrador para redefinir sua senha."
+                ),
+            )
         user = self.repository.get_by_email(data.email)
         if user:
             if not email_service.send_password_reset_email(user.email, user.id):
@@ -187,8 +204,31 @@ class AuthService:
             )
 
         user.password_hash = get_password_hash(data.new_password)
+        user.must_change_password = False
         self.repository.update(user)
         return {"message": "Senha redefinida com sucesso. Faça login com a nova senha."}
+
+    def change_password(self, user: User, data: ChangePasswordRequest) -> dict:
+        """Troca senha do usuário autenticado; limpa flag de troca obrigatória."""
+        if not verify_password(data.current_password, user.password_hash):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Senha atual incorreta.",
+            )
+        if data.new_password == data.current_password:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="A nova senha deve ser diferente da atual.",
+            )
+        if data.new_password == DEFAULT_TEMP_PASSWORD:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Escolha uma senha diferente da temporária (123456).",
+            )
+        user.password_hash = get_password_hash(data.new_password)
+        user.must_change_password = False
+        self.repository.update(user)
+        return {"message": "Senha atualizada com sucesso."}
 
     def get_user_by_id(self, user_id: UUID) -> User | None:
         """Obtém usuário por ID"""
