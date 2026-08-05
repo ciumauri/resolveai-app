@@ -57,15 +57,23 @@ class ServiceOrder(Base):
         nullable=False,
         index=True,
     )
-    # Snapshot do indicador no momento do pagamento/criação
+    # Snapshot: quem indicou o prestador (código) + gerente da cidade
     referred_by_user_id = Column(
         PG_UUID(as_uuid=True) if not _use_sqlite() else CompatUUID(),
         ForeignKey("users.id"),
         nullable=True,
     )
+    city_manager_user_id = Column(
+        PG_UUID(as_uuid=True) if not _use_sqlite() else CompatUUID(),
+        ForeignKey("users.id"),
+        nullable=True,
+        index=True,
+    )
     gross_amount = Column(Numeric(12, 2), nullable=False)
     platform_fee = Column(Numeric(12, 2), nullable=False)
-    referral_fee = Column(Numeric(12, 2), nullable=False)
+    referral_fee = Column(Numeric(12, 2), nullable=False)  # manager_fee + referrer_fee
+    manager_fee = Column(Numeric(12, 2), nullable=False, default=0)
+    referrer_fee = Column(Numeric(12, 2), nullable=False, default=0)
     provider_net = Column(Numeric(12, 2), nullable=False)
     payment_status = Column(
         String(32), nullable=False, default=ServiceOrderPaymentStatus.PENDING.value, index=True
@@ -80,3 +88,4 @@ class ServiceOrder(Base):
     contratante = relationship("User", foreign_keys=[contratante_id])
     prestador = relationship("User", foreign_keys=[prestador_id])
     referred_by = relationship("User", foreign_keys=[referred_by_user_id])
+    city_manager = relationship("User", foreign_keys=[city_manager_user_id])

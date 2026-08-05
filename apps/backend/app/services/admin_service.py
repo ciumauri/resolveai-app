@@ -78,6 +78,10 @@ class AdminService:
         )
         created = self.user_repo.create(user)
         referral_service.ensure_referral_code(self.db, created)
+        if data.city_id is not None:
+            from app.services.catalog_service import patch_city
+
+            patch_city(self.db, data.city_id, manager_user_id=created.id)
         return created
 
     def promote_to_gerente(self, user_id: UUID, admin_id: UUID) -> User:

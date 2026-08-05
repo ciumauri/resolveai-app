@@ -31,10 +31,28 @@ def test_ledger_settings_default_and_update(client, db, admin_user):
     put = client.put(
         "/api/admin/ledger-settings",
         headers=auth_header(admin_user),
-        json={"platform_fee_percent": 15, "referral_fee_percent": 5},
+        json={
+            "platform_fee_percent": 15,
+            "referral_fee_percent": 5,
+            "provider_net_percent": 80,
+        },
     )
     assert put.status_code == 200
     assert Decimal(str(put.json()["provider_net_percent"])) == Decimal("80.00")
+
+
+@pytest.mark.integration
+def test_ledger_settings_rejects_provider_sum_not_100(db):
+    svc = LedgerSettingsService(db)
+    with pytest.raises(Exception) as exc:
+        svc.update(
+            LedgerSettingsUpdate(
+                platform_fee_percent=Decimal("10"),
+                referral_fee_percent=Decimal("10"),
+                provider_net_percent=Decimal("70"),
+            )
+        )
+    assert exc.value.status_code == 400
 
 
 @pytest.mark.integration

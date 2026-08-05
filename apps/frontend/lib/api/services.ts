@@ -34,6 +34,8 @@ export type City = {
   slug: string
   name: string
   active: boolean
+  manager_user_id?: string | null
+  manager_email?: string | null
   prestadores_count?: number
   gerentes_count?: number
   gmv_brl?: string
@@ -183,6 +185,8 @@ export const getMyNetwork = () =>
       prestador_id?: string
       prestador_email?: string | null
       referral_fee: string
+      manager_fee?: string
+      referrer_fee?: string
       gross_amount: string
       paid_at?: string | null
       status?: string
@@ -197,6 +201,33 @@ export const getMyNetwork = () =>
       commission_brl: string
     }>
   }>("/api/me/network")
+
+export const getMyNetworkMember = (userId: string) =>
+  api<{
+    prestador: {
+      id: string
+      email: string
+      city_id?: string | null
+      created_at?: string | null
+      paid_jobs?: number
+      commission_brl?: string
+      gross_brl?: string
+      status?: string
+    }
+    jobs: Array<{
+      order_id: string
+      prestador_id?: string
+      prestador_email?: string | null
+      referral_fee: string
+      manager_fee?: string
+      referrer_fee?: string
+      gross_amount: string
+      paid_at?: string | null
+      status?: string
+    }>
+    kyc_status: string
+    open_dispute: boolean
+  }>(`/api/me/network/${userId}`)
 export const createWithdrawal = (amount: number) =>
   api<{ id: string; amount_brl: string; status: string }>("/api/me/withdrawals", {
     method: "POST",
@@ -312,17 +343,72 @@ export const adminListOrders = () =>
   api<{
     items: Array<{
       id: string
+      request_id?: string
       gross_amount: string
       platform_fee: string
       referral_fee: string
+      manager_fee?: string
+      referrer_fee?: string
       provider_net: string
       contratante_email?: string
       prestador_email?: string
+      city_manager_email?: string | null
+      referrer_email?: string | null
       paid_at?: string
       psp_provider?: string | null
     }>
     total: number
   }>("/api/admin/finance/orders")
+
+export const adminGetOrder = (id: string) =>
+  api<{
+    id: string
+    request_id: string
+    gross_amount: string
+    platform_fee: string
+    referral_fee: string
+    manager_fee: string
+    referrer_fee: string
+    provider_net: string
+    payment_status: string
+    psp_provider?: string | null
+    created_at?: string | null
+    paid_at?: string | null
+    request?: {
+      id?: string | null
+      title?: string | null
+      status?: string | null
+      address_text?: string | null
+      neighborhood?: string | null
+      description?: string | null
+    } | null
+    parties: {
+      contratante?: { id: string; email: string } | null
+      prestador?: { id: string; email: string } | null
+      city_manager?: { id: string; email: string } | null
+      referrer?: { id: string; email: string } | null
+    }
+    quotes: Array<{
+      id: string
+      prestador_id: string
+      amount: string
+      status: string
+      created_at?: string | null
+    }>
+    ledger_transactions: Array<{
+      id: string
+      amount: string
+      type: string
+      reason: string
+      created_at?: string | null
+    }>
+    timeline: Array<{
+      at?: string | null
+      event: string
+      status?: string
+      detail?: string
+    }>
+  }>(`/api/admin/finance/orders/${id}`)
 
 export const adminListRequests = (params?: { status?: string; limit?: number }) => {
   const q = new URLSearchParams()
@@ -358,8 +444,15 @@ export const adminListCities = (params?: { year?: number; month?: number }) => {
 }
 export const adminCreateCity = (body: { name: string; slug?: string; active?: boolean }) =>
   api<City>("/api/admin/cities", { method: "POST", body: JSON.stringify(body) })
-export const adminPatchCity = (id: string, body: { name?: string; active?: boolean }) =>
-  api<City>(`/api/admin/cities/${id}`, { method: "PATCH", body: JSON.stringify(body) })
+export const adminPatchCity = (
+  id: string,
+  body: {
+    name?: string
+    active?: boolean
+    manager_user_id?: string | null
+    clear_manager?: boolean
+  }
+) => api<City>(`/api/admin/cities/${id}`, { method: "PATCH", body: JSON.stringify(body) })
 
 export const adminListCategories = () => api<Category[]>("/api/admin/categories")
 export const adminCreateCategory = (body: {
@@ -406,10 +499,15 @@ export const adminGetLedgerSettings = () =>
   api<{
     platform_fee_percent: number | string
     referral_fee_percent: number | string
+    manager_fee_percent: number | string
+    referrer_fee_percent: number | string
     provider_net_percent: number | string
   }>("/api/admin/ledger-settings")
 export const adminPutLedgerSettings = (body: {
   platform_fee_percent?: number
+  manager_fee_percent?: number
+  referrer_fee_percent?: number
+  provider_net_percent?: number
   referral_fee_percent?: number
 }) => api("/api/admin/ledger-settings", { method: "PUT", body: JSON.stringify(body) })
 

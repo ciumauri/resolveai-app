@@ -67,14 +67,14 @@ export default function GerenteIndicadosPage() {
           </thead>
           <tbody>
             {filtered.map((p) => (
-              <tr key={p.id} className="border-t border-[#E0D9CD]">
+              <tr key={p.id} className="border-t border-[#E0D9CD] hover:bg-[#F7F3EC]/50">
                 <td className="px-5 py-4">
-                  <div className="flex items-center gap-3">
+                  <Link href={`/gerente/indicados/${p.id}`} className="flex items-center gap-3">
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E7E2D9] text-xs font-bold">
                       {initialsFromEmail(p.email)}
                     </span>
-                    <span className="font-medium">{p.email}</span>
-                  </div>
+                    <span className="font-medium hover:underline">{p.email}</span>
+                  </Link>
                 </td>
                 <td className="px-5 py-4">
                   <span

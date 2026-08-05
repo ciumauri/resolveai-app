@@ -50,7 +50,7 @@ export default function GerenteHomePage() {
             Comissão do mês
           </p>
           <p className="font-display text-[32px] font-black tracking-tight">{brl(monthCommission)}</p>
-          <p className="mt-1.5 text-xs text-cream/65">mês corrente · 10%</p>
+          <p className="mt-1.5 text-xs text-cream/65">mês corrente · sua fatia</p>
         </div>
         <PanelSurface className="p-[18px]">
           <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">

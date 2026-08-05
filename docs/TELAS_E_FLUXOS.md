@@ -61,10 +61,10 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 |----|--------|------------|--------|-----|
 | C1 | Visão geral | `/gerente` | ✅ | — |
 | C2 | Meus indicados | `/gerente/indicados` | ✅ | — |
-| C3 | Comissões · extrato | `/gerente/comissoes` | ⚠️ | Ajustar após ledger 5/5 |
-| C4 | Convidar prestador | `/gerente/convidar` | ✅ | Nav lateral: copiar link |
+| C3 | Comissões · extrato | `/gerente/comissoes` | ✅ | Fatia real (10% ou 5%) |
+| C4 | Convidar prestador | `/gerente/convidar` | ✅ | No nav |
 | C5 | Carteira e saque | `/gerente/carteira` | ✅ | — |
-| C6 | Detalhe do indicado | — | ⚠️/❌ | Sem rota dedicada; Fase 4e |
+| C6 | Detalhe do indicado | `/gerente/indicados/[id]` | ✅ | KYC/chamado stub até 4b/4d |
 | C7 | Entrar no painel | `/login` | ✅ | Auth web compartilhado |
 | C8 | Recuperar senha | `/recuperar-senha` | ✅ | — |
 | C9 | Criar nova senha | `/redefinir-senha`, `/nova-senha` | ✅ | — |
@@ -80,12 +80,12 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | D3 | Cidades · expansão | `/admin/cidades` | ✅ | 2ª praça = Fase 5 |
 | D4 | Categorias de serviço | `/admin/categorias` | ✅ | — |
 | D5 | Gateways · roteamento | `/admin/gateways` | ✅ | — |
-| D6 | Fila de verificação | — | ❌ | Fase 4b |
-| D7 | Chamados · dinheiro retido | — | ❌ | Fase 4d |
-| D8 | Pedido · ledger e timeline | `/admin/pedidos` | ⚠️ | Lista + split; falta detalhe timeline D8 |
-| D9 | Gerentes e códigos | `/admin/usuarios` | ⚠️ | Criar/promover gerente existe; falta tela dedicada D9 |
+| D6 | Fila de verificação | `/admin/verificacao` | ⚠️ | Shell; KYC Fase 4b |
+| D7 | Chamados | `/admin/chamados` | ✅ | Lista de solicitações (Abertos/Resolvidos). Sem item “Demandas” no nav |
+| D8 | Pedido · ledger e timeline | `/admin/pedidos`, `/admin/pedidos/[id]` | ✅ | — |
+| D9 | Gerentes e códigos | `/admin/usuarios` (+ cidade↔gerente em `/admin/cidades`) | ✅ | Sem rota `/admin/gerentes` no nav |
 
-Extra entregue (fora do hi-fi original): `/admin/demandas` (solicitações OPEN).
+`/admin/demandas` redireciona para `/admin/chamados` (legado).
 
 ---
 

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Link from "next/link"
 import { PanelSurface, PanelTopBar, brl } from "@/components/panel-shell"
 import { adminListOrders } from "@/lib/api/services"
 import { downloadCsv } from "@/lib/csv"
@@ -24,7 +25,7 @@ export default function AdminPedidosPage() {
     <>
       <PanelTopBar
         title="Pedidos"
-        subtitle={`${total} pagos · split 10 / 10 / 80`}
+        subtitle={`${total} pagos · split 10 / (10 ou 5+5) / 80`}
         actions={
           <Button
             variant="outline"
@@ -37,9 +38,12 @@ export default function AdminPedidosPage() {
                   "id",
                   "contratante",
                   "prestador",
+                  "gerente",
+                  "indicador",
                   "bruto",
                   "plataforma",
-                  "indicacao",
+                  "manager_fee",
+                  "referrer_fee",
                   "liquido",
                   "pago_em",
                   "psp",
@@ -48,9 +52,12 @@ export default function AdminPedidosPage() {
                   o.id,
                   o.contratante_email,
                   o.prestador_email,
+                  o.city_manager_email || "",
+                  o.referrer_email || "",
                   o.gross_amount,
                   o.platform_fee,
-                  o.referral_fee,
+                  o.manager_fee || "",
+                  o.referrer_fee || "",
                   o.provider_net,
                   o.paid_at || "",
                   o.psp_provider || "",
@@ -70,20 +77,28 @@ export default function AdminPedidosPage() {
               <th className="px-5 py-3.5">Contratante</th>
               <th className="px-5 py-3.5">Prestador</th>
               <th className="px-5 py-3.5">Bruto</th>
-              <th className="px-5 py-3.5">Plataforma</th>
-              <th className="px-5 py-3.5">Indicação</th>
+              <th className="px-5 py-3.5">Gerente</th>
+              <th className="px-5 py-3.5">Indicador</th>
               <th className="px-5 py-3.5">Líquido</th>
               <th className="px-5 py-3.5">Pago em</th>
             </tr>
           </thead>
           <tbody>
             {items.map((o) => (
-              <tr key={o.id} className="border-t border-[#E0D9CD]">
-                <td className="px-5 py-4 font-medium">{o.contratante_email || "—"}</td>
+              <tr key={o.id} className="border-t border-[#E0D9CD] hover:bg-[#F7F3EC]/50">
+                <td className="px-5 py-4 font-medium">
+                  <Link href={`/admin/pedidos/${o.id}`} className="text-ink hover:underline">
+                    {o.contratante_email || "—"}
+                  </Link>
+                </td>
                 <td className="px-5 py-4">{o.prestador_email || "—"}</td>
                 <td className="px-5 py-4 font-semibold tabular-nums">{brl(o.gross_amount)}</td>
-                <td className="px-5 py-4 tabular-nums text-[#8A827A]">{brl(o.platform_fee)}</td>
-                <td className="px-5 py-4 tabular-nums text-[#8A827A]">{brl(o.referral_fee)}</td>
+                <td className="px-5 py-4 tabular-nums text-[#8A827A]">
+                  {brl(o.manager_fee || 0)}
+                </td>
+                <td className="px-5 py-4 tabular-nums text-[#8A827A]">
+                  {brl(o.referrer_fee || 0)}
+                </td>
                 <td className="px-5 py-4 font-semibold tabular-nums text-forest">
                   {brl(o.provider_net)}
                 </td>
@@ -100,9 +115,7 @@ export default function AdminPedidosPage() {
           </tbody>
         </table>
         {items.length === 0 && (
-          <p className="px-5 py-10 text-center text-sm text-[#8A827A]">
-            Nenhum pedido pago ainda.
-          </p>
+          <p className="px-5 py-10 text-center text-sm text-[#8A827A]">Nenhum pedido pago.</p>
         )}
       </PanelSurface>
     </>

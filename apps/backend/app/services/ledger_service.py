@@ -90,11 +90,30 @@ def apply_order_ledger(db: Session, order: ServiceOrder) -> None:
         reason="PROVIDER_EARNING_HOLD",
         service_order_id=order.id,
     )
-    if order.referred_by_user_id and Decimal(str(order.referral_fee)) > 0:
+
+    manager_fee = Decimal(str(getattr(order, "manager_fee", 0) or 0))
+    referrer_fee = Decimal(str(getattr(order, "referrer_fee", 0) or 0))
+    # Legado: orders antigos só tinham referral_fee
+    if manager_fee == 0 and referrer_fee == 0 and order.referred_by_user_id:
+        referrer_fee = Decimal(str(order.referral_fee or 0))
+
+    if order.city_manager_user_id and manager_fee > 0:
+        _credit_pending(
+            db,
+            user_id=order.city_manager_user_id,
+            amount=manager_fee,
+            reason="MANAGER_COMMISSION_HOLD",
+            service_order_id=order.id,
+        )
+    if (
+        order.referred_by_user_id
+        and referrer_fee > 0
+        and order.referred_by_user_id != order.city_manager_user_id
+    ):
         _credit_pending(
             db,
             user_id=order.referred_by_user_id,
-            amount=Decimal(str(order.referral_fee)),
+            amount=referrer_fee,
             reason="REFERRAL_COMMISSION_HOLD",
             service_order_id=order.id,
         )
@@ -118,7 +137,6 @@ def release_order_ledger(db: Session, order: ServiceOrder) -> None:
         )
     )
     if not hold:
-        # Pedidos antigos creditados direto em available — nada a liberar
         return
 
     _release_pending(
@@ -128,11 +146,29 @@ def release_order_ledger(db: Session, order: ServiceOrder) -> None:
         reason="PROVIDER_EARNING",
         service_order_id=order.id,
     )
-    if order.referred_by_user_id and Decimal(str(order.referral_fee)) > 0:
+
+    manager_fee = Decimal(str(getattr(order, "manager_fee", 0) or 0))
+    referrer_fee = Decimal(str(getattr(order, "referrer_fee", 0) or 0))
+    if manager_fee == 0 and referrer_fee == 0 and order.referred_by_user_id:
+        referrer_fee = Decimal(str(order.referral_fee or 0))
+
+    if order.city_manager_user_id and manager_fee > 0:
+        _release_pending(
+            db,
+            user_id=order.city_manager_user_id,
+            amount=manager_fee,
+            reason="MANAGER_COMMISSION",
+            service_order_id=order.id,
+        )
+    if (
+        order.referred_by_user_id
+        and referrer_fee > 0
+        and order.referred_by_user_id != order.city_manager_user_id
+    ):
         _release_pending(
             db,
             user_id=order.referred_by_user_id,
-            amount=Decimal(str(order.referral_fee)),
+            amount=referrer_fee,
             reason="REFERRAL_COMMISSION",
             service_order_id=order.id,
         )

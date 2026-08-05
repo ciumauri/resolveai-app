@@ -8,6 +8,39 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 UrgencyLiteral = Literal["TODAY", "THIS_WEEK", "FLEX"]
 
 
+class ServiceOrderOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    request_id: UUID
+    quote_id: UUID
+    contratante_id: UUID
+    prestador_id: UUID
+    referred_by_user_id: UUID | None = None
+    city_manager_user_id: UUID | None = None
+    gross_amount: Decimal
+    platform_fee: Decimal
+    referral_fee: Decimal
+    manager_fee: Decimal = Decimal("0")
+    referrer_fee: Decimal = Decimal("0")
+    provider_net: Decimal
+    payment_status: str
+    psp_provider: str | None = None
+    created_at: datetime
+    paid_at: datetime | None = None
+
+
+class FeePreviewOut(BaseModel):
+    gross: Decimal
+    platform_fee: Decimal
+    referral_fee: Decimal
+    manager_fee: Decimal = Decimal("0")
+    referrer_fee: Decimal = Decimal("0")
+    provider_net: Decimal
+    platform_fee_percent: Decimal
+    referral_fee_percent: Decimal
+
+
 class CityOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -15,6 +48,7 @@ class CityOut(BaseModel):
     slug: str
     name: str
     active: bool
+    manager_user_id: UUID | None = None
 
 
 class AdminCityOut(CityOut):
@@ -23,7 +57,7 @@ class AdminCityOut(CityOut):
     gmv_brl: str = "0"
     period_year: int | None = None
     period_month: int | None = None
-
+    manager_email: str | None = None
 
 class ServiceCategoryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -94,25 +128,6 @@ class ServiceQuoteOut(BaseModel):
     prestador_slug: str | None = None
 
 
-class ServiceOrderOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: UUID
-    request_id: UUID
-    quote_id: UUID
-    contratante_id: UUID
-    prestador_id: UUID
-    referred_by_user_id: UUID | None = None
-    gross_amount: Decimal
-    platform_fee: Decimal
-    referral_fee: Decimal
-    provider_net: Decimal
-    payment_status: str
-    psp_provider: str | None = None
-    created_at: datetime
-    paid_at: datetime | None = None
-
-
 class ReferralCodeOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -125,15 +140,6 @@ class WalletOut(BaseModel):
 
     balance_available: Decimal
     balance_pending: Decimal
-
-
-class FeePreviewOut(BaseModel):
-    gross: Decimal
-    platform_fee: Decimal
-    referral_fee: Decimal
-    provider_net: Decimal
-    platform_fee_percent: Decimal
-    referral_fee_percent: Decimal
 
 
 class PrestadorProfileOut(BaseModel):

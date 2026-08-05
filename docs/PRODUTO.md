@@ -7,7 +7,7 @@ Documento canônico do produto. Substitui o estudo de Fase 0 para decisões atua
 | Produto / repositório | **resolveai-app** |
 | Negócio | Marketplace de manutenção, construção e instalação |
 | Cidade piloto | Foz do Iguaçu |
-| Fase atual | **4a** (fechar gaps do fluxo feliz + ledger cidade/5/5) |
+| Fase atual | **4a** (gaps mobile restantes; ledger cidade/5/5 e painéis D8/D9/C6 ✅) |
 | Aceite visual | [Hi-fi 47 telas](./MVP%20design%20completo%20e%20fluxos%20fechados/Resolveai%20App.dc.html) |
 
 O design de **24 telas** em [`Design do projeto de matching híbrido/`](./Design%20do%20projeto%20de%20matching%20híbrido/) é **histórico (superseded)** — não usar como aceite.
@@ -32,8 +32,8 @@ O design de **24 telas** em [`Design do projeto de matching híbrido/`](./Design
 |-------|------------|
 | **CONTRATANTE** | App mobile A (Expo) |
 | **PRESTADOR** | App mobile B (Expo); pode indicar com código |
-| **GERENTE** | Web `/gerente` + app B quando presta; **um gerente por cidade** |
-| **ADMIN** | Web `/admin` |
+| **GERENTE** | Web `/gerente` **exclusivo** + app B quando presta; **um gerente por cidade** |
+| **ADMIN** | Web `/admin` **exclusivo** (inclui Verificação/Chamados no hi-fi) |
 
 Web consumidor legado (`/solicitar`, etc.) não é superfície oficial.
 

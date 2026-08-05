@@ -27,7 +27,10 @@ export default function GerenteComissoesPage() {
 
   return (
     <>
-      <PanelTopBar title="Comissões" subtitle="Extrato 10% sobre prestadores indicados" />
+      <PanelTopBar
+        title="Comissões"
+        subtitle="Extrato da fatia de indicação (10% direto ou 5% quando o prestador indica)"
+      />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <PanelSurface className="p-4">

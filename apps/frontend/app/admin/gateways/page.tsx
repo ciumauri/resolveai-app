@@ -28,7 +28,8 @@ export default function AdminGatewaysPage() {
   const [pixProvider, setPixProvider] = useState("mercado_pago")
   const [cardProvider, setCardProvider] = useState("stripe")
   const [platformFee, setPlatformFee] = useState("10")
-  const [referralFee, setReferralFee] = useState("10")
+  const [managerFee, setManagerFee] = useState("5")
+  const [referrerFee, setReferrerFee] = useState("5")
   const [providerNet, setProviderNet] = useState("80")
   const [meta, setMeta] = useState({ stripeSecret: false, mpToken: false })
   const [webhooks, setWebhooks] = useState<
@@ -69,7 +70,8 @@ export default function AdminGatewaysPage() {
         setPixProvider(r.pix_provider)
         setCardProvider(r.card_provider)
         setPlatformFee(String(ledger.platform_fee_percent))
-        setReferralFee(String(ledger.referral_fee_percent))
+        setManagerFee(String(ledger.manager_fee_percent ?? 5))
+        setReferrerFee(String(ledger.referrer_fee_percent ?? 5))
         setProviderNet(String(ledger.provider_net_percent))
         setWebhooks(wh.items)
         setWebhookTotal(wh.total)
@@ -160,12 +162,12 @@ export default function AdminGatewaysPage() {
               Constantes do ledger
             </p>
             <p className="text-xs text-cream/55">
-              Alterar afeta só pedidos futuros. Cada ServiceOrder congela seus três valores.
+              Alterar afeta só pedidos futuros. Cada pedido congela os valores no aceite.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label className="text-cream/70">PLATFORM_FEE_PERCENT</Label>
+              <Label className="text-cream/70">Taxa da plataforma (%)</Label>
               <Input
                 type="number"
                 min={0}
@@ -175,32 +177,71 @@ export default function AdminGatewaysPage() {
                 onChange={(e) => {
                   setPlatformFee(e.target.value)
                   const p = Number(e.target.value) || 0
-                  const r = Number(referralFee) || 0
-                  setProviderNet(String(Math.max(0, +(100 - p - r).toFixed(2))))
+                  const m = Number(managerFee) || 0
+                  const r = Number(referrerFee) || 0
+                  setProviderNet(String(Math.max(0, +(100 - p - m - r).toFixed(2))))
                 }}
                 className="border-cream/20 bg-[#2A2622] text-cream"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-cream/70">REFERRAL_FEE_PERCENT</Label>
+              <Label className="text-cream/70">Comissão do gerente (%)</Label>
               <Input
                 type="number"
                 min={0}
                 max={100}
                 step="0.01"
-                value={referralFee}
+                value={managerFee}
                 onChange={(e) => {
-                  setReferralFee(e.target.value)
+                  setManagerFee(e.target.value)
+                  const m = Number(e.target.value) || 0
+                  const p = Number(platformFee) || 0
+                  const r = Number(referrerFee) || 0
+                  setProviderNet(String(Math.max(0, +(100 - p - m - r).toFixed(2))))
+                }}
+                className="border-cream/20 bg-[#2A2622] text-cream"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-cream/70">Taxa do prestador indicador (%)</Label>
+              <Input
+                type="number"
+                min={0}
+                max={100}
+                step="0.01"
+                value={referrerFee}
+                onChange={(e) => {
+                  setReferrerFee(e.target.value)
                   const r = Number(e.target.value) || 0
                   const p = Number(platformFee) || 0
-                  setProviderNet(String(Math.max(0, +(100 - p - r).toFixed(2))))
+                  const m = Number(managerFee) || 0
+                  setProviderNet(String(Math.max(0, +(100 - p - m - r).toFixed(2))))
+                }}
+                className="border-cream/20 bg-[#2A2622] text-cream"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-cream/70">Líquido do prestador (%)</Label>
+              <Input
+                type="number"
+                min={0}
+                max={100}
+                step="0.01"
+                value={providerNet}
+                onChange={(e) => {
+                  setProviderNet(e.target.value)
+                  const n = Number(e.target.value) || 0
+                  const p = Number(platformFee) || 0
+                  const r = Number(referrerFee) || 0
+                  setManagerFee(String(Math.max(0, +(100 - p - r - n).toFixed(2))))
                 }}
                 className="border-cream/20 bg-[#2A2622] text-cream"
               />
             </div>
           </div>
-          <p className="rounded-lg border border-cream/15 bg-[#2A2622] px-3 py-2 text-sm text-cream/80">
-            Prestador (residual): <strong className="text-cream">{providerNet}%</strong>
+          <p className="text-xs text-cream/55">
+            Soma = 100%. Se o gerente indicou direto, ele recebe gerente + indicador. Se um
+            prestador indicou, divide nesses dois percentuais.
           </p>
           <Button
             className="bg-brand text-white hover:bg-brand-hover"
@@ -208,10 +249,13 @@ export default function AdminGatewaysPage() {
               try {
                 const saved = await adminPutLedgerSettings({
                   platform_fee_percent: Number(platformFee),
-                  referral_fee_percent: Number(referralFee),
+                  manager_fee_percent: Number(managerFee),
+                  referrer_fee_percent: Number(referrerFee),
+                  provider_net_percent: Number(providerNet),
                 })
                 setPlatformFee(String(saved.platform_fee_percent))
-                setReferralFee(String(saved.referral_fee_percent))
+                setManagerFee(String(saved.manager_fee_percent))
+                setReferrerFee(String(saved.referrer_fee_percent))
                 setProviderNet(String(saved.provider_net_percent))
                 toast.success("Ledger salvo")
               } catch (e) {

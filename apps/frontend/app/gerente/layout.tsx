@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 import { PanelShell } from "@/components/panel-shell"
 
+/** Nav do hi-fi C1–C5: Visão geral · Meus indicados · Comissões · Carteira. Convidar = CTA na home. */
 const NAV = [
   { href: "/gerente", label: "Visão geral" },
   { href: "/gerente/indicados", label: "Meus indicados" },

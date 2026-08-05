@@ -1,0 +1,176 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import Link from "next/link"
+import { useParams } from "next/navigation"
+import { PanelSurface, PanelTopBar, brl } from "@/components/panel-shell"
+import { adminGetOrder } from "@/lib/api/services"
+import { toast } from "@/lib/utils/toast"
+import { Button } from "@/components/ui/button"
+
+const EVENT_LABEL: Record<string, string> = {
+  publicado: "Demanda publicada",
+  orcamento: "Orçamento recebido",
+  pedido_criado: "Pedido criado",
+  pago: "Pagamento confirmado",
+  status_pedido: "Status do pedido",
+}
+
+export default function AdminPedidoDetailPage() {
+  const params = useParams()
+  const id = String(params.id || "")
+  const [order, setOrder] = useState<Awaited<ReturnType<typeof adminGetOrder>> | null>(null)
+
+  useEffect(() => {
+    if (!id) return
+    adminGetOrder(id)
+      .then(setOrder)
+      .catch((e) => toast.error("Erro", { description: e.message }))
+  }, [id])
+
+  if (!order) {
+    return (
+      <>
+        <PanelTopBar title="Pedido" subtitle="Carregando…" />
+        <PanelSurface className="p-8 text-sm text-[#8A827A]">Buscando ledger…</PanelSurface>
+      </>
+    )
+  }
+
+  const { parties, request } = order
+
+  return (
+    <>
+      <PanelTopBar
+        title="Pedido · ledger"
+        subtitle={order.id.slice(0, 8)}
+        actions={
+          <Button asChild variant="outline" className="border-[#D4CDC2] bg-white">
+            <Link href="/admin/pedidos">← Lista</Link>
+          </Button>
+        }
+      />
+
+      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <PanelSurface className="p-4">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">Bruto</p>
+          <p className="font-display mt-1 text-xl font-black">{brl(order.gross_amount)}</p>
+        </PanelSurface>
+        <PanelSurface className="p-4">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+            Plataforma
+          </p>
+          <p className="font-display mt-1 text-xl font-black">{brl(order.platform_fee)}</p>
+        </PanelSurface>
+        <PanelSurface className="p-4">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+            Gerente / Indicador
+          </p>
+          <p className="font-display mt-1 text-lg font-black">
+            {brl(order.manager_fee)}
+            {Number(order.referrer_fee) > 0 ? ` + ${brl(order.referrer_fee)}` : ""}
+          </p>
+        </PanelSurface>
+        <PanelSurface className="p-4">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+            Prestador
+          </p>
+          <p className="font-display mt-1 text-xl font-black text-forest">
+            {brl(order.provider_net)}
+          </p>
+        </PanelSurface>
+      </div>
+
+      <div className="mb-4 grid gap-4 lg:grid-cols-2">
+        <PanelSurface className="p-5">
+          <h2 className="font-display text-lg font-extrabold">Partes</h2>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-[#8A827A]">Contratante</dt>
+              <dd className="font-medium">{parties.contratante?.email || "—"}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-[#8A827A]">Prestador</dt>
+              <dd className="font-medium">{parties.prestador?.email || "—"}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-[#8A827A]">Gerente da cidade</dt>
+              <dd className="font-medium">{parties.city_manager?.email || "—"}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-[#8A827A]">Indicador (código)</dt>
+              <dd className="font-medium">{parties.referrer?.email || "—"}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-[#8A827A]">Pagamento</dt>
+              <dd className="font-medium">
+                {order.payment_status}
+                {order.psp_provider ? ` · ${order.psp_provider}` : ""}
+              </dd>
+            </div>
+          </dl>
+          {request ? (
+            <div className="mt-4 border-t border-[#E0D9CD] pt-4 text-sm">
+              <p className="font-semibold">{request.title || "Demanda"}</p>
+              <p className="mt-1 text-[#8A827A]">{request.status}</p>
+              <p className="mt-2 text-ink/80">{request.address_text}</p>
+            </div>
+          ) : null}
+        </PanelSurface>
+
+        <PanelSurface className="p-5">
+          <h2 className="font-display text-lg font-extrabold">Timeline</h2>
+          <ol className="mt-3 space-y-3">
+            {order.timeline.map((t, i) => (
+              <li key={`${t.event}-${i}`} className="flex gap-3 text-sm">
+                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand" />
+                <div>
+                  <p className="font-medium">{EVENT_LABEL[t.event] || t.event}</p>
+                  <p className="text-xs text-[#8A827A]">
+                    {t.status || ""}
+                    {t.detail ? ` · ${t.detail}` : ""}
+                    {t.at ? ` · ${new Date(t.at).toLocaleString("pt-BR")}` : ""}
+                  </p>
+                </div>
+              </li>
+            ))}
+            {order.timeline.length === 0 && (
+              <li className="text-sm text-[#8A827A]">Sem eventos registrados.</li>
+            )}
+          </ol>
+        </PanelSurface>
+      </div>
+
+      <PanelSurface className="overflow-hidden">
+        <div className="border-b border-[#E0D9CD] px-5 py-3">
+          <h2 className="font-display text-base font-extrabold">Lançamentos da carteira</h2>
+        </div>
+        <table className="w-full text-sm">
+          <thead className="bg-[#F7F3EC]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+            <tr>
+              <th className="px-5 py-3">Motivo</th>
+              <th className="px-5 py-3">Tipo</th>
+              <th className="px-5 py-3">Valor</th>
+              <th className="px-5 py-3">Quando</th>
+            </tr>
+          </thead>
+          <tbody>
+            {order.ledger_transactions.map((t) => (
+              <tr key={t.id} className="border-t border-[#E0D9CD]">
+                <td className="px-5 py-3 font-mono text-xs">{t.reason}</td>
+                <td className="px-5 py-3">{t.type}</td>
+                <td className="px-5 py-3 font-semibold tabular-nums">{brl(t.amount)}</td>
+                <td className="px-5 py-3 text-[#8A827A]">
+                  {t.created_at ? new Date(t.created_at).toLocaleString("pt-BR") : "—"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {order.ledger_transactions.length === 0 && (
+          <p className="px-5 py-8 text-center text-sm text-[#8A827A]">Sem lançamentos ainda.</p>
+        )}
+      </PanelSurface>
+    </>
+  )
+}

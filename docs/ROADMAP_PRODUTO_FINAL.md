@@ -39,13 +39,14 @@ flowchart LR
 
 ### Ledger e praça
 
-- [ ] Modelo: cidade com `manager_user_id` (um gerente por praça)
-- [ ] Cadastro associa usuário à cidade e ao gerente da cidade
-- [ ] `ServiceOrder` congela `city_manager_user_id`, `referred_by_user_id` (se prestador), `manager_fee`, `referrer_fee` (0 ou 5%), `platform_fee`, `provider_net`
-- [ ] Regra: indicação gerente → manager 10%; indicação prestador → manager 5% + referrer 5%
-- [ ] `ledger_service` credita os dois destinatários (hold → release na confirmação)
-- [ ] Recibo mobile + preview orçamento + painéis C3/admin pedidos exibem o split real
-- [ ] Testes de ledger (gerente 10%; prestador+gerente 5+5)
+- [x] Modelo: cidade com `manager_user_id` (um gerente por praça)
+- [x] Cadastro associa usuário à cidade e ao gerente da cidade
+- [x] `ServiceOrder` congela `city_manager_user_id`, `referred_by_user_id` (se prestador), `manager_fee`, `referrer_fee` (0 ou 5%), `platform_fee`, `provider_net`
+- [x] Regra: indicação gerente → manager 10%; indicação prestador → manager 5% + referrer 5%
+- [x] `ledger_service` credita os dois destinatários (hold → release na confirmação)
+- [x] Recibo mobile + preview orçamento + painéis C3/admin pedidos exibem o split real
+- [x] Testes de ledger (gerente 10%; prestador+gerente 5+5)
+- [x] Painéis D8 detalhe, D9 gerentes, C6 indicado (onda painéis)
 
 ### Gaps de UX do fluxo feliz
 
@@ -112,9 +113,9 @@ flowchart LR
 
 - [ ] B11 agenda: abas Agendados / Orçados
 - [ ] B13 editar perfil público (bio, fotos)
-- [ ] C6 detalhe do indicado
-- [ ] D9 tela Gerentes e códigos (dedicada)
-- [ ] Nav gerente: Carteira + Seu código / Copiar link explícitos no shell
+- [x] C6 detalhe do indicado
+- [x] D9 gerentes via Usuários + amarrar cidade (sem tela `/admin/gerentes` no nav)
+- [x] Nav gerente: Carteira + código no shell (Convidar = CTA)
 - [ ] Crédito R$ 30 contratante: **não fazer** (sem regra em `PRODUTO.md`)
 
 ---

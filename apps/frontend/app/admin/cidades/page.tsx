@@ -140,6 +140,9 @@ export default function AdminCidadesPage() {
                 </span>
               </div>
               <p className="text-xs text-[#8A827A]">{c.slug}</p>
+              <p className="mt-1 text-xs text-ink/70">
+                Gerente: {c.manager_email || "— não vinculado —"}
+              </p>
             </div>
 
             <div className="grid grid-cols-3 gap-6 text-center">

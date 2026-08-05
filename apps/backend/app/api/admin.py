@@ -238,6 +238,8 @@ class CityCreateBody(BaseModel):
 class CityPatchBody(BaseModel):
     name: str | None = Field(None, min_length=2, max_length=120)
     active: bool | None = None
+    manager_user_id: UUID | None = None
+    clear_manager: bool = False
 
 
 class CategoryCreateBody(BaseModel):
@@ -282,7 +284,14 @@ def admin_patch_city(
     current_user: User = Depends(require_role(["ADMIN"])),
     db: Session = Depends(get_db),
 ):
-    return catalog_service.patch_city(db, city_id, name=data.name, active=data.active)
+    return catalog_service.patch_city(
+        db,
+        city_id,
+        name=data.name,
+        active=data.active,
+        manager_user_id=data.manager_user_id,
+        clear_manager=data.clear_manager,
+    )
 
 
 @router.get("/categories", response_model=list[AdminCategoryOut])

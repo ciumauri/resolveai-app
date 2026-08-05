@@ -78,15 +78,19 @@ def fee_preview(
     amount: Decimal = Query(..., gt=Decimal("0")),
     db: Session = Depends(get_db),
 ):
-    from app.services.ledger_settings_service import get_split_percents
+    from app.services.ledger_settings_service import get_referral_split_percents
 
     gross = Decimal(str(amount)).quantize(Decimal("0.01"))
-    platform_pct, referral_pct = get_split_percents(db)
+    platform_pct, referral_pct, referrer_pct = get_referral_split_percents(db)
     split = split_service_gross(gross, platform_pct, referral_pct)
+    referrer_fee = (gross * referrer_pct / Decimal("100")).quantize(Decimal("0.01"))
+    manager_fee = (split.referral - referrer_fee).quantize(Decimal("0.01"))
     return FeePreviewOut(
         gross=gross,
         platform_fee=split.platform,
         referral_fee=split.referral,
+        manager_fee=manager_fee,
+        referrer_fee=referrer_fee,
         provider_net=split.provider,
         platform_fee_percent=platform_pct,
         referral_fee_percent=referral_pct,
@@ -545,6 +549,17 @@ def my_network(
     from app.services.admin_finance_service import gerente_network
 
     return gerente_network(db, current_user)
+
+
+@router.get("/me/network/{user_id}")
+def my_network_member(
+    user_id: UUID,
+    current_user: User = Depends(require_role(["GERENTE"])),
+    db: Session = Depends(get_db),
+):
+    from app.services.admin_finance_service import gerente_network_member
+
+    return gerente_network_member(db, current_user, user_id)
 
 
 class WithdrawalCreateBody(BaseModel):

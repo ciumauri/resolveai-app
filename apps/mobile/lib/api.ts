@@ -64,6 +64,8 @@ export type ServiceOrder = {
   gross_amount: string | number;
   platform_fee: string | number;
   referral_fee: string | number;
+  manager_fee?: string | number;
+  referrer_fee?: string | number;
   provider_net: string | number;
   payment_status: string;
   prestador_id?: string;

@@ -145,18 +145,18 @@ export function PanelShell({ children, role, nav }: PanelShellProps) {
       router.replace("/nova-senha")
       return
     }
-    if (role === "GERENTE" && user.role !== "GERENTE" && user.role !== "ADMIN") {
-      router.replace("/login")
+    if (role === "GERENTE" && user.role !== "GERENTE") {
+      router.replace(user.role === "ADMIN" ? "/admin" : "/login")
       return
     }
     if (role === "ADMIN" && user.role !== "ADMIN") {
-      router.replace("/login")
+      router.replace(user.role === "GERENTE" ? "/gerente" : "/login")
     }
   }, [user, isLoading, role, router])
 
   useEffect(() => {
     if (role !== "GERENTE" || !user) return
-    if (user.role !== "GERENTE" && user.role !== "ADMIN") return
+    if (user.role !== "GERENTE") return
     getMyReferralCode()
       .then((r) => setCode(r.code))
       .catch(() => setCode(null))

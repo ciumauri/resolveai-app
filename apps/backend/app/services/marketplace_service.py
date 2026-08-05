@@ -15,7 +15,7 @@ from app.models.service_request import ServiceRequest, ServiceRequestStatus, Ser
 from app.models.user import User, UserRole
 from app.services.catalog_service import get_category, get_city
 from app.services import matching_service
-from app.services.ledger_settings_service import get_split_percents
+from app.services.ledger_settings_service import get_referral_split_percents
 from app.services.platform_fee import split_service_gross
 
 
@@ -45,6 +45,8 @@ def create_request(db: Session, contratante: User, data) -> ServiceRequest:
         status=ServiceRequestStatus.OPEN.value,
     )
     db.add(req)
+    if not contratante.city_id:
+        contratante.city_id = data.city_id
     db.flush()
     matching_service.notify_eligible(db, req)
     db.commit()
@@ -217,18 +219,31 @@ def accept_quote(db: Session, contratante: User, request_id: UUID, quote_id: UUI
     req.status = ServiceRequestStatus.AWAITING_PAYMENT.value
 
     gross = Decimal(str(quote.amount))
-    platform_pct, referral_pct = get_split_percents(db)
+    from app.services.referral_split import allocate_referral_slice
+
+    platform_pct, referral_pct, referrer_pct = get_referral_split_percents(db)
     split = split_service_gross(gross, platform_pct, referral_pct)
+
+    allocation = allocate_referral_slice(
+        db,
+        prestador=prestador,
+        city_id=req.city_id,
+        referral_total=split.referral,
+        referrer_of_gross=(gross * referrer_pct / Decimal("100")).quantize(Decimal("0.01")),
+    )
 
     order = ServiceOrder(
         request_id=req.id,
         quote_id=quote.id,
         contratante_id=req.contratante_id,
         prestador_id=quote.prestador_id,
-        referred_by_user_id=prestador.referred_by_user_id,
+        referred_by_user_id=allocation.referred_by_user_id or prestador.referred_by_user_id,
+        city_manager_user_id=allocation.city_manager_user_id,
         gross_amount=gross,
         platform_fee=split.platform,
         referral_fee=split.referral,
+        manager_fee=allocation.manager_fee,
+        referrer_fee=allocation.referrer_fee,
         provider_net=split.provider,
         payment_status=ServiceOrderPaymentStatus.PENDING.value,
     )

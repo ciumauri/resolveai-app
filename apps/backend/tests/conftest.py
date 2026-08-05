@@ -147,13 +147,17 @@ def admin_user(db: Session) -> User:
 
 @pytest.fixture()
 def gerente(db: Session, city: City) -> User:
-    return make_user(
+    user = make_user(
         db,
         email="gerente@example.com",
         role=UserRole.GERENTE,
         city_id=city.id,
         with_referral_code=True,
     )
+    city.manager_user_id = user.id
+    db.commit()
+    db.refresh(city)
+    return user
 
 
 @pytest.fixture()
@@ -169,5 +173,7 @@ def prestador(db: Session, city: City, gerente: User) -> User:
 
 
 @pytest.fixture()
-def contratante(db: Session) -> User:
-    return make_user(db, email="contratante@example.com", role=UserRole.CONTRATANTE)
+def contratante(db: Session, city: City) -> User:
+    return make_user(
+        db, email="contratante@example.com", role=UserRole.CONTRATANTE, city_id=city.id
+    )

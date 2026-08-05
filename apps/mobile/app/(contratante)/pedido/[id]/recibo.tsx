@@ -45,8 +45,12 @@ export default function ReciboScreen() {
           <SplitBar />
         </View>
         <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 10, fontSize: 13 }}>
-          Prestador {brl(order.provider_net)} · Indicador {brl(order.referral_fee)} · Plataforma{" "}
-          {brl(order.platform_fee)}
+          Prestador {brl(order.provider_net)}
+          {" · "}
+          Gerente {brl(order.manager_fee ?? 0)}
+          {Number(order.referrer_fee ?? 0) > 0 ? ` · Indicador ${brl(order.referrer_fee)}` : ""}
+          {" · "}
+          Plataforma {brl(order.platform_fee)}
         </Text>
       </Card>
 

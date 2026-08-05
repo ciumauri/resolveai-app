@@ -45,6 +45,15 @@ def finance_orders(
     return {"items": items, "total": total, "skip": skip, "limit": limit}
 
 
+@router.get("/finance/orders/{order_id}")
+def finance_order_detail(
+    order_id: UUID,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    return admin_finance_service.get_paid_order_detail(db, order_id)
+
+
 @router.get("/finance/requests")
 def finance_requests(
     skip: int = Query(0, ge=0),

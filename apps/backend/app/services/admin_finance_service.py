@@ -161,20 +161,132 @@ def list_paid_orders(db: Session, skip: int = 0, limit: int = 50) -> tuple[list[
     for o in orders:
         contratante = db.get(User, o.contratante_id)
         prestador = db.get(User, o.prestador_id)
+        manager = db.get(User, o.city_manager_user_id) if o.city_manager_user_id else None
+        referrer = db.get(User, o.referred_by_user_id) if o.referred_by_user_id else None
         items.append(
             {
                 "id": str(o.id),
+                "request_id": str(o.request_id),
                 "gross_amount": str(o.gross_amount),
                 "platform_fee": str(o.platform_fee),
                 "referral_fee": str(o.referral_fee),
+                "manager_fee": str(getattr(o, "manager_fee", 0) or 0),
+                "referrer_fee": str(getattr(o, "referrer_fee", 0) or 0),
                 "provider_net": str(o.provider_net),
                 "contratante_email": contratante.email if contratante else None,
                 "prestador_email": prestador.email if prestador else None,
+                "city_manager_email": manager.email if manager else None,
+                "referrer_email": referrer.email if referrer else None,
                 "paid_at": o.paid_at.isoformat() if o.paid_at else None,
                 "psp_provider": o.psp_provider,
             }
         )
     return items, total
+
+
+def get_paid_order_detail(db: Session, order_id) -> dict:
+    from uuid import UUID
+
+    from app.models.service_quote import ServiceQuote
+    from app.models.service_request import ServiceRequest
+    from app.models.wallet import WalletTransaction
+
+    oid = order_id if isinstance(order_id, UUID) else UUID(str(order_id))
+    order = db.get(ServiceOrder, oid)
+    if not order:
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=404, detail="Pedido não encontrado")
+
+    req = db.get(ServiceRequest, order.request_id)
+    contratante = db.get(User, order.contratante_id)
+    prestador = db.get(User, order.prestador_id)
+    manager = db.get(User, order.city_manager_user_id) if order.city_manager_user_id else None
+    referrer = db.get(User, order.referred_by_user_id) if order.referred_by_user_id else None
+    quotes = []
+    if req:
+        quotes = list(
+            db.scalars(select(ServiceQuote).where(ServiceQuote.request_id == req.id)).all()
+        )
+
+    txs = list(
+        db.scalars(
+            select(WalletTransaction)
+            .where(WalletTransaction.service_order_id == order.id)
+            .order_by(WalletTransaction.created_at.asc())
+        ).all()
+    )
+
+    timeline = []
+    if req and req.created_at:
+        timeline.append({"at": req.created_at.isoformat(), "event": "publicado", "status": req.status})
+    for q in quotes:
+        timeline.append(
+            {
+                "at": q.created_at.isoformat() if q.created_at else None,
+                "event": "orcamento",
+                "status": q.status,
+                "detail": str(q.amount),
+            }
+        )
+    if order.created_at:
+        timeline.append({"at": order.created_at.isoformat(), "event": "pedido_criado", "status": order.payment_status})
+    if order.paid_at:
+        timeline.append({"at": order.paid_at.isoformat(), "event": "pago", "status": "PAID"})
+    if req and req.status in ("IN_PROGRESS", "DONE", "PAID"):
+        timeline.append({"at": None, "event": "status_pedido", "status": req.status})
+
+    return {
+        "id": str(order.id),
+        "request_id": str(order.request_id),
+        "gross_amount": str(order.gross_amount),
+        "platform_fee": str(order.platform_fee),
+        "referral_fee": str(order.referral_fee),
+        "manager_fee": str(getattr(order, "manager_fee", 0) or 0),
+        "referrer_fee": str(getattr(order, "referrer_fee", 0) or 0),
+        "provider_net": str(order.provider_net),
+        "payment_status": order.payment_status,
+        "psp_provider": order.psp_provider,
+        "created_at": order.created_at.isoformat() if order.created_at else None,
+        "paid_at": order.paid_at.isoformat() if order.paid_at else None,
+        "request": {
+            "id": str(req.id) if req else None,
+            "title": req.title if req else None,
+            "status": req.status if req else None,
+            "address_text": req.address_text if req else None,
+            "neighborhood": req.neighborhood if req else None,
+            "description": req.description if req else None,
+        }
+        if req
+        else None,
+        "parties": {
+            "contratante": {"id": str(contratante.id), "email": contratante.email} if contratante else None,
+            "prestador": {"id": str(prestador.id), "email": prestador.email} if prestador else None,
+            "city_manager": {"id": str(manager.id), "email": manager.email} if manager else None,
+            "referrer": {"id": str(referrer.id), "email": referrer.email} if referrer else None,
+        },
+        "quotes": [
+            {
+                "id": str(q.id),
+                "prestador_id": str(q.prestador_id),
+                "amount": str(q.amount),
+                "status": q.status,
+                "created_at": q.created_at.isoformat() if q.created_at else None,
+            }
+            for q in quotes
+        ],
+        "ledger_transactions": [
+            {
+                "id": str(t.id),
+                "amount": str(t.amount),
+                "type": t.type.value if hasattr(t.type, "value") else str(t.type),
+                "reason": t.reason,
+                "created_at": t.created_at.isoformat() if t.created_at else None,
+            }
+            for t in txs
+        ],
+        "timeline": timeline,
+    }
 
 
 def list_service_requests(
@@ -250,26 +362,50 @@ def gerente_network(db: Session, gerente: User) -> dict:
     stats_by_prestador: dict[str, dict] = {
         str(p.id): {"jobs": 0, "commission": Decimal("0"), "gross": Decimal("0")} for p in prestadores
     }
+
+    # Pedidos onde o gerente recebe manager_fee e/ou referrer_fee
     orders = db.scalars(
         select(ServiceOrder).where(
-            ServiceOrder.referred_by_user_id == gerente.id,
             ServiceOrder.payment_status == ServiceOrderPaymentStatus.PAID.value,
+            (
+                (ServiceOrder.city_manager_user_id == gerente.id)
+                | (ServiceOrder.referred_by_user_id == gerente.id)
+            ),
         )
     ).all()
     for o in orders:
-        total_commission += Decimal(str(o.referral_fee))
+        manager_fee = Decimal(str(getattr(o, "manager_fee", 0) or 0))
+        referrer_fee = Decimal(str(getattr(o, "referrer_fee", 0) or 0))
+        my_cut = Decimal("0")
+        if manager_fee > 0 or referrer_fee > 0:
+            if o.city_manager_user_id == gerente.id:
+                my_cut += manager_fee
+            if (
+                o.referred_by_user_id == gerente.id
+                and o.referred_by_user_id != o.city_manager_user_id
+            ):
+                my_cut += referrer_fee
+        elif o.referred_by_user_id == gerente.id:
+            my_cut = Decimal(str(o.referral_fee or 0))
+
+        if my_cut <= 0 and o.city_manager_user_id != gerente.id and o.referred_by_user_id != gerente.id:
+            continue
+
+        total_commission += my_cut
         prestador = db.get(User, o.prestador_id)
         pid = str(o.prestador_id)
         if pid in stats_by_prestador:
             stats_by_prestador[pid]["jobs"] += 1
-            stats_by_prestador[pid]["commission"] += Decimal(str(o.referral_fee))
+            stats_by_prestador[pid]["commission"] += my_cut
             stats_by_prestador[pid]["gross"] += Decimal(str(o.gross_amount))
         commissions.append(
             {
                 "order_id": str(o.id),
                 "prestador_id": pid,
                 "prestador_email": prestador.email if prestador else None,
-                "referral_fee": str(o.referral_fee),
+                "referral_fee": str(my_cut.quantize(Decimal("0.01"))),
+                "manager_fee": str(manager_fee.quantize(Decimal("0.01"))),
+                "referrer_fee": str(referrer_fee.quantize(Decimal("0.01"))),
                 "gross_amount": str(o.gross_amount),
                 "paid_at": o.paid_at.isoformat() if o.paid_at else None,
                 "status": "creditado",
@@ -293,7 +429,6 @@ def gerente_network(db: Session, gerente: User) -> dict:
             if not c["paid_at"]:
                 continue
             paid = datetime.fromisoformat(c["paid_at"].replace("Z", "+00:00"))
-            # SQLite / drivers podem devolver naive; month_bounds é aware (UTC)
             if paid.tzinfo is None:
                 paid = paid.replace(tzinfo=timezone.utc)
             if s <= paid < e:
@@ -332,4 +467,41 @@ def gerente_network(db: Session, gerente: User) -> dict:
         "prestadores_count": len(prestadores),
         "ativos_count": ativos,
         "commission_series": series,
+    }
+
+
+def gerente_network_member(db: Session, gerente: User, prestador_id) -> dict:
+    """Detalhe C6: um indicado da rede do gerente."""
+    from uuid import UUID
+
+    pid = prestador_id if isinstance(prestador_id, UUID) else UUID(str(prestador_id))
+    member = db.get(User, pid)
+    if (
+        not member
+        or member.deleted_at
+        or member.referred_by_user_id != gerente.id
+        or member.role not in (UserRole.PRESTADOR, UserRole.GERENTE)
+    ):
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=404, detail="Indicado não encontrado na sua rede")
+
+    net = gerente_network(db, gerente)
+    stats = next((p for p in net["prestadores"] if p["id"] == str(pid)), None)
+    jobs = [c for c in net["commissions"] if c["prestador_id"] == str(pid)]
+    return {
+        "prestador": stats
+        or {
+            "id": str(member.id),
+            "email": member.email,
+            "city_id": str(member.city_id) if member.city_id else None,
+            "created_at": member.created_at.isoformat() if member.created_at else None,
+            "paid_jobs": 0,
+            "commission_brl": "0.00",
+            "gross_brl": "0.00",
+            "status": "indicado",
+        },
+        "jobs": jobs,
+        "kyc_status": "pendente",  # Fase 4b
+        "open_dispute": False,  # Fase 4d
     }
