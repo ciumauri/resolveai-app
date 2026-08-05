@@ -96,11 +96,11 @@ flowchart LR
 
 **Critério de pronto:** chamado trava repasse; admin libera / divide / reembolsa; timeline no pedido.
 
-- [ ] Model `ServiceDispute` / chamado + motivos
-- [ ] UI A12 abrir chamado
-- [ ] Travar release do ledger enquanto aberto
-- [ ] Admin D7: liberar 100% / dividir / reembolsar (comissão do gerente segue destino do prestador)
-- [ ] Admin D8: detalhe pedido com timeline + lançamentos
+- [x] Model `ServiceDispute` / chamado + motivos
+- [ ] UI A12 abrir chamado (API `POST /service-orders/{id}/disputes` ✅)
+- [x] Travar release do ledger enquanto aberto
+- [x] Admin D7: liberar 100% / dividir / reembolsar (comissão do gerente segue destino do prestador)
+- [x] Admin D8: detalhe pedido com timeline + lançamentos + badge chamado aberto
 
 ---
 

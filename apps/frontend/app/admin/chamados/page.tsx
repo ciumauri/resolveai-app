@@ -1,51 +1,64 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { PanelSurface, PanelTopBar } from "@/components/panel-shell"
-import { adminListRequests } from "@/lib/api/services"
-import { downloadCsv } from "@/lib/csv"
+import Link from "next/link"
+import { PanelSurface, PanelTopBar, brl } from "@/components/panel-shell"
+import {
+  adminListDisputes,
+  adminResolveDispute,
+  type AdminDispute,
+} from "@/lib/api/services"
 import { toast } from "@/lib/utils/toast"
-import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-type Tab = "abertos" | "resolvidos"
+type Tab = "OPEN" | "RESOLVED"
 
-const URGENCY: Record<string, string> = {
-  TODAY: "Hoje",
-  THIS_WEEK: "Esta semana",
-  FLEX: "Sem pressa",
+function shortEmail(email?: string | null) {
+  if (!email) return "—"
+  const [name, domain] = email.split("@")
+  if (!domain) return email
+  const short = name.length <= 8 ? name : `${name.slice(0, 1)}. ${name.slice(-4)}`
+  return `${short}@${domain.split(".")[0]}`
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  OPEN: "Aberto",
-  QUOTED: "Com orçamentos",
-  ACCEPTED: "Aceito",
-  AWAITING_PAYMENT: "Aguardando pagamento",
-  PAID: "Pago",
-  IN_PROGRESS: "Em andamento",
-  DONE: "Concluído",
-  CANCELED: "Cancelado",
+function partyLabel(d: AdminDispute) {
+  const a = d.contratante_email?.split("@")[0] || "?"
+  const b = d.prestador_email?.split("@")[0] || "?"
+  const short = (s: string) => (s.length <= 10 ? s : `${s[0]}. ${s.slice(-5)}`)
+  return `${short(a)} × ${short(b)}`
 }
 
-const OPEN_STATUSES = new Set([
-  "OPEN",
-  "QUOTED",
-  "ACCEPTED",
-  "AWAITING_PAYMENT",
-  "PAID",
-  "IN_PROGRESS",
-])
+function deadlineLabel(iso?: string | null) {
+  if (!iso) return "—"
+  const ms = new Date(iso).getTime() - Date.now()
+  if (ms <= 0) return "vencido"
+  const h = Math.floor(ms / 3_600_000)
+  if (h < 24) return `${Math.max(1, h)} H`
+  return `${Math.ceil(h / 24)} D`
+}
 
 export default function AdminChamadosPage() {
-  const [items, setItems] = useState<Awaited<ReturnType<typeof adminListRequests>>["items"]>([])
-  const [total, setTotal] = useState(0)
-  const [tab, setTab] = useState<Tab>("abertos")
+  const [items, setItems] = useState<AdminDispute[]>([])
+  const [heldOpen, setHeldOpen] = useState("0")
+  const [tab, setTab] = useState<Tab>("OPEN")
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
 
   const load = useCallback(() => {
-    adminListRequests({ limit: 100 })
+    const fromUrl =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("dispute")
+        : null
+    adminListDisputes({ limit: 100 })
       .then((r) => {
         setItems(r.items)
-        setTotal(r.total)
+        setHeldOpen(r.held_open)
+        setSelectedId((prev) => {
+          const preferred = fromUrl || prev
+          if (preferred && r.items.some((d) => d.id === preferred)) return preferred
+          const open = r.items.find((d) => d.status === "OPEN")
+          return open?.id || r.items[0]?.id || null
+        })
       })
       .catch((e) => toast.error("Erro", { description: e.message }))
   }, [])
@@ -54,149 +67,222 @@ export default function AdminChamadosPage() {
     load()
   }, [load])
 
-  const filtered = useMemo(() => {
-    if (tab === "abertos") return items.filter((d) => OPEN_STATUSES.has(d.status))
-    return items.filter((d) => d.status === "DONE" || d.status === "CANCELED")
-  }, [items, tab])
+  useEffect(() => {
+    const sel = items.find((d) => d.id === selectedId)
+    if (sel?.status === "RESOLVED") setTab("RESOLVED")
+    if (sel?.status === "OPEN") setTab("OPEN")
+  }, [items, selectedId])
 
-  const openCount = useMemo(
-    () => items.filter((d) => OPEN_STATUSES.has(d.status)).length,
-    [items]
+  const filtered = useMemo(
+    () => items.filter((d) => d.status === tab),
+    [items, tab]
   )
+
+  const openCount = useMemo(() => items.filter((d) => d.status === "OPEN").length, [items])
+  const selected = items.find((d) => d.id === selectedId) || null
+
+  async function decide(resolution: "RELEASE_FULL" | "SPLIT" | "REFUND") {
+    if (!selected || selected.status !== "OPEN") return
+    setBusy(true)
+    try {
+      await adminResolveDispute(selected.id, { resolution })
+      toast.success("Chamado resolvido")
+      load()
+    } catch (e) {
+      toast.error("Erro", { description: e instanceof Error ? e.message : "Falha" })
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <>
       <PanelTopBar
-        title="Chamados"
-        subtitle={`${total} no total · solicitações publicadas pelos contratantes`}
+        title="Chamados abertos"
+        subtitle={`${brl(heldOpen)} retidos até a decisão`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setTab("abertos")}
+              onClick={() => setTab("OPEN")}
               className={cn(
                 "rounded-[10px] px-4 py-2.5 text-sm font-bold transition",
-                tab === "abertos"
+                tab === "OPEN"
                   ? "bg-ink text-cream"
                   : "border border-[#D4CDC2] bg-white text-[#8A827A]"
               )}
             >
-              Abertos · {openCount}
+              Abertos {openCount}
             </button>
             <button
               type="button"
-              onClick={() => setTab("resolvidos")}
+              onClick={() => setTab("RESOLVED")}
               className={cn(
                 "rounded-[10px] px-4 py-2.5 text-sm font-bold transition",
-                tab === "resolvidos"
+                tab === "RESOLVED"
                   ? "bg-ink text-cream"
                   : "border border-[#D4CDC2] bg-white text-[#8A827A]"
               )}
             >
               Resolvidos
             </button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-[#D4CDC2] bg-white"
-              disabled={filtered.length === 0}
-              onClick={() =>
-                downloadCsv(
-                  `chamados-${new Date().toISOString().slice(0, 10)}.csv`,
-                  [
-                    "id",
-                    "titulo",
-                    "status",
-                    "categoria",
-                    "cidade",
-                    "bairro",
-                    "urgencia",
-                    "contratante",
-                    "orcamentos",
-                    "notificados",
-                    "criado_em",
-                  ],
-                  filtered.map((d) => [
-                    d.id,
-                    d.title || "",
-                    d.status,
-                    d.category_name || "",
-                    d.city_name || "",
-                    d.neighborhood || "",
-                    d.urgency,
-                    d.contratante_email || "",
-                    d.quotes_count,
-                    d.notified_count,
-                    d.created_at || "",
-                  ])
-                )
-              }
-            >
-              CSV
-            </Button>
           </div>
         }
       />
 
-      <PanelSurface className="overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-[#F7F3EC]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
-            <tr>
-              <th className="px-5 py-3.5">Chamado</th>
-              <th className="px-5 py-3.5">Contratante</th>
-              <th className="px-5 py-3.5">Local</th>
-              <th className="px-5 py-3.5">Status</th>
-              <th className="px-5 py-3.5">Match</th>
-              <th className="px-5 py-3.5">Criado em</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((d) => (
-              <tr key={d.id} className="border-t border-[#E0D9CD] align-top">
-                <td className="px-5 py-4">
-                  <p className="font-semibold text-ink">
-                    {d.title || d.category_name || "Sem título"}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#8A827A]">
-                    {d.category_name || "—"} · {URGENCY[d.urgency] || d.urgency}
-                  </p>
-                  <p className="mt-1 line-clamp-2 max-w-md text-xs text-[#57504A]">
-                    {d.description}
-                  </p>
-                </td>
-                <td className="px-5 py-4 font-medium">{d.contratante_email || "—"}</td>
-                <td className="px-5 py-4 text-[#57504A]">
-                  <p>{d.city_name || "—"}</p>
-                  <p className="text-xs text-[#8A827A]">
-                    {[d.neighborhood, d.address_text].filter(Boolean).join(" · ") || "—"}
-                  </p>
-                </td>
-                <td className="px-5 py-4">
-                  <span className="inline-flex rounded-full bg-[#F2EEE7] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-ink">
-                    {STATUS_LABEL[d.status] || d.status}
-                  </span>
-                </td>
-                <td className="px-5 py-4 tabular-nums text-[#57504A]">
-                  <p>
-                    {d.quotes_count} orçamento{d.quotes_count === 1 ? "" : "s"}
-                  </p>
-                  <p className="text-xs text-[#8A827A]">
-                    {d.notified_count} notificado{d.notified_count === 1 ? "" : "s"}
-                  </p>
-                </td>
-                <td className="px-5 py-4 text-[#8A827A]">
-                  {d.created_at ? new Date(d.created_at).toLocaleString("pt-BR") : "—"}
-                </td>
+      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+        <PanelSurface className="overflow-hidden">
+          <table className="w-full text-sm">
+            <thead className="bg-[#F7F3EC]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+              <tr>
+                <th className="px-5 py-3.5">Pedido</th>
+                <th className="px-5 py-3.5">Motivo</th>
+                <th className="px-5 py-3.5">Partes</th>
+                <th className="px-5 py-3.5">Retido</th>
+                <th className="px-5 py-3.5">Prazo</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        {filtered.length === 0 && (
-          <p className="px-5 py-10 text-center text-sm text-[#8A827A]">
-            Nenhum chamado nesta aba.
-          </p>
-        )}
-      </PanelSurface>
+            </thead>
+            <tbody>
+              {filtered.map((d) => {
+                const active = d.id === selectedId
+                return (
+                  <tr
+                    key={d.id}
+                    onClick={() => setSelectedId(d.id)}
+                    className={cn(
+                      "cursor-pointer border-t border-[#E0D9CD] align-top transition",
+                      active ? "bg-[#F2EEE7]" : "hover:bg-[#F7F3EC]/60"
+                    )}
+                  >
+                    <td className="px-5 py-4 font-semibold tabular-nums">
+                      #{d.order_ref || d.service_order_id.slice(0, 4)}
+                    </td>
+                    <td className="px-5 py-4 font-medium text-ink">{d.reason}</td>
+                    <td className="px-5 py-4 text-[#57504A]">{partyLabel(d)}</td>
+                    <td className="px-5 py-4 font-semibold tabular-nums">
+                      {brl(d.held_amount)}
+                    </td>
+                    <td className="px-5 py-4">
+                      {d.status === "OPEN" ? (
+                        <span className="inline-flex rounded-md border border-red-300 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-red-700">
+                          {deadlineLabel(d.deadline_at)}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-[#8A827A]">
+                          {d.resolution || "resolvido"}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+          {filtered.length === 0 && (
+            <p className="px-5 py-10 text-center text-sm text-[#8A827A]">
+              Nenhum chamado nesta aba.
+            </p>
+          )}
+        </PanelSurface>
+
+        <PanelSurface className="p-5">
+          {!selected ? (
+            <p className="text-sm text-[#8A827A]">Selecione um chamado.</p>
+          ) : (
+            <>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-display text-lg font-extrabold">
+                    Pedido #{selected.order_ref || selected.service_order_id.slice(0, 4)}
+                  </p>
+                  <p className="mt-1 text-sm text-[#57504A]">
+                    {shortEmail(selected.contratante_email)} ×{" "}
+                    {shortEmail(selected.prestador_email)} · {brl(selected.gross_amount || "0")}
+                  </p>
+                </div>
+                {selected.status === "OPEN" ? (
+                  <span className="shrink-0 rounded-md border border-red-400 bg-red-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-red-700">
+                    Retido
+                  </span>
+                ) : (
+                  <span className="shrink-0 rounded-md bg-[#F2EEE7] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink">
+                    {selected.resolution || "Resolvido"}
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-4 space-y-3">
+                <div className="rounded-[12px] bg-[#F7F3EC] px-3.5 py-3 text-sm text-ink">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+                    Cliente
+                  </p>
+                  <p className="mt-1">
+                    {selected.client_message || selected.reason}
+                  </p>
+                </div>
+                {selected.provider_message ? (
+                  <div className="rounded-[12px] border border-[#E0D9CD] bg-white px-3.5 py-3 text-sm text-ink">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+                      Prestador
+                    </p>
+                    <p className="mt-1">{selected.provider_message}</p>
+                  </div>
+                ) : null}
+              </div>
+
+              <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+                Decisão
+              </p>
+              {selected.status === "OPEN" ? (
+                <div className="mt-2 space-y-2">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => decide("RELEASE_FULL")}
+                    className="w-full rounded-[12px] bg-[#1F6B4A] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#18553a] disabled:opacity-60"
+                  >
+                    Liberar 100% ao prestador
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => decide("SPLIT")}
+                    className="w-full rounded-[12px] border border-ink bg-white px-4 py-3 text-sm font-bold text-ink transition hover:bg-[#F7F3EC] disabled:opacity-60"
+                  >
+                    Dividir – reembolsar parte
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => decide("REFUND")}
+                    className="w-full rounded-[12px] border border-red-500 bg-white px-4 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+                  >
+                    Reembolsar o cliente
+                  </button>
+                </div>
+              ) : (
+                <p className="mt-2 text-sm text-[#57504A]">
+                  Resolvido em{" "}
+                  {selected.resolved_at
+                    ? new Date(selected.resolved_at).toLocaleString("pt-BR")
+                    : "—"}
+                </p>
+              )}
+
+              <p className="mt-4 text-xs leading-relaxed text-[#8A827A]">
+                A comissão do gerente segue o mesmo destino do repasse do prestador.
+              </p>
+
+              <Link
+                href={`/admin/pedidos/${selected.service_order_id}`}
+                className="mt-4 inline-flex text-sm font-semibold text-ink underline-offset-2 hover:underline"
+              >
+                Ver pedido · ledger →
+              </Link>
+            </>
+          )}
+        </PanelSurface>
+      </div>
     </>
   )
 }

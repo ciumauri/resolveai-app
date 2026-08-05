@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react"
 import { PanelShell, type NavItem } from "@/components/panel-shell"
-import { adminFinanceSummary } from "@/lib/api/services"
+import { adminFinanceSummary, adminListDisputes } from "@/lib/api/services"
 
 const BASE_NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard" },
@@ -18,16 +18,22 @@ const BASE_NAV: NavItem[] = [
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const [pendingSaques, setPendingSaques] = useState(0)
+  const [openChamados, setOpenChamados] = useState(0)
 
   useEffect(() => {
     adminFinanceSummary()
       .then((s) => setPendingSaques(s.pending_withdrawals_count || 0))
       .catch(() => setPendingSaques(0))
+    adminListDisputes({ status: "OPEN", limit: 1 })
+      .then((r) => setOpenChamados(r.total || 0))
+      .catch(() => setOpenChamados(0))
   }, [])
 
-  const nav = BASE_NAV.map((item) =>
-    item.href === "/admin/saques" ? { ...item, badge: pendingSaques } : item
-  )
+  const nav = BASE_NAV.map((item) => {
+    if (item.href === "/admin/saques") return { ...item, badge: pendingSaques }
+    if (item.href === "/admin/chamados") return { ...item, badge: openChamados }
+    return item
+  })
 
   return (
     <PanelShell role="ADMIN" nav={nav}>

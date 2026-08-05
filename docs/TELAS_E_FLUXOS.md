@@ -27,7 +27,7 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | A9 | Recibo · split | `…/recibo` | ⚠️ | Split ainda 1 destinatário de indicação; falta 5/5 |
 | A10 | Chat com o prestador | — | ❌ | Fase 4c |
 | A11 | Meus pedidos · histórico | `/(contratante)/pedidos` | ⚠️ | Filtros Todos/Concluídos parciais |
-| A12 | Deu problema · escrow retido | — | ❌ | Fase 4d |
+| A12 | Deu problema · escrow retido | API `POST /service-orders/{id}/disputes` | ⚠️ | UI mobile Fase 4d; backend mínimo ✅ |
 | A13 | Conta do contratante | `/(contratante)/conta` | ⚠️ | Endereços/PIX; sem crédito R$ 30 (não implementar) |
 | A14 | Entrar ou criar conta | `/login`, `/cadastro` | ✅ | E-mail/senha (não SMS) |
 | A15 | Código de verificação | `/recuperar-senha` | ⚠️ | Mapeado a recuperação por e-mail, não OTP SMS |
@@ -81,11 +81,11 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | D4 | Categorias de serviço | `/admin/categorias` | ✅ | — |
 | D5 | Gateways · roteamento | `/admin/gateways` | ✅ | — |
 | D6 | Fila de verificação | `/admin/verificacao` | ⚠️ | Shell; KYC Fase 4b |
-| D7 | Chamados | `/admin/chamados` | ✅ | Lista de solicitações (Abertos/Resolvidos). Sem item “Demandas” no nav |
-| D8 | Pedido · ledger e timeline | `/admin/pedidos`, `/admin/pedidos/[id]` | ✅ | — |
+| D7 | Chamados (disputas) | `/admin/chamados` | ✅ | Fila de problemas do cliente; valor retido; liberar / dividir / reembolsar |
+| D8 | Pedido · ledger e timeline | `/admin/pedidos`, `/admin/pedidos/[id]` | ✅ | Badge “CHAMADO ABERTO” + link para D7 |
 | D9 | Gerentes e códigos | `/admin/usuarios` (+ cidade↔gerente em `/admin/cidades`) | ✅ | Sem rota `/admin/gerentes` no nav |
 
-`/admin/demandas` redireciona para `/admin/chamados` (legado).
+**Glossário admin:** Pedido = `ServiceOrder` pago · Chamado = `ServiceDispute` (problema) · Demanda/solicitação = `ServiceRequest` (matching no app; **não** é item do nav hi-fi). `/admin/demandas` é rota legada explicativa — **não** misturar com Chamados.
 
 ---
 

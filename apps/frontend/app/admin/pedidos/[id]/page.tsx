@@ -9,11 +9,12 @@ import { toast } from "@/lib/utils/toast"
 import { Button } from "@/components/ui/button"
 
 const EVENT_LABEL: Record<string, string> = {
-  publicado: "Demanda publicada",
+  publicado: "Pedido publicado",
   orcamento: "Orçamento recebido",
   pedido_criado: "Pedido criado",
   pago: "Pagamento confirmado",
   status_pedido: "Status do pedido",
+  chamado: "Cliente abriu chamado",
 }
 
 export default function AdminPedidoDetailPage() {
@@ -38,16 +39,25 @@ export default function AdminPedidoDetailPage() {
   }
 
   const { parties, request } = order
+  const openDispute = Boolean(order.open_dispute)
+  const dispute = order.dispute
 
   return (
     <>
       <PanelTopBar
-        title="Pedido · ledger"
+        title={`Pedido · ${request?.title || order.id.slice(0, 8)}`}
         subtitle={order.id.slice(0, 8)}
         actions={
-          <Button asChild variant="outline" className="border-[#D4CDC2] bg-white">
-            <Link href="/admin/pedidos">← Lista</Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {openDispute ? (
+              <span className="rounded-md border border-red-500 bg-red-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-red-700">
+                Chamado aberto
+              </span>
+            ) : null}
+            <Button asChild variant="outline" className="border-[#D4CDC2] bg-white">
+              <Link href="/admin/pedidos">← Lista</Link>
+            </Button>
+          </div>
         }
       />
 
@@ -111,7 +121,7 @@ export default function AdminPedidoDetailPage() {
           </dl>
           {request ? (
             <div className="mt-4 border-t border-[#E0D9CD] pt-4 text-sm">
-              <p className="font-semibold">{request.title || "Demanda"}</p>
+              <p className="font-semibold">{request.title || "Solicitação"}</p>
               <p className="mt-1 text-[#8A827A]">{request.status}</p>
               <p className="mt-2 text-ink/80">{request.address_text}</p>
             </div>
@@ -121,19 +131,28 @@ export default function AdminPedidoDetailPage() {
         <PanelSurface className="p-5">
           <h2 className="font-display text-lg font-extrabold">Timeline</h2>
           <ol className="mt-3 space-y-3">
-            {order.timeline.map((t, i) => (
-              <li key={`${t.event}-${i}`} className="flex gap-3 text-sm">
-                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand" />
-                <div>
-                  <p className="font-medium">{EVENT_LABEL[t.event] || t.event}</p>
-                  <p className="text-xs text-[#8A827A]">
-                    {t.status || ""}
-                    {t.detail ? ` · ${t.detail}` : ""}
-                    {t.at ? ` · ${new Date(t.at).toLocaleString("pt-BR")}` : ""}
-                  </p>
-                </div>
-              </li>
-            ))}
+            {order.timeline.map((t, i) => {
+              const isChamado = t.event === "chamado"
+              return (
+                <li key={`${t.event}-${i}`} className="flex gap-3 text-sm">
+                  <span
+                    className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                      isChamado ? "bg-red-500" : "bg-brand"
+                    }`}
+                  />
+                  <div>
+                    <p className={`font-medium ${isChamado ? "text-red-700" : ""}`}>
+                      {EVENT_LABEL[t.event] || t.event}
+                    </p>
+                    <p className="text-xs text-[#8A827A]">
+                      {t.status || ""}
+                      {t.detail ? ` · ${t.detail}` : ""}
+                      {t.at ? ` · ${new Date(t.at).toLocaleString("pt-BR")}` : ""}
+                    </p>
+                  </div>
+                </li>
+              )
+            })}
             {order.timeline.length === 0 && (
               <li className="text-sm text-[#8A827A]">Sem eventos registrados.</li>
             )}
@@ -144,6 +163,12 @@ export default function AdminPedidoDetailPage() {
       <PanelSurface className="overflow-hidden">
         <div className="border-b border-[#E0D9CD] px-5 py-3">
           <h2 className="font-display text-base font-extrabold">Lançamentos da carteira</h2>
+          {openDispute ? (
+            <p className="mt-1 text-xs text-red-700">
+              Repasse travado pelo chamado
+              {dispute?.held_amount ? ` · ${brl(dispute.held_amount)} retidos` : ""}
+            </p>
+          ) : null}
         </div>
         <table className="w-full text-sm">
           <thead className="bg-[#F7F3EC]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
@@ -155,22 +180,44 @@ export default function AdminPedidoDetailPage() {
             </tr>
           </thead>
           <tbody>
-            {order.ledger_transactions.map((t) => (
-              <tr key={t.id} className="border-t border-[#E0D9CD]">
-                <td className="px-5 py-3 font-mono text-xs">{t.reason}</td>
-                <td className="px-5 py-3">{t.type}</td>
-                <td className="px-5 py-3 font-semibold tabular-nums">{brl(t.amount)}</td>
-                <td className="px-5 py-3 text-[#8A827A]">
-                  {t.created_at ? new Date(t.created_at).toLocaleString("pt-BR") : "—"}
-                </td>
-              </tr>
-            ))}
+            {order.ledger_transactions.map((t) => {
+              const held =
+                openDispute &&
+                (t.reason?.includes("HOLD") ||
+                  t.reason === "PROVIDER_EARNING_HOLD" ||
+                  t.reason === "MANAGER_COMMISSION_HOLD")
+              return (
+                <tr key={t.id} className="border-t border-[#E0D9CD]">
+                  <td className="px-5 py-3 font-mono text-xs">
+                    {t.reason}
+                    {held ? (
+                      <span className="mt-1 block text-[10px] font-sans font-semibold text-red-600">
+                        travado pelo chamado
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="px-5 py-3">{t.type}</td>
+                  <td className="px-5 py-3 font-semibold tabular-nums">{brl(t.amount)}</td>
+                  <td className="px-5 py-3 text-[#8A827A]">
+                    {t.created_at ? new Date(t.created_at).toLocaleString("pt-BR") : "—"}
+                  </td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
         {order.ledger_transactions.length === 0 && (
           <p className="px-5 py-8 text-center text-sm text-[#8A827A]">Sem lançamentos ainda.</p>
         )}
       </PanelSurface>
+
+      {dispute ? (
+        <div className="mt-4">
+              <Button asChild className="w-full bg-red-600 text-white hover:bg-red-700 sm:w-auto">
+            <Link href={`/admin/chamados?dispute=${dispute.id}`}>Ir para o chamado</Link>
+          </Button>
+        </div>
+      ) : null}
     </>
   )
 }

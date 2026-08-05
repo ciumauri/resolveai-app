@@ -327,6 +327,14 @@ def client_confirm_complete(db: Session, contratante: User, request_id: UUID) ->
     ):
         raise HTTPException(status_code=400, detail="Pedido não está pronto para confirmação")
 
+    from app.services.dispute_service import has_open_dispute
+
+    if has_open_dispute(db, order.id):
+        raise HTTPException(
+            status_code=400,
+            detail="Há um chamado aberto neste pedido — o repasse fica travado até a decisão do admin",
+        )
+
     req.status = ServiceRequestStatus.DONE.value
     release_order_ledger(db, order)
     db.commit()

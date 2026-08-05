@@ -16,6 +16,7 @@ from app.models.prestador_category import PrestadorCategory
 from app.models.service_request_notification import ServiceRequestNotification
 from app.models.webhook_event import WebhookEvent
 from app.models.service_review import ServiceReview
+from app.models.service_dispute import ServiceDispute, DisputeStatus, DisputeResolution
 
 __all__ = [
     "Base",
@@ -45,4 +46,7 @@ __all__ = [
     "ServiceRequestNotification",
     "WebhookEvent",
     "ServiceReview",
+    "ServiceDispute",
+    "DisputeStatus",
+    "DisputeResolution",
 ]

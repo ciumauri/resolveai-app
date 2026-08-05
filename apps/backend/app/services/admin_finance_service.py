@@ -236,6 +236,19 @@ def get_paid_order_detail(db: Session, order_id) -> dict:
     if req and req.status in ("IN_PROGRESS", "DONE", "PAID"):
         timeline.append({"at": None, "event": "status_pedido", "status": req.status})
 
+    from app.services.dispute_service import dispute_for_order, has_open_dispute
+
+    dispute = dispute_for_order(db, order.id)
+    if dispute:
+        timeline.append(
+            {
+                "at": dispute.created_at.isoformat() if dispute.created_at else None,
+                "event": "chamado",
+                "status": dispute.status,
+                "detail": dispute.reason,
+            }
+        )
+
     return {
         "id": str(order.id),
         "request_id": str(order.request_id),
@@ -247,6 +260,16 @@ def get_paid_order_detail(db: Session, order_id) -> dict:
         "provider_net": str(order.provider_net),
         "payment_status": order.payment_status,
         "psp_provider": order.psp_provider,
+        "open_dispute": has_open_dispute(db, order.id),
+        "dispute": {
+            "id": str(dispute.id),
+            "status": dispute.status,
+            "reason": dispute.reason,
+            "held_amount": str(dispute.held_amount),
+            "resolution": dispute.resolution,
+        }
+        if dispute
+        else None,
         "created_at": order.created_at.isoformat() if order.created_at else None,
         "paid_at": order.paid_at.isoformat() if order.paid_at else None,
         "request": {

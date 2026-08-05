@@ -73,7 +73,7 @@ Consequência: em todo serviço pago da praça, o gerente da cidade recebe **sem
 - Split é **contábil interno** (não no PSP). Saque PIX aprovado pelo admin.
 - Pagamento → valor do prestador e comissões entram em **pendente** (retido).
 - Prestador sinaliza execução; **só o cliente confirma conclusão** → libera para disponível.
-- Chamado/disputa (produto final) trava o repasse até decisão do admin.
+- **Pedido ≠ Chamado.** Pedido = transação paga (`ServiceOrder`). Chamado = problema aberto pelo cliente (`ServiceDispute`, A12 → D7): trava o repasse (prestador + comissão do gerente) até o admin liberar 100%, dividir ou reembolsar.
 
 ### Fora de escopo de negócio
 

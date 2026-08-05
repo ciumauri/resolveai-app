@@ -372,6 +372,14 @@ export const adminGetOrder = (id: string) =>
     provider_net: string
     payment_status: string
     psp_provider?: string | null
+    open_dispute?: boolean
+    dispute?: {
+      id: string
+      status: string
+      reason: string
+      held_amount: string
+      resolution?: string | null
+    } | null
     created_at?: string | null
     paid_at?: string | null
     request?: {
@@ -409,6 +417,51 @@ export const adminGetOrder = (id: string) =>
       detail?: string
     }>
   }>(`/api/admin/finance/orders/${id}`)
+
+export type AdminDispute = {
+  id: string
+  service_order_id: string
+  request_id: string
+  reason: string
+  client_message?: string | null
+  provider_message?: string | null
+  held_amount: string
+  status: string
+  resolution?: string | null
+  admin_notes?: string | null
+  deadline_at?: string | null
+  created_at?: string | null
+  resolved_at?: string | null
+  contratante_email?: string | null
+  prestador_email?: string | null
+  gross_amount?: string | null
+  order_ref?: string | null
+}
+
+export const adminListDisputes = (params?: { status?: string; limit?: number }) => {
+  const q = new URLSearchParams()
+  if (params?.status) q.set("status", params.status)
+  if (params?.limit) q.set("limit", String(params.limit))
+  const qs = q.toString()
+  return api<{
+    items: AdminDispute[]
+    total: number
+    held_open: string
+  }>(`/api/admin/disputes${qs ? `?${qs}` : ""}`)
+}
+
+export const adminResolveDispute = (
+  id: string,
+  body: {
+    resolution: "RELEASE_FULL" | "SPLIT" | "REFUND"
+    admin_notes?: string
+    provider_message?: string
+  }
+) =>
+  api<AdminDispute>(`/api/admin/disputes/${id}/resolve`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  })
 
 export const adminListRequests = (params?: { status?: string; limit?: number }) => {
   const q = new URLSearchParams()

@@ -98,3 +98,85 @@ def patch_withdrawal(
         "admin_notes": wr.admin_notes,
         "processed_at": wr.processed_at,
     }
+
+
+class OpenDisputeBody(BaseModel):
+    reason: str = Field(..., min_length=3, max_length=120)
+    client_message: str | None = Field(None, max_length=2000)
+
+
+class ResolveDisputeBody(BaseModel):
+    resolution: str = Field(..., pattern="^(RELEASE_FULL|SPLIT|REFUND)$")
+    admin_notes: str | None = Field(None, max_length=2000)
+    provider_message: str | None = Field(None, max_length=2000)
+
+
+@router.get("/disputes")
+def list_disputes(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+    status_filter: str | None = Query(None, alias="status"),
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.services import dispute_service
+
+    items, total, held_open = dispute_service.list_disputes(
+        db, status_filter=status_filter, skip=skip, limit=limit
+    )
+    return {
+        "items": items,
+        "total": total,
+        "held_open": str(held_open),
+        "skip": skip,
+        "limit": limit,
+    }
+
+
+@router.get("/disputes/{dispute_id}")
+def get_dispute(
+    dispute_id: UUID,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.services import dispute_service
+
+    return dispute_service.get_dispute(db, dispute_id)
+
+
+@router.post("/disputes/{dispute_id}/resolve")
+def resolve_dispute(
+    dispute_id: UUID,
+    data: ResolveDisputeBody,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.services import dispute_service
+
+    return dispute_service.resolve_dispute(
+        db,
+        dispute_id=dispute_id,
+        resolution=data.resolution,
+        admin_notes=data.admin_notes,
+        provider_message=data.provider_message,
+    )
+
+
+@router.post("/finance/orders/{order_id}/disputes")
+def admin_open_dispute(
+    order_id: UUID,
+    data: OpenDisputeBody,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    """Admin pode abrir chamado em nome do fluxo (suporte)."""
+    from app.services import dispute_service
+
+    d = dispute_service.open_dispute(
+        db,
+        user=current_user,
+        order_id=order_id,
+        reason=data.reason,
+        client_message=data.client_message,
+    )
+    return dispute_service.get_dispute(db, d.id)

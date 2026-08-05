@@ -23,6 +23,7 @@ from app.models import (  # noqa: F401 — register metadata
     ServiceRequestNotification,
     WebhookEvent,
     ServiceReview,
+    ServiceDispute,
 )
 
 config = context.config

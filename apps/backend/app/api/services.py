@@ -42,6 +42,11 @@ from app.schemas.services import ServiceOrderOut as OrderOut
 router = APIRouter(prefix="/api", tags=["services"])
 
 
+class OpenDisputeIn(BaseModel):
+    reason: str = Field(..., min_length=3, max_length=120)
+    client_message: str | None = Field(None, max_length=2000)
+
+
 def _quotes_count(db: Session, request_id) -> int:
     return (
         db.scalar(
@@ -237,6 +242,26 @@ def confirm_complete(
     """Cliente confirma conclusão e libera escrow na carteira."""
     req = marketplace_service.client_confirm_complete(db, current_user, request_id)
     return _request_out(db, req)
+
+
+@router.post("/service-orders/{order_id}/disputes")
+def open_order_dispute(
+    order_id: UUID,
+    body: OpenDisputeIn,
+    current_user: User = Depends(require_role(["CONTRATANTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    """Cliente abre chamado (A12) — trava o repasse até decisão no admin (D7)."""
+    from app.services import dispute_service
+
+    d = dispute_service.open_dispute(
+        db,
+        user=current_user,
+        order_id=order_id,
+        reason=body.reason,
+        client_message=body.client_message,
+    )
+    return dispute_service.get_dispute(db, d.id)
 
 
 @router.get("/service-orders/{order_id}", response_model=ServiceOrderOut)
