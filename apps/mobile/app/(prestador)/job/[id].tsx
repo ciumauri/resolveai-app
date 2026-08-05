@@ -18,6 +18,7 @@ import {
   Subtitle,
   Title,
 } from "@/components/ui";
+import { ReviewForm } from "@/components/review-form";
 import { brl, colors, fonts, paymentStatusLabel, paymentStatusTone, requestStatusLabel, spacing } from "@/lib/theme";
 
 /** B5 — Job em execução */
@@ -165,6 +166,15 @@ export default function JobDetailScreen() {
           disabled={busy || awaitingClient}
         />
       ) : null}
+
+      {done && order ? (
+        <ReviewForm
+          orderId={order.id}
+          title="Como foi o cliente?"
+          subtitle="Sua nota ajuda outros prestadores da rede."
+        />
+      ) : null}
+
       <PrimaryButton
         label="Chat (em breve)"
         variant="outline"

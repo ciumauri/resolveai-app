@@ -29,6 +29,8 @@ from app.schemas.services import (
     ServiceQuoteOut,
     ServiceRequestCreate,
     ServiceRequestOut,
+    ServiceReviewCreate,
+    ServiceReviewOut,
     WalletOut,
 )
 from app.services import catalog_service, marketplace_service, matching_service, referral_service
@@ -389,6 +391,9 @@ def prestador_profile(
 
         city = db.get(City, user.city_id)
         city_name = city.name if city else None
+    from app.services import review_service
+
+    rating, rating_count = review_service.average_rating_for_user(db, user_id)
     return PrestadorProfileOut(
         id=user.id,
         email=user.email,
@@ -396,10 +401,87 @@ def prestador_profile(
         city_id=user.city_id,
         city_name=city_name,
         paid_jobs=paid_jobs,
-        rating=4.8,
+        rating=rating,
+        rating_count=rating_count,
         avg_response_hours=2,
         category_ids=matching_service.list_prestador_category_ids(db, user.id),
     )
+
+
+@router.post(
+    "/service-orders/{order_id}/reviews",
+    response_model=ServiceReviewOut,
+    status_code=201,
+)
+def create_order_review(
+    order_id: UUID,
+    data: ServiceReviewCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Avaliação mútua: contratante ↔ prestador, uma vez cada, após conclusão."""
+    from app.services import review_service
+
+    order = marketplace_service.get_order(db, order_id)
+    review = review_service.create_review(
+        db,
+        order=order,
+        reviewer=current_user,
+        rating=data.rating,
+        comment=data.comment,
+    )
+    return ServiceReviewOut.model_validate(review).model_copy(
+        update={"reviewer_email": current_user.email}
+    )
+
+
+@router.get("/service-orders/{order_id}/reviews", response_model=list[ServiceReviewOut])
+def list_order_reviews(
+    order_id: UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.services import review_service
+
+    order = marketplace_service.get_order(db, order_id)
+    if current_user.role != UserRole.ADMIN and current_user.id not in (
+        order.contratante_id,
+        order.prestador_id,
+    ):
+        raise HTTPException(status_code=403, detail="Sem acesso")
+    items = []
+    for r in review_service.list_reviews_for_order(db, order_id):
+        u = db.get(User, r.reviewer_id)
+        items.append(
+            ServiceReviewOut.model_validate(r).model_copy(
+                update={"reviewer_email": u.email if u else None}
+            )
+        )
+    return items
+
+
+@router.get("/service-orders/{order_id}/my-review")
+def my_order_review(
+    order_id: UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.services import review_service
+
+    order = marketplace_service.get_order(db, order_id)
+    if current_user.role != UserRole.ADMIN and current_user.id not in (
+        order.contratante_id,
+        order.prestador_id,
+    ):
+        raise HTTPException(status_code=403, detail="Sem acesso")
+    review = review_service.get_my_review_for_order(db, order_id, current_user.id)
+    if not review:
+        return {"review": None}
+    return {
+        "review": ServiceReviewOut.model_validate(review).model_copy(
+            update={"reviewer_email": current_user.email}
+        )
+    }
 
 
 @router.get("/me/wallet", response_model=WalletOut)

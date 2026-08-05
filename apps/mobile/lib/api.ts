@@ -186,6 +186,30 @@ export const providerMarkComplete = (requestId: string) =>
 
 export const clientConfirmComplete = (requestId: string) =>
   api<ServiceRequest>(`/api/service-requests/${requestId}/confirm-complete`, { method: "POST" });
+
+export type ServiceReview = {
+  id: string;
+  service_order_id: string;
+  request_id: string;
+  reviewer_id: string;
+  reviewed_user_id: string;
+  rating: number;
+  comment?: string | null;
+  created_at: string;
+  reviewer_email?: string | null;
+};
+
+export const createOrderReview = (
+  orderId: string,
+  body: { rating: number; comment?: string }
+) =>
+  api<ServiceReview>(`/api/service-orders/${orderId}/reviews`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+export const getMyOrderReview = (orderId: string) =>
+  api<{ review: ServiceReview | null }>(`/api/service-orders/${orderId}/my-review`);
 export const checkoutPix = (
   orderId: string,
   body: {
@@ -240,6 +264,7 @@ export const getPrestadorProfile = (userId: string) =>
     city_name?: string | null;
     paid_jobs: number;
     rating: number;
+    rating_count?: number;
     avg_response_hours: number;
     category_ids?: string[];
   }>(`/api/prestadores/${userId}/profile`);

@@ -15,6 +15,7 @@ from app.models.withdrawal_request import WithdrawalRequest, WithdrawalRequestSt
 from app.models.prestador_category import PrestadorCategory
 from app.models.service_request_notification import ServiceRequestNotification
 from app.models.webhook_event import WebhookEvent
+from app.models.service_review import ServiceReview
 
 __all__ = [
     "Base",
@@ -43,4 +44,5 @@ __all__ = [
     "PrestadorCategory",
     "ServiceRequestNotification",
     "WebhookEvent",
+    "ServiceReview",
 ]

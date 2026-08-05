@@ -143,9 +143,29 @@ class PrestadorProfileOut(BaseModel):
     city_id: UUID | None = None
     city_name: str | None = None
     paid_jobs: int = 0
-    rating: float = 4.8
+    rating: float = 0.0
+    rating_count: int = 0
     avg_response_hours: int = 2
     category_ids: list[UUID] = []
+
+
+class ServiceReviewCreate(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    comment: str | None = Field(None, max_length=1000)
+
+
+class ServiceReviewOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    service_order_id: UUID
+    request_id: UUID
+    reviewer_id: UUID
+    reviewed_user_id: UUID
+    rating: int
+    comment: str | None = None
+    created_at: datetime
+    reviewer_email: str | None = None
 
 
 class InviteLinkOut(BaseModel):

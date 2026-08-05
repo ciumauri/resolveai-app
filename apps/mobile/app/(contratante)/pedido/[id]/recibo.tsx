@@ -1,8 +1,10 @@
 import { useCallback, useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { getOrderForRequest, type ServiceOrder } from "@/lib/api";
+import { ReviewForm } from "@/components/review-form";
 import {
+  AlertPopup,
   Card,
   Loader,
   PrimaryButton,
@@ -13,17 +15,17 @@ import {
 } from "@/components/ui";
 import { brl, colors, fonts, spacing } from "@/lib/theme";
 
-/** A9 — Recibo · split visível */
+/** A9 — Recibo · split visível + avaliação do prestador */
 export default function ReciboScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [order, setOrder] = useState<ServiceOrder | null>(null);
-  const [stars, setStars] = useState(5);
+  const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       getOrderForRequest(id)
         .then(setOrder)
-        .catch((e) => Alert.alert("Erro", e.message));
+        .catch((e) => setAlert({ title: "Erro", message: e.message }));
     }, [id])
   );
 
@@ -48,28 +50,24 @@ export default function ReciboScreen() {
         </Text>
       </Card>
 
-      <Card>
-        <Text style={{ fontFamily: fonts.bodySemi, marginBottom: 8 }}>Como foi o serviço?</Text>
-        <View style={{ flexDirection: "row", gap: 8 }}>
-          {[1, 2, 3, 4, 5].map((n) => (
-            <Pressable key={n} onPress={() => setStars(n)}>
-              <Text style={{ fontSize: 28, color: n <= stars ? colors.brand : colors.border }}>
-                ★
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-        <PrimaryButton
-          label="Enviar avaliação"
-          variant="ink"
-          onPress={() => {
-            Alert.alert("Obrigado!", "Avaliação registrada neste dispositivo (API em breve).");
-            router.replace("/(contratante)");
-          }}
-        />
-      </Card>
+      <ReviewForm
+        orderId={order.id}
+        title="Como foi o prestador?"
+        subtitle="Sua nota fica no perfil dele e ajuda a rede Resolveaí."
+      />
 
-      <PrimaryButton label="Voltar ao início" variant="outline" onPress={() => router.replace("/(contratante)")} />
+      <PrimaryButton
+        label="Voltar ao início"
+        variant="outline"
+        onPress={() => router.replace("/(contratante)")}
+      />
+
+      <AlertPopup
+        visible={!!alert}
+        title={alert?.title ?? ""}
+        message={alert?.message ?? ""}
+        onClose={() => setAlert(null)}
+      />
     </Screen>
   );
 }

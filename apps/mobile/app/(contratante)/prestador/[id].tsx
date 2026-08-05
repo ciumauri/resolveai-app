@@ -68,8 +68,12 @@ export default function PrestadorProfileScreen() {
 
       <View style={{ flexDirection: "row", gap: 8, marginBottom: spacing.md }}>
         <Card style={{ flex: 1, marginBottom: 0 }}>
-          <Text style={{ fontFamily: fonts.display, fontSize: 20 }}>{profile.rating.toFixed(1)}</Text>
-          <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12 }}>nota</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: 20 }}>
+            {profile.rating_count ? profile.rating.toFixed(1) : "—"}
+          </Text>
+          <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12 }}>
+            {profile.rating_count ? `${profile.rating_count} avaliações` : "sem avaliações"}
+          </Text>
         </Card>
         <Card style={{ flex: 1, marginBottom: 0 }}>
           <Text style={{ fontFamily: fonts.display, fontSize: 20 }}>{profile.paid_jobs}</Text>

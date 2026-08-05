@@ -24,9 +24,24 @@ export default function PrestadorConta() {
     <Screen scroll>
       <Title>Conta</Title>
       <Card>
-        <Text style={{ fontFamily: fonts.bodySemi, color: colors.muted, fontSize: 11 }}>E-MAIL</Text>
-        <Text style={{ fontFamily: fonts.display, fontSize: 18, marginTop: 4 }}>{user?.email}</Text>
-        <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 8 }}>{roleLabel}</Text>
+        <Text style={{ fontFamily: fonts.bodySemi, color: colors.muted, fontSize: 11 }}>E-mail</Text>
+        <Text
+          selectable
+          numberOfLines={2}
+          ellipsizeMode="middle"
+          style={{
+            fontFamily: fonts.body,
+            fontSize: 14,
+            lineHeight: 20,
+            color: colors.ink,
+            marginTop: 6,
+          }}
+        >
+          {user?.email}
+        </Text>
+        <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 10, fontSize: 13 }}>
+          {roleLabel}
+        </Text>
       </Card>
 
       {invite ? (
