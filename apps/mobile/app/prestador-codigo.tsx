@@ -54,7 +54,7 @@ export default function PrestadorCodigoScreen() {
         referral_code: code.trim().toUpperCase(),
         city_id: cityId || undefined,
       });
-      router.replace("/(prestador)");
+      router.replace("/onboarding/documentos");
     } catch (e) {
       setInvalid(true);
       Alert.alert("Código inválido", e instanceof Error ? e.message : "Tente novamente");

@@ -48,7 +48,7 @@ export default function ReciboScreen() {
           Prestador {brl(order.provider_net)}
           {" · "}
           Gerente {brl(order.manager_fee ?? 0)}
-          {Number(order.referrer_fee ?? 0) > 0 ? ` · Indicador ${brl(order.referrer_fee)}` : ""}
+          {Number(order.referrer_fee ?? 0) > 0 ? ` · Indicador ${brl(order.referrer_fee ?? 0)}` : ""}
           {" · "}
           Plataforma {brl(order.platform_fee)}
         </Text>

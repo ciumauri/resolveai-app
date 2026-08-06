@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import {
   getOrderForRequest,
@@ -8,6 +8,7 @@ import {
   type ServiceQuote,
 } from "@/lib/api";
 import {
+  AlertPopup,
   Card,
   EmptyState,
   Loader,
@@ -25,6 +26,7 @@ export default function OrcamentosScreen() {
   const [quotes, setQuotes] = useState<ServiceQuote[]>([]);
   const [order, setOrder] = useState<ServiceOrder | null>(null);
   const [loading, setLoading] = useState(true);
+  const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
 
   const load = async () => {
     setQuotes(await listQuotes(id));
@@ -39,7 +41,7 @@ export default function OrcamentosScreen() {
     useCallback(() => {
       setLoading(true);
       load()
-        .catch((e) => Alert.alert("Erro", e.message))
+        .catch((e) => setAlert({ title: "Erro", message: e.message }))
         .finally(() => setLoading(false));
     }, [id])
   );
@@ -98,7 +100,7 @@ export default function OrcamentosScreen() {
               <PrimaryButton
                 label="Chat"
                 variant="outline"
-                onPress={() => Alert.alert("Em breve", "Chat em tempo real virá depois.")}
+                onPress={() => router.push(`/(contratante)/pedido/${id}/chat`)}
               />
             </View>
           )}
@@ -116,6 +118,13 @@ export default function OrcamentosScreen() {
           onPress={() => router.push(`/(contratante)/checkout/${order.id}`)}
         />
       )}
+
+      <AlertPopup
+        visible={!!alert}
+        title={alert?.title ?? ""}
+        message={alert?.message ?? ""}
+        onClose={() => setAlert(null)}
+      />
     </Screen>
   );
 }

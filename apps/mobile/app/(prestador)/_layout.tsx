@@ -71,7 +71,8 @@ export default function PrestadorLayout() {
           }}
         />
         <Tabs.Screen name="orcar/[id]" options={{ href: null, title: "Orçar" }} />
-        <Tabs.Screen name="job/[id]" options={{ href: null, title: "Job" }} />
+        <Tabs.Screen name="job/[id]/index" options={{ href: null, title: "Job" }} />
+        <Tabs.Screen name="job/[id]/chat" options={{ href: null, title: "Chat" }} />
       </Tabs>
     </AuthGate>
   );

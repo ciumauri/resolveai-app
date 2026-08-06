@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Linking, Text, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { Linking, Text, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
 import {
   getOrderForRequest,
   getServiceRequest,
@@ -133,14 +133,9 @@ export default function JobDetailScreen() {
         </View>
         <View style={{ flex: 1 }}>
           <PrimaryButton
-            label="Ligar"
+            label="Chat"
             variant="outline"
-            onPress={() =>
-              setAlert({
-                title: "Em breve",
-                message: "Telefone do cliente ainda não está na API.",
-              })
-            }
+            onPress={() => router.push(`/(prestador)/job/${id}/chat`)}
           />
         </View>
       </View>
@@ -174,12 +169,6 @@ export default function JobDetailScreen() {
           subtitle="Sua nota ajuda outros prestadores da rede."
         />
       ) : null}
-
-      <PrimaryButton
-        label="Chat (em breve)"
-        variant="outline"
-        onPress={() => setAlert({ title: "Em breve", message: "Chat ainda não disponível." })}
-      />
 
       <AlertPopup
         visible={!!alert}

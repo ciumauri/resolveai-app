@@ -25,9 +25,9 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | A7 | Checkout PIX / cartão | `/(contratante)/checkout/[orderId]` | ⚠️ | Cartão na UI (“em breve”); PIX ok |
 | A8 | Serviço em andamento | `…/andamento` | ✅ | — |
 | A9 | Recibo · split | `…/recibo` | ⚠️ | Split ainda 1 destinatário de indicação; falta 5/5 |
-| A10 | Chat com o prestador | — | ❌ | Fase 4c |
-| A11 | Meus pedidos · histórico | `/(contratante)/pedidos` | ⚠️ | Filtros Todos/Concluídos parciais |
-| A12 | Deu problema · escrow retido | API `POST /service-orders/{id}/disputes` | ⚠️ | UI mobile Fase 4d; backend mínimo ✅ |
+| A10 | Chat com o prestador | `…/chat` | ⚠️ | UI local (AsyncStorage); sync real = Fase 4c |
+| A11 | Meus pedidos · histórico | `/(contratante)/pedidos` | ✅ | Filtros Todos / Em andamento / Concluídos |
+| A12 | Deu problema · escrow retido | `…/chamado` | ✅ | Abre `ServiceDispute`; trava release |
 | A13 | Conta do contratante | `/(contratante)/conta` | ⚠️ | Endereços/PIX; sem crédito R$ 30 (não implementar) |
 | A14 | Entrar ou criar conta | `/login`, `/cadastro` | ✅ | E-mail/senha (não SMS) |
 | A15 | Código de verificação | `/recuperar-senha` | ⚠️ | Mapeado a recuperação por e-mail, não OTP SMS |
@@ -45,13 +45,13 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | B4 | Enviar orçamento · split | `/(prestador)/orcar/[id]` | ⚠️ | Preview ainda 10/10/80 simples; chat stub |
 | B5 | Job em execução | `/(prestador)/job/[id]` | ⚠️ | Fotos antes/depois stub |
 | B6 | Carteira · saque PIX | `/(prestador)/carteira` | ✅ | — |
-| B7 | Documentos · 2/4 | — | ❌ | Fase 4b KYC |
-| B8 | Categorias e área · 3/4 | — | ❌ | Fase 4b |
-| B9 | Chave PIX · 4/4 | — | ❌ | Fase 4b (PIX já no perfil genérico) |
-| B10 | Em análise · acesso limitado | — | ❌ | Fase 4b gate orçar |
-| B11 | Meus jobs · agenda | `/(prestador)/jobs` | ⚠️ | Lista ok; sem Abas Agendados/Orçados do design |
-| B12 | Chat · a caminho | — | ❌ | Fase 4c |
-| B13 | Meu perfil · visão cliente | `/(prestador)/conta` | ⚠️ | Conta básica; falta editar bio/fotos/ranking |
+| B7 | Documentos · 2/4 | `/onboarding/documentos` | ⚠️ | Shell UX; upload real = Fase 4b |
+| B8 | Categorias e área · 3/4 | `/onboarding/categorias` | ⚠️ | Shell + categorias API; raio local |
+| B9 | Chave PIX · 4/4 | `/onboarding/pix` | ⚠️ | Salva PIX no perfil; gate KYC admin = 4b |
+| B10 | Em análise · acesso limitado | `/onboarding/analise` | ⚠️ | Shell; gate orçar real = 4b |
+| B11 | Meus jobs · agenda | `/(prestador)/jobs` | ✅ | Abas Agendados / Orçados / Concluídos |
+| B12 | Chat · a caminho | `…/job/[id]/chat` | ⚠️ | UI local + chips; sync real = Fase 4c |
+| B13 | Meu perfil · visão cliente | `/(prestador)/conta` | ⚠️ | Stats + onboarding; falta editar bio/fotos |
 
 ---
 

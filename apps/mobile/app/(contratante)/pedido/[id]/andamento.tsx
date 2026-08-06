@@ -161,6 +161,16 @@ export default function AndamentoScreen() {
             onPress={onConfirm}
             disabled={busy}
           />
+          <PrimaryButton
+            label="Abrir chamado"
+            variant="outline"
+            onPress={() => router.push(`/(contratante)/pedido/${id}/chamado`)}
+          />
+          <PrimaryButton
+            label="Chat com o prestador"
+            variant="outline"
+            onPress={() => router.push(`/(contratante)/pedido/${id}/chat`)}
+          />
         </>
       )}
 

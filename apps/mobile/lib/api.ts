@@ -285,3 +285,48 @@ export const listMyJobs = () =>
       neighborhood?: string | null;
     }>;
   }>("/api/me/service-orders");
+
+export const listMyQuotes = () =>
+  api<{
+    items: Array<{
+      id: string;
+      request_id: string;
+      amount: string;
+      status: string;
+      message?: string | null;
+      title?: string | null;
+      request_status?: string | null;
+      neighborhood?: string | null;
+      created_at?: string | null;
+    }>;
+  }>("/api/me/quotes");
+
+export const openOrderDispute = (
+  orderId: string,
+  body: { reason: string; client_message?: string }
+) =>
+  api<{
+    id: string;
+    status: string;
+    reason: string;
+    held_amount: string;
+  }>(`/api/service-orders/${orderId}/disputes`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+export const updatePayout = (body: {
+  payout_pix_key?: string;
+  payout_pix_key_type?: string;
+  payout_account_holder?: string;
+}) =>
+  api<User>("/api/auth/me/payout", {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
+
+export const setMyCategories = (categoryIds: string[]) =>
+  api<string[]>("/api/me/prestador-categories", {
+    method: "PUT",
+    body: JSON.stringify({ category_ids: categoryIds }),
+  });

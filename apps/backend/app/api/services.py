@@ -566,6 +566,50 @@ def my_service_orders(
     return {"items": items}
 
 
+@router.get("/me/quotes")
+def my_quotes(
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    """Orçamentos enviados pelo prestador (aba Orçados em B11)."""
+    from sqlalchemy import select
+
+    from app.models.service_quote import ServiceQuote
+    from app.models.service_request import ServiceRequest
+
+    quotes = db.scalars(
+        select(ServiceQuote)
+        .where(ServiceQuote.prestador_id == current_user.id)
+        .order_by(ServiceQuote.created_at.desc())
+        .limit(100)
+    ).all()
+    items = []
+    for q in quotes:
+        req = db.get(ServiceRequest, q.request_id)
+        title = None
+        if req:
+            title = req.title
+            if not title and req.category_id:
+                from app.models.service_category import ServiceCategory
+
+                cat = db.get(ServiceCategory, req.category_id)
+                title = cat.name if cat else None
+        items.append(
+            {
+                "id": str(q.id),
+                "request_id": str(q.request_id),
+                "amount": str(q.amount),
+                "status": q.status,
+                "message": q.message,
+                "title": title,
+                "request_status": req.status if req else None,
+                "neighborhood": req.neighborhood if req else None,
+                "created_at": q.created_at.isoformat() if q.created_at else None,
+            }
+        )
+    return {"items": items}
+
+
 @router.get("/me/network")
 def my_network(
     current_user: User = Depends(require_role(["PRESTADOR", "GERENTE"])),

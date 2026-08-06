@@ -69,6 +69,8 @@ export default function ContratanteLayout() {
         <Tabs.Screen name="pedido/[id]/orcamentos" options={{ ...hidden, title: "Orçamentos" }} />
         <Tabs.Screen name="pedido/[id]/andamento" options={{ ...hidden, title: "Andamento" }} />
         <Tabs.Screen name="pedido/[id]/recibo" options={{ ...hidden, title: "Recibo" }} />
+        <Tabs.Screen name="pedido/[id]/chamado" options={{ ...hidden, title: "Abrir chamado" }} />
+        <Tabs.Screen name="pedido/[id]/chat" options={{ ...hidden, title: "Chat" }} />
         <Tabs.Screen name="prestador/[id]" options={{ ...hidden, title: "Prestador" }} />
         <Tabs.Screen name="checkout/[orderId]" options={{ ...hidden, title: "Checkout" }} />
       </Tabs>

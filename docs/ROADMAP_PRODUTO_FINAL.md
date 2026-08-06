@@ -66,10 +66,10 @@ flowchart LR
 
 **Critério de pronto:** prestador novo não orça até admin aprovar na fila D6.
 
-- [ ] Upload docs (CPF, doc frente/verso, selfie) — B7
-- [ ] Categorias (até 3), raio, dias — B8
-- [ ] Chave PIX no onboarding — B9
-- [ ] Estado “em análise” / acesso limitado — B10
+- [ ] Upload docs (CPF, doc frente/verso, selfie) — B7 *(shell UX em `/onboarding/documentos`)*
+- [ ] Categorias (até 3), raio, dias — B8 *(shell + categorias API)*
+- [ ] Chave PIX no onboarding — B9 *(salva PIX; falta gate KYC)*
+- [ ] Estado “em análise” / acesso limitado — B10 *(shell; gate orçar API pendente)*
 - [ ] Admin D6: fila, aprovar, pedir novo doc
 - [ ] Gate API: bloquear quote se não `verified`
 
@@ -83,9 +83,9 @@ flowchart LR
 **Critério de pronto:** thread por pedido; mensagens persistidas; prestador com ações “a caminho / cheguei”.
 
 - [ ] Model `ServiceMessage` (ou equivalente) + endpoints
-- [ ] UI A10 (contratante) e B12 (prestador)
-- [ ] Endereço liberado no chat após PAID
-- [ ] Ações de status de deslocamento (prestador)
+- [x] UI A10 (contratante) e B12 (prestador) — *local até sync*
+- [x] Endereço liberado no chat após PAID *(UI)*
+- [x] Ações de status de deslocamento (prestador) *(chips locais)*
 
 ---
 
@@ -97,7 +97,7 @@ flowchart LR
 **Critério de pronto:** chamado trava repasse; admin libera / divide / reembolsa; timeline no pedido.
 
 - [x] Model `ServiceDispute` / chamado + motivos
-- [ ] UI A12 abrir chamado (API `POST /service-orders/{id}/disputes` ✅)
+- [x] UI A12 abrir chamado (API `POST /service-orders/{id}/disputes` ✅)
 - [x] Travar release do ledger enquanto aberto
 - [x] Admin D7: liberar 100% / dividir / reembolsar (comissão do gerente segue destino do prestador)
 - [x] Admin D8: detalhe pedido com timeline + lançamentos + badge chamado aberto
@@ -111,7 +111,7 @@ flowchart LR
 
 **Critério de pronto:** telas restantes do hi-fi utilizáveis sem stub crítico.
 
-- [ ] B11 agenda: abas Agendados / Orçados
+- [x] B11 agenda: abas Agendados / Orçados
 - [ ] B13 editar perfil público (bio, fotos)
 - [x] C6 detalhe do indicado
 - [x] D9 gerentes via Usuários + amarrar cidade (sem tela `/admin/gerentes` no nav)
