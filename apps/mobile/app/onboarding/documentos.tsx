@@ -25,6 +25,7 @@ export default function OnboardingDocumentos() {
 
   useEffect(() => {
     getOnboarding().then((s) => {
+      if (!s) return;
       setFullName(s.fullName || "");
       setCpf(s.cpf || "");
       setBirthDate(s.birthDate || "");

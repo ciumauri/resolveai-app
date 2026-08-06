@@ -25,6 +25,7 @@ export default function OnboardingPix() {
 
   useEffect(() => {
     getOnboarding().then((s) => {
+      if (!s) return;
       if (s.pixType) setPixType(s.pixType);
       if (s.pixKey) setPixKey(s.pixKey);
       if (s.fullName) setHolder(s.fullName);

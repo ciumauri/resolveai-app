@@ -6,7 +6,11 @@ import { colors, fonts, spacing } from "@/lib/theme";
 
 /** B10 — Cadastro em análise · acesso limitado */
 export default function OnboardingAnalise() {
-  const goFeed = async () => {
+  const goFeed = () => {
+    router.replace("/(prestador)");
+  };
+
+  const sandboxApprove = async () => {
     await saveOnboarding({ step: "done" });
     router.replace("/(prestador)");
   };
@@ -56,10 +60,23 @@ export default function OnboardingAnalise() {
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, marginBottom: 8 }}>
           Enquanto isso
         </Text>
-        <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.mutedDark, lineHeight: 21, marginBottom: 14 }}>
+        <Text
+          style={{
+            fontFamily: fonts.body,
+            fontSize: 14,
+            color: colors.mutedDark,
+            lineHeight: 21,
+            marginBottom: 14,
+          }}
+        >
           Explore as demandas da sua cidade. O orçamento libera depois da verificação do admin.
         </Text>
         <PrimaryButton label="Ver demandas abertas" variant="outline" onPress={goFeed} />
+        <PrimaryButton
+          label="Simular aprovação (sandbox)"
+          variant="outline"
+          onPress={sandboxApprove}
+        />
       </Card>
     </Screen>
   );

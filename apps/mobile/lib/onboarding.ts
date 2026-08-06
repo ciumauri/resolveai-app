@@ -21,18 +21,19 @@ export type OnboardingState = {
 
 const defaultState: OnboardingState = { step: "docs" };
 
-export async function getOnboarding(): Promise<OnboardingState> {
+/** null = prestador legado sem fluxo KYC iniciado (pode orçar). */
+export async function getOnboarding(): Promise<OnboardingState | null> {
   try {
     const raw = await AsyncStorage.getItem(KEY);
-    if (!raw) return { ...defaultState };
+    if (!raw) return null;
     return { ...defaultState, ...JSON.parse(raw) };
   } catch {
-    return { ...defaultState };
+    return null;
   }
 }
 
 export async function saveOnboarding(patch: Partial<OnboardingState>): Promise<OnboardingState> {
-  const cur = await getOnboarding();
+  const cur = (await getOnboarding()) || { ...defaultState };
   const next = { ...cur, ...patch };
   await AsyncStorage.setItem(KEY, JSON.stringify(next));
   return next;
@@ -42,6 +43,7 @@ export async function clearOnboarding() {
   await AsyncStorage.removeItem(KEY);
 }
 
-export function needsOnboarding(state: OnboardingState): boolean {
+export function isQuoteBlocked(state: OnboardingState | null): boolean {
+  if (!state) return false;
   return state.step !== "done";
 }

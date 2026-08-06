@@ -3,6 +3,7 @@ import { Image, Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { checkoutPix, confirmPix, getOrder, payManual, type ServiceOrder } from "@/lib/api";
+import { getPaymentPrefs } from "@/lib/account";
 import {
   AlertPopup,
   Card,
@@ -107,6 +108,14 @@ export default function CheckoutScreen() {
     getOrder(orderId)
       .then(setOrder)
       .catch((e) => setAlert({ title: "Erro", message: e.message }));
+    getPaymentPrefs().then((p) => {
+      if (p.holder_name) {
+        const parts = p.holder_name.trim().split(/\s+/);
+        if (parts[0]) setFirst(parts[0]);
+        if (parts.length > 1) setLast(parts.slice(1).join(" "));
+      }
+      if (p.pix_type === "CPF" && p.pix_key) setDoc(p.pix_key);
+    });
   }, [orderId]);
 
   useEffect(() => {
@@ -220,11 +229,18 @@ export default function CheckoutScreen() {
 
       {method === "card" ? (
         <Card>
-          <StatusPill label="Em breve" tone="neutral" />
-          <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 8, lineHeight: 20 }}>
-            Cartão (Stripe) chega na próxima evolução. Por enquanto use PIX ou o pagamento manual no
-            sandbox.
+          <StatusPill label="Em breve" tone="brand" />
+          <Text style={{ fontFamily: fonts.bodySemi, color: colors.ink, marginTop: 10, fontSize: 16 }}>
+            Cartão de crédito / débito
           </Text>
+          <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 8, lineHeight: 20 }}>
+            O checkout com cartão (Stripe) entra na próxima onda. O valor também fica retido até você
+            confirmar o serviço — mesma regra do PIX.
+          </Text>
+          <PrimaryButton
+            label="Usar PIX agora"
+            onPress={() => setMethod("pix")}
+          />
         </Card>
       ) : (
         <>

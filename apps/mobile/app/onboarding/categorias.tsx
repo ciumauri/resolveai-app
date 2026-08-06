@@ -29,6 +29,7 @@ export default function OnboardingCategorias() {
   useEffect(() => {
     listCategories().then(setCats).catch(() => {});
     getOnboarding().then((s) => {
+      if (!s) return;
       if (s.categoryIds?.length) setSelected(s.categoryIds);
       if (s.radiusKm) setRadiusKm(s.radiusKm);
       if (s.baseNeighborhood) setBase(s.baseNeighborhood);

@@ -19,26 +19,27 @@ Variável: `EXPO_PUBLIC_API_URL` (padrão: `http://<LAN-IP>:8000` ou `http://loc
 |--------|------|--------|
 | A1 | `/` | ✅ Entrada |
 | A2 | `/(contratante)` | ✅ Home categorias |
-| A3 | `/(contratante)/descrever` | ⚠️ Fotos pendentes |
+| A3 | `/(contratante)/descrever` | ⚠️ Endereços salvos; fotos pendentes |
 | A4 | `/(contratante)/pedido/[id]` | ✅ Publicado |
-| A5 | `…/orcamentos` | ⚠️ Chat stub |
+| A5 | `…/orcamentos` | ✅ + chat local |
 | A6 | `/(contratante)/prestador/[id]` | ✅ Perfil prestador |
-| A7 | `/(contratante)/checkout/[orderId]` | ⚠️ PIX ok; cartão stub |
-| A8 | `…/andamento` | ✅ Em andamento + confirmação |
-| A9 | `…/recibo` | ⚠️ Reviews ✅; split 5/5 pendente (Fase 4a) |
-| A10 | — | ❌ Chat |
-| A11 | `/(contratante)/pedidos` | ⚠️ Histórico parcial |
-| A12 | — | ❌ Disputa |
-| A13 | `/(contratante)/conta` | ⚠️ Conta básica |
+| A7 | `/(contratante)/checkout/[orderId]` | ⚠️ PIX ok; cartão UI “em breve” |
+| A8 | `…/andamento` | ✅ + link chamado/chat |
+| A9 | `…/recibo` | ✅ Reviews + split manager/referrer |
+| A10 | `…/chat` | ⚠️ UI local (sem sync) |
+| A11 | `/(contratante)/pedidos` | ✅ Filtros Todos / Andamento / Concluídos |
+| A12 | `…/chamado` | ✅ Abre disputa (API) |
+| A13 | `/(contratante)/conta` | ✅ Endereços + PIX salvos |
 | A14–A16 | `/login`, `/cadastro`, `/recuperar-senha`, `/nova-senha` | ✅ Auth e-mail/senha (não SMS) |
-| B1/B2 | `/prestador-codigo` | ✅ Código indicação |
+| B1/B2 | `/prestador-codigo` | ✅ Código indicação → onboarding |
 | B3 | `/(prestador)` | ✅ Demandas |
-| B4 | `/(prestador)/orcar/[id]` | ⚠️ Orçar; preview 5/5 pendente |
-| B5 | `/(prestador)/job/[id]` | ⚠️ Job; fotos stub; reviews ✅ |
+| B4 | `/(prestador)/orcar/[id]` | ⚠️ Gate se KYC incompleto; chat |
+| B5 | `/(prestador)/job/[id]` | ⚠️ Job; fotos stub; chat |
 | B6 | `/(prestador)/carteira` | ✅ Carteira |
-| B7–B10 | — | ❌ Onboarding KYC |
-| B11 | `/(prestador)/jobs` | ⚠️ Lista; agenda do design incompleta |
-| B12 | — | ❌ Chat a caminho |
-| B13 | `/(prestador)/conta` | ⚠️ Perfil editável incompleto |
+| B7–B10 | `/onboarding/*` | ⚠️ Shell KYC; aprovação sandbox |
+| B11 | `/(prestador)/jobs` | ✅ Agendados / Orçados / Concluídos |
+| B12 | `…/job/[id]/chat` | ⚠️ UI local + chips a caminho |
+| B13 | `/(prestador)/conta` | ⚠️ Stats + onboarding; bio/fotos pendentes |
 
-Auth: e-mail/senha. Indicação: código de **gerente** ou **prestador** (split documentado em `PRODUTO.md`).
+Auth: e-mail/senha. Indicação: código de **gerente** ou **prestador** (split em `PRODUTO.md`).  
+Chamado ≠ pedido: disputa trava repasse até o admin decidir em `/admin/chamados`.

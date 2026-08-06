@@ -18,17 +18,17 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 |----|--------|------------|--------|-----|
 | A1 | Entrada | `/` | ✅ | — |
 | A2 | Home · categorias | `/(contratante)` | ✅ | — |
-| A3 | Descrever o serviço | `/(contratante)/descrever` | ⚠️ | Upload de fotos |
+| A3 | Descrever o serviço | `/(contratante)/descrever` | ⚠️ | Endereços salvos; upload de fotos pendente |
 | A4 | Publicado · aguardando | `/(contratante)/pedido/[id]` | ✅ | — |
-| A5 | Orçamentos recebidos | `…/orcamentos` | ⚠️ | Chat stub |
+| A5 | Orçamentos recebidos | `…/orcamentos` | ✅ | Chat local |
 | A6 | Perfil do prestador | `/(contratante)/prestador/[id]` | ✅ | — |
-| A7 | Checkout PIX / cartão | `/(contratante)/checkout/[orderId]` | ⚠️ | Cartão na UI (“em breve”); PIX ok |
+| A7 | Checkout PIX / cartão | `/(contratante)/checkout/[orderId]` | ⚠️ | Cartão UI “em breve”; PIX ok |
 | A8 | Serviço em andamento | `…/andamento` | ✅ | — |
-| A9 | Recibo · split | `…/recibo` | ⚠️ | Split ainda 1 destinatário de indicação; falta 5/5 |
+| A9 | Recibo · split | `…/recibo` | ✅ | Split manager/referrer |
 | A10 | Chat com o prestador | `…/chat` | ⚠️ | UI local (AsyncStorage); sync real = Fase 4c |
 | A11 | Meus pedidos · histórico | `/(contratante)/pedidos` | ✅ | Filtros Todos / Em andamento / Concluídos |
 | A12 | Deu problema · escrow retido | `…/chamado` | ✅ | Abre `ServiceDispute`; trava release |
-| A13 | Conta do contratante | `/(contratante)/conta` | ⚠️ | Endereços/PIX; sem crédito R$ 30 (não implementar) |
+| A13 | Conta do contratante | `/(contratante)/conta` | ✅ | Endereços + PIX salvos; sem crédito R$ 30 |
 | A14 | Entrar ou criar conta | `/login`, `/cadastro` | ✅ | E-mail/senha (não SMS) |
 | A15 | Código de verificação | `/recuperar-senha` | ⚠️ | Mapeado a recuperação por e-mail, não OTP SMS |
 | A16 | Completar cadastro | `/cadastro`, `/nova-senha` | ⚠️ | Parcial; sem fluxo SMS |

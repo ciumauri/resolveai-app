@@ -8,6 +8,7 @@ import {
   type Category,
   type City,
 } from "@/lib/api";
+import { listAddresses, type SavedAddress } from "@/lib/account";
 import {
   AlertPopup,
   Chip,
@@ -31,6 +32,7 @@ export default function DescreverScreen() {
   }>();
   const [cities, setCities] = useState<City[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
   const [cityId, setCityId] = useState(cityParam || "");
   const [catId, setCatId] = useState(categoryId || "");
   const [title, setTitle] = useState("");
@@ -42,10 +44,11 @@ export default function DescreverScreen() {
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
 
   useEffect(() => {
-    Promise.all([listCities(), listCategories()])
-      .then(([c, cat]) => {
+    Promise.all([listCities(), listCategories(), listAddresses()])
+      .then(([c, cat, addrs]) => {
         setCities(c);
         setCategories(cat);
+        setSavedAddresses(addrs);
         if (!cityId && c[0]) setCityId(c[0].id);
         if (!catId && cat[0]) setCatId(cat[0].id);
       })
@@ -157,6 +160,21 @@ export default function DescreverScreen() {
       <Field placeholder="Centro" value={neighborhood} onChangeText={setNeighborhood} />
 
       <Label>Endereço</Label>
+      {savedAddresses.length > 0 ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 8 }}>
+          {savedAddresses.map((a) => (
+            <Chip
+              key={a.id}
+              label={a.label}
+              active={address === a.address_text}
+              onPress={() => {
+                setAddress(a.address_text);
+                if (a.neighborhood) setNeighborhood(a.neighborhood);
+              }}
+            />
+          ))}
+        </View>
+      ) : null}
       <Field placeholder="Rua, número, complemento" value={address} onChangeText={setAddress} />
 
       <Label>Urgência</Label>

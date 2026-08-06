@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Platform, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { createQuote, getServiceRequest, previewFee, type ServiceRequest } from "@/lib/api";
+import { getOnboarding, isQuoteBlocked } from "@/lib/onboarding";
 import {
   AlertPopup,
   Card,
@@ -24,6 +25,7 @@ export default function OrcarScreen() {
   const [req, setReq] = useState<ServiceRequest | null>(null);
   const [amount, setAmount] = useState("");
   const [message, setMessage] = useState("");
+  const [blocked, setBlocked] = useState(false);
   const [split, setSplit] = useState<{
     platform_fee: string;
     referral_fee: string;
@@ -36,6 +38,9 @@ export default function OrcarScreen() {
     getServiceRequest(id)
       .then(setReq)
       .catch((e) => setAlert({ title: "Erro", message: e.message }));
+    getOnboarding().then((s) => {
+      if (isQuoteBlocked(s)) setBlocked(true);
+    });
   }, [id]);
 
   useEffect(() => {
@@ -59,6 +64,13 @@ export default function OrcarScreen() {
   }, [amount]);
 
   const onSubmit = async () => {
+    if (blocked) {
+      setAlert({
+        title: "Cadastro em análise",
+        message: "Você ainda não pode orçar até a verificação. Veja o status do cadastro.",
+      });
+      return;
+    }
     const n = Number(String(amount).replace(",", "."));
     if (!n || n <= 0) {
       setAlert({ title: "Valor inválido", message: "Informe o valor do orçamento." });
@@ -89,6 +101,20 @@ export default function OrcarScreen() {
         {req.title || req.category_name} · {req.city_name}
       </Subtitle>
 
+      {blocked ? (
+        <Card style={{ borderColor: colors.brand, borderWidth: 1.5, backgroundColor: "#FFEDE4" }}>
+          <StatusPill label="Acesso limitado" tone="warn" />
+          <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 10, lineHeight: 20 }}>
+            Seu cadastro ainda está em análise. Você pode ver demandas, mas não enviar orçamento.
+          </Text>
+          <PrimaryButton
+            label="Ver status do cadastro"
+            variant="outline"
+            onPress={() => router.push("/onboarding/analise")}
+          />
+        </Card>
+      ) : null}
+
       <Card>
         <StatusPill label={urgencyLabel(req.urgency)} tone="hot" />
         <Text style={{ fontFamily: fonts.body, color: colors.ink, marginTop: 10 }}>
@@ -108,10 +134,18 @@ export default function OrcarScreen() {
         value={amount}
         onChangeText={(t) => setAmount(t.replace(/[^\d.,]/g, ""))}
         autoCorrect={false}
+        editable={!blocked}
       />
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
         {["150", "180", "240", "320"].map((v) => (
-          <Chip key={v} label={`R$ ${v}`} active={amount === v} onPress={() => setAmount(v)} />
+          <Chip
+            key={v}
+            label={`R$ ${v}`}
+            active={amount === v}
+            onPress={() => {
+              if (!blocked) setAmount(v);
+            }}
+          />
         ))}
       </View>
 
@@ -124,28 +158,27 @@ export default function OrcarScreen() {
         numberOfLines={5}
         scrollEnabled={false}
         style={{ minHeight: 120 }}
+        editable={!blocked}
       />
 
-      {split && (
+      {split ? (
         <SplitLivePanel
           gross={gross}
           provider={Number(split.provider_net)}
           platform={Number(split.platform_fee)}
           referral={Number(split.referral_fee)}
         />
-      )}
+      ) : null}
 
       <PrimaryButton
-        label={busy ? "…" : "Enviar orçamento"}
+        label={busy ? "…" : blocked ? "Orçamento bloqueado" : "Enviar orçamento"}
         onPress={onSubmit}
-        disabled={busy || !gross}
+        disabled={busy || !gross || blocked}
       />
       <PrimaryButton
-        label="Chat (em breve)"
+        label="Chat com o cliente"
         variant="outline"
-        onPress={() =>
-          setAlert({ title: "Em breve", message: "Chat em tempo real virá depois." })
-        }
+        onPress={() => router.push(`/(prestador)/job/${id}/chat`)}
       />
 
       <AlertPopup
@@ -154,8 +187,10 @@ export default function OrcarScreen() {
         message={alert?.message ?? ""}
         onClose={() => {
           const go = alert?.title === "Enviado";
+          const toOnboarding = alert?.title === "Cadastro em análise";
           setAlert(null);
           if (go) router.replace("/(prestador)");
+          if (toOnboarding) router.push("/onboarding/analise");
         }}
       />
     </Screen>

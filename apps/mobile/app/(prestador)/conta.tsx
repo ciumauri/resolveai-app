@@ -33,7 +33,7 @@ export default function PrestadorConta() {
         )
         .catch(() => setStats(null));
     }
-    getOnboarding().then((s) => setOnboardingDone(s.step === "done"));
+    getOnboarding().then((s) => setOnboardingDone(!s || s.step === "done"));
   }, [user?.id]);
 
   const roleLabel = user?.role === "GERENTE" ? "Gerente · também presta" : "Prestador Resolveaí";
