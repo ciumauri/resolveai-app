@@ -2,16 +2,8 @@ import { useCallback, useMemo, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { listMyRequests, type ServiceRequest } from "@/lib/api";
-import {
-  Card,
-  Chip,
-  EmptyState,
-  Loader,
-  Screen,
-  StatusPill,
-  Title,
-} from "@/components/ui";
-import { colors, fonts, requestStatusLabel, requestStatusTone, urgencyLabel } from "@/lib/theme";
+import { EmptyState, Loader, Screen } from "@/components/ui";
+import { colors, fonts, requestStatusLabel, urgencyLabel } from "@/lib/theme";
 
 type Tab = "todos" | "andamento" | "concluidos";
 
@@ -35,7 +27,16 @@ const IN_PROGRESS = new Set([
   "IN_PROGRESS",
 ]);
 
-/** A11 — Meus pedidos · histórico */
+function statusTone(status: string): { bg: string; fg: string; label: string } {
+  if (status === "DONE") return { bg: colors.forestBg, fg: colors.forest, label: "Concluído" };
+  if (["PAID", "IN_PROGRESS", "AWAITING_PAYMENT", "QUOTED", "OPEN", "ACCEPTED"].includes(status)) {
+    return { bg: "#FFEDE4", fg: colors.brandDark, label: requestStatusLabel(status) };
+  }
+  if (status === "CANCELED") return { bg: colors.sand, fg: colors.mutedDark, label: "Expirado" };
+  return { bg: colors.sand, fg: colors.mutedDark, label: requestStatusLabel(status) };
+}
+
+/** A11 — Meus pedidos · histórico (hi-fi) */
 export default function PedidosScreen() {
   const [items, setItems] = useState<ServiceRequest[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,12 +71,54 @@ export default function PedidosScreen() {
 
   return (
     <Screen>
-      <Title>Meus pedidos</Title>
-      <View style={{ flexDirection: "row", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
-        <Chip label="Todos" active={tab === "todos"} onPress={() => setTab("todos")} />
-        <Chip label="Em andamento" active={tab === "andamento"} onPress={() => setTab("andamento")} />
-        <Chip label="Concluídos" active={tab === "concluidos"} onPress={() => setTab("concluidos")} />
+      <Text
+        style={{
+          fontFamily: fonts.displayBlack,
+          fontSize: 30,
+          letterSpacing: -0.8,
+          color: colors.ink,
+          marginBottom: 14,
+        }}
+      >
+        Meus pedidos
+      </Text>
+
+      <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
+        {(
+          [
+            ["todos", "Todos"],
+            ["andamento", "Em andamento"],
+            ["concluidos", "Concluídos"],
+          ] as const
+        ).map(([key, label]) => {
+          const active = tab === key;
+          return (
+            <Pressable
+              key={key}
+              onPress={() => setTab(key)}
+              style={{
+                backgroundColor: active ? colors.ink : colors.white,
+                borderWidth: 1,
+                borderColor: active ? colors.ink : colors.border,
+                borderRadius: 999,
+                paddingVertical: 9,
+                paddingHorizontal: 14,
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: fonts.bodySemi,
+                  fontSize: 13,
+                  color: active ? colors.cream : colors.ink,
+                }}
+              >
+                {label}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
+
       <ScrollView
         refreshControl={
           <RefreshControl
@@ -89,33 +132,72 @@ export default function PedidosScreen() {
       >
         {filtered.map((r) => {
           const short = r.id.replace(/-/g, "").slice(0, 4).toUpperCase();
+          const tone = statusTone(r.status);
           return (
-            <Pressable key={r.id} onPress={() => router.push(openPath(r) as never)}>
-              <Card>
-                <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 8 }}>
+            <Pressable
+              key={r.id}
+              onPress={() => router.push(openPath(r) as never)}
+              style={{
+                backgroundColor: colors.white,
+                borderWidth: 1,
+                borderColor: colors.border,
+                borderRadius: 16,
+                padding: 16,
+                marginBottom: 10,
+              }}
+            >
+              <View
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 10,
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: fonts.bodySemi,
+                    fontSize: 12,
+                    color: colors.muted,
+                  }}
+                >
+                  #{short}
+                </Text>
+                <View
+                  style={{
+                    backgroundColor: tone.bg,
+                    borderRadius: 8,
+                    paddingHorizontal: 10,
+                    paddingVertical: 4,
+                  }}
+                >
                   <Text
                     style={{
                       fontFamily: fonts.bodySemi,
                       fontSize: 11,
-                      letterSpacing: 1,
+                      color: tone.fg,
                       textTransform: "uppercase",
-                      color: colors.muted,
+                      letterSpacing: 0.6,
                     }}
                   >
-                    Pedido #{short}
+                    {tone.label}
                   </Text>
-                  <StatusPill
-                    label={requestStatusLabel(r.status)}
-                    tone={requestStatusTone(r.status)}
-                  />
                 </View>
-                <Text style={{ fontFamily: fonts.display, fontSize: 17, color: colors.ink }}>
-                  {r.title || r.category_name}
-                </Text>
-                <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 5, fontSize: 13 }}>
-                  {r.neighborhood || "—"} · {urgencyLabel(r.urgency)}
-                </Text>
-              </Card>
+              </View>
+              <Text style={{ fontFamily: fonts.display, fontSize: 17, color: colors.ink }}>
+                {r.title || r.category_name}
+              </Text>
+              <Text
+                style={{
+                  fontFamily: fonts.body,
+                  color: colors.mutedDark,
+                  marginTop: 6,
+                  fontSize: 13,
+                }}
+              >
+                {r.category_name || "—"} · {r.neighborhood || "—"} · {urgencyLabel(r.urgency)}
+                {r.quotes_count ? ` · ${r.quotes_count} orçamentos` : ""}
+              </Text>
             </Pressable>
           );
         })}

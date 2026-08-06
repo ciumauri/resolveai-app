@@ -1,95 +1,19 @@
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { checkoutPix, confirmPix, getOrder, payManual, type ServiceOrder } from "@/lib/api";
 import { getPaymentPrefs } from "@/lib/account";
 import {
   AlertPopup,
-  Card,
   Field,
   Label,
   Loader,
   PrimaryButton,
   Screen,
-  StatusPill,
-  Subtitle,
-  Title,
 } from "@/components/ui";
-import { brl, colors, fonts, radius, spacing } from "@/lib/theme";
+import { brl, colors, fonts, spacing } from "@/lib/theme";
 
-function PayMethodCard({
-  active,
-  title,
-  subtitle,
-  icon,
-  onPress,
-  disabled,
-}: {
-  active: boolean;
-  title: string;
-  subtitle: string;
-  icon: ComponentProps<typeof Ionicons>["name"];
-  onPress: () => void;
-  disabled?: boolean;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      style={({ pressed }) => [
-        {
-          flex: 1,
-          minHeight: 112,
-          borderRadius: radius.lg,
-          borderWidth: 2,
-          borderColor: active ? colors.ink : colors.borderStrong,
-          backgroundColor: active ? colors.ink : colors.white,
-          padding: spacing.md,
-          opacity: disabled ? 0.55 : pressed ? 0.92 : 1,
-          justifyContent: "space-between",
-        },
-      ]}
-    >
-      <View
-        style={{
-          width: 40,
-          height: 40,
-          borderRadius: 12,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: active ? "rgba(255,255,255,0.12)" : colors.cream,
-        }}
-      >
-        <Ionicons name={icon} size={22} color={active ? colors.cream : colors.ink} />
-      </View>
-      <View>
-        <Text
-          style={{
-            fontFamily: fonts.display,
-            fontSize: 16,
-            color: active ? colors.cream : colors.ink,
-            marginTop: 10,
-          }}
-        >
-          {title}
-        </Text>
-        <Text
-          style={{
-            fontFamily: fonts.body,
-            fontSize: 12,
-            color: active ? colors.cream + "B3" : colors.muted,
-            marginTop: 2,
-          }}
-        >
-          {subtitle}
-        </Text>
-      </View>
-    </Pressable>
-  );
-}
-
-/** A7 — Checkout PIX / cartão */
+/** A7 — Checkout PIX / cartão (hi-fi) */
 export default function CheckoutScreen() {
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
   const [order, setOrder] = useState<ServiceOrder | null>(null);
@@ -152,7 +76,10 @@ export default function CheckoutScreen() {
       setQr(res.qr_code_base64 || null);
       setCopy(res.qr_code || null);
       setWaitingPix(true);
-      setAlert({ title: "PIX gerado", message: "Pague no app do banco com o QR ou o código copia e cola." });
+      setAlert({
+        title: "PIX gerado",
+        message: "Pague no app do banco com o QR ou o código copia e cola.",
+      });
     } catch (e) {
       setAlert({
         title: "PIX indisponível",
@@ -194,54 +121,113 @@ export default function CheckoutScreen() {
 
   return (
     <Screen scroll>
-      <Title>Checkout</Title>
-      <Subtitle>Sem taxa extra para você. O split fica no ledger da plataforma.</Subtitle>
+      <Text
+        style={{
+          fontFamily: fonts.displayBlack,
+          fontSize: 28,
+          letterSpacing: -0.8,
+          color: colors.ink,
+          marginBottom: spacing.md,
+        }}
+      >
+        Pagamento
+      </Text>
 
-      <Card hot>
-        <Text style={{ fontFamily: fonts.bodySemi, color: colors.muted }}>Total</Text>
-        <Text style={{ fontFamily: fonts.displayBlack, fontSize: 32 }}>{brl(order.gross_amount)}</Text>
-      </Card>
-
-      <Card>
-        <Text style={{ fontFamily: fonts.bodySemi, color: colors.forest }}>Valor retido</Text>
-        <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 6, lineHeight: 20 }}>
-          O dinheiro fica guardado na plataforma até você confirmar que o serviço foi concluído.
+      <View
+        style={{
+          backgroundColor: colors.ink,
+          borderRadius: 16,
+          padding: 20,
+          marginBottom: spacing.md,
+        }}
+      >
+        <Text
+          style={{
+            fontFamily: fonts.bodySemi,
+            fontSize: 11,
+            letterSpacing: 1.2,
+            color: colors.cream + "99",
+          }}
+        >
+          TOTAL DO SERVIÇO
         </Text>
-      </Card>
+        <Text
+          style={{
+            fontFamily: fonts.displayBlack,
+            fontSize: 40,
+            color: colors.cream,
+            marginTop: 8,
+            letterSpacing: -1,
+          }}
+        >
+          {brl(order.gross_amount)}
+        </Text>
+        <Text style={{ fontFamily: fonts.body, color: colors.cream + "99", marginTop: 6, fontSize: 13 }}>
+          Sem taxa extra para você.
+        </Text>
+      </View>
 
-      <Label>Forma de pagamento</Label>
-      <View style={{ flexDirection: "row", gap: 10, marginBottom: spacing.md }}>
-        <PayMethodCard
-          active={method === "pix"}
-          title="PIX"
-          subtitle="Aprovação rápida"
-          icon="qr-code-outline"
-          onPress={() => setMethod("pix")}
-        />
-        <PayMethodCard
-          active={method === "card"}
-          title="Cartão"
-          subtitle="Em breve"
-          icon="card-outline"
-          onPress={() => setMethod("card")}
-        />
+      <Text
+        style={{
+          fontFamily: fonts.bodySemi,
+          fontSize: 11,
+          letterSpacing: 1.2,
+          textTransform: "uppercase",
+          color: colors.muted,
+          marginBottom: 10,
+        }}
+      >
+        Forma de pagamento
+      </Text>
+
+      <PayRadio
+        active={method === "pix"}
+        title="PIX"
+        subtitle="Confirmação na hora"
+        onPress={() => setMethod("pix")}
+      />
+      <PayRadio
+        active={method === "card"}
+        title="Cartão de crédito"
+        subtitle="Até 3x sem juros · em breve"
+        onPress={() => setMethod("card")}
+      />
+
+      <View
+        style={{
+          backgroundColor: colors.white,
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderRadius: 14,
+          padding: 16,
+          marginBottom: spacing.md,
+          marginTop: 4,
+        }}
+      >
+        <Text style={{ fontFamily: fonts.bodySemi, color: colors.ink, marginBottom: 6 }}>
+          Valor retido pela Resolveaí
+        </Text>
+        <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, lineHeight: 20, fontSize: 14 }}>
+          Só liberamos ao prestador depois que você confirmar a conclusão do serviço.
+        </Text>
       </View>
 
       {method === "card" ? (
-        <Card>
-          <StatusPill label="Em breve" tone="brand" />
-          <Text style={{ fontFamily: fonts.bodySemi, color: colors.ink, marginTop: 10, fontSize: 16 }}>
-            Cartão de crédito / débito
+        <View
+          style={{
+            backgroundColor: colors.white,
+            borderWidth: 1,
+            borderColor: colors.border,
+            borderRadius: 14,
+            padding: 16,
+            marginBottom: spacing.md,
+          }}
+        >
+          <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, lineHeight: 20 }}>
+            Cartão entra na próxima onda. Use PIX agora — mesma retenção até você confirmar.
           </Text>
-          <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 8, lineHeight: 20 }}>
-            O checkout com cartão (Stripe) entra na próxima onda. O valor também fica retido até você
-            confirmar o serviço — mesma regra do PIX.
-          </Text>
-          <PrimaryButton
-            label="Usar PIX agora"
-            onPress={() => setMethod("pix")}
-          />
-        </Card>
+          <PrimaryButton label="Usar PIX agora" onPress={() => setMethod("pix")} />
+        </View>
       ) : (
         <>
           <Label>Nome</Label>
@@ -315,5 +301,51 @@ export default function CheckoutScreen() {
         onClose={() => setAlert(null)}
       />
     </Screen>
+  );
+}
+
+function PayRadio({
+  active,
+  title,
+  subtitle,
+  onPress,
+}: {
+  active: boolean;
+  title: string;
+  subtitle: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 14,
+        backgroundColor: colors.white,
+        borderWidth: active ? 1.5 : 1,
+        borderColor: active ? colors.ink : colors.border,
+        borderRadius: 14,
+        padding: 16,
+        marginBottom: 10,
+      }}
+    >
+      <View
+        style={{
+          width: 22,
+          height: 22,
+          borderRadius: 11,
+          borderWidth: active ? 6 : 1.5,
+          borderColor: active ? colors.brand : "#A79E92",
+          backgroundColor: colors.white,
+        }}
+      />
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.ink }}>{title}</Text>
+        <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted, marginTop: 2 }}>
+          {subtitle}
+        </Text>
+      </View>
+    </Pressable>
   );
 }

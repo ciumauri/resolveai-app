@@ -1,8 +1,11 @@
 import { useState } from "react";
+import { Pressable, Text } from "react-native";
 import { router } from "expo-router";
 import { forgotPassword } from "@/lib/api";
-import { AlertPopup, Field, PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
+import { AlertPopup, Field, PrimaryButton, Screen } from "@/components/ui";
+import { colors, fonts, spacing } from "@/lib/theme";
 
+/** Recuperação por e-mail (substitui A15 SMS no produto) */
 export default function RecuperarSenhaScreen() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,26 +38,69 @@ export default function RecuperarSenhaScreen() {
 
   return (
     <Screen scroll>
-      <Title>Recuperar senha</Title>
-      <Subtitle>
-        Enviaremos um link por e-mail. Se o envio estiver desligado no servidor, peça ao admin para
-        resetar em Usuários.
-      </Subtitle>
+      <Pressable onPress={() => router.back()} hitSlop={12} style={{ marginBottom: 28 }}>
+        <Text style={{ fontSize: 22, color: colors.ink }}>←</Text>
+      </Pressable>
+
+      <Text
+        style={{
+          fontFamily: fonts.displayBlack,
+          fontSize: 36,
+          lineHeight: 38,
+          letterSpacing: -1.2,
+          color: colors.ink,
+          marginBottom: 12,
+        }}
+      >
+        Recuperar senha
+      </Text>
+      <Text
+        style={{
+          fontFamily: fonts.body,
+          fontSize: 16,
+          lineHeight: 24,
+          color: colors.mutedDark,
+          marginBottom: 28,
+        }}
+      >
+        Informe o e-mail da sua conta. Mandamos um link para você criar uma nova senha.
+      </Text>
+
+      <Text
+        style={{
+          fontFamily: fonts.bodySemi,
+          fontSize: 11,
+          letterSpacing: 1.2,
+          textTransform: "uppercase",
+          color: colors.muted,
+          marginBottom: 8,
+        }}
+      >
+        E-mail
+      </Text>
       <Field
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="email-address"
-        placeholder="E-mail"
+        placeholder="seu@email.com"
         value={email}
         onChangeText={setEmail}
         onSubmitEditing={onSubmit}
+        style={{
+          borderWidth: 2,
+          borderColor: colors.ink,
+          borderRadius: 14,
+          fontSize: 17,
+          marginBottom: spacing.lg,
+        }}
       />
+
       <PrimaryButton
         label={busy ? "Enviando…" : "Enviar link"}
         onPress={onSubmit}
         disabled={busy}
       />
-      <PrimaryButton label="Voltar ao login" variant="outline" onPress={() => router.back()} />
+
       <AlertPopup
         visible={!!alert}
         title={alert?.title ?? ""}

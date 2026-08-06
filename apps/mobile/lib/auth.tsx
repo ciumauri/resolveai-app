@@ -35,6 +35,7 @@ type AuthContextValue = {
   register: (data: {
     email: string;
     password: string;
+    full_name?: string;
     role?: string;
     referral_code?: string;
     city_id?: string;
@@ -92,6 +93,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (data: {
       email: string;
       password: string;
+      full_name?: string;
       role?: string;
       referral_code?: string;
       city_id?: string;

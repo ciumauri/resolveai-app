@@ -67,10 +67,11 @@ class ServiceCategoryOut(BaseModel):
     name: str
     description: str | None = None
     active: bool
+    prestadores_count: int = 0
 
 
 class AdminCategoryOut(ServiceCategoryOut):
-    prestadores_count: int = 0
+    pass
 
 
 class ServiceRequestCreate(BaseModel):
@@ -135,6 +136,9 @@ class ServiceQuoteOut(BaseModel):
     created_at: datetime
     prestador_email: str | None = None
     prestador_slug: str | None = None
+    prestador_name: str | None = None
+    prestador_rating: float | None = None
+    prestador_paid_jobs: int | None = None
 
 
 class ReferralCodeOut(BaseModel):
@@ -154,6 +158,7 @@ class WalletOut(BaseModel):
 class PrestadorProfileOut(BaseModel):
     id: UUID
     email: str
+    full_name: str | None = None
     slug: str | None = None
     city_id: UUID | None = None
     city_name: str | None = None
@@ -162,6 +167,7 @@ class PrestadorProfileOut(BaseModel):
     rating_count: int = 0
     avg_response_hours: int = 2
     category_ids: list[UUID] = []
+    verified: bool = False
 
 
 class ServiceReviewCreate(BaseModel):

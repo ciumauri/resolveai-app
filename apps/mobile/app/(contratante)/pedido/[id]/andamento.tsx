@@ -1,41 +1,52 @@
 import { useCallback, useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import {
   clientConfirmComplete,
   getOrderForRequest,
+  getPrestadorProfile,
   getServiceRequest,
   type ServiceOrder,
   type ServiceRequest,
 } from "@/lib/api";
-import {
-  AlertPopup,
-  Card,
-  Loader,
-  PrimaryButton,
-  Screen,
-  StatusPill,
-  Subtitle,
-  Title,
-} from "@/components/ui";
-import { brl, colors, fonts, requestStatusLabel, spacing } from "@/lib/theme";
+import { AlertPopup, Loader, PrimaryButton, Screen, StatusPill } from "@/components/ui";
+import { colors, fonts, spacing } from "@/lib/theme";
 
-/** A8 — Em andamento */
+/** A8 — Em andamento (hi-fi) */
 export default function AndamentoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [req, setReq] = useState<ServiceRequest | null>(null);
   const [order, setOrder] = useState<ServiceOrder | null>(null);
+  const [prestadorName, setPrestadorName] = useState("Prestador");
+  const [prestadorInitials, setPrestadorInitials] = useState("??");
   const [busy, setBusy] = useState(false);
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       Promise.all([getServiceRequest(id), getOrderForRequest(id).catch(() => null)])
-        .then(([r, o]) => {
+        .then(async ([r, o]) => {
           setReq(r);
           setOrder(o);
           if (o?.payment_status === "PAID" && r.status === "DONE") {
             router.replace(`/(contratante)/pedido/${id}/recibo`);
+            return;
+          }
+          if (o?.prestador_id) {
+            const p = await getPrestadorProfile(o.prestador_id).catch(() => null);
+            if (p) {
+              const name = p.full_name || p.email?.split("@")[0] || "Prestador";
+              setPrestadorName(name);
+              setPrestadorInitials(
+                name
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((x) => x[0])
+                  .join("")
+                  .toUpperCase()
+              );
+            }
           }
         })
         .catch((e) => setAlert({ title: "Erro", message: e.message }));
@@ -47,28 +58,29 @@ export default function AndamentoScreen() {
   const paid = order?.payment_status === "PAID";
   const providerSignaled = req.status === "IN_PROGRESS";
   const done = req.status === "DONE";
+  const short = id.replace(/-/g, "").slice(0, 4).toUpperCase();
 
   const steps = [
-    { label: "Orçamento aceito", done: true },
+    { label: "Orçamento aceito", done: true, active: false, hint: "" },
     {
-      label: "Pagamento",
-      done: paid || order?.payment_status === "PENDING",
+      label: "Pagamento confirmado",
+      done: paid,
       active: order?.payment_status === "PENDING",
+      hint: paid ? "PIX" : "",
     },
     {
-      label: "Prestador a caminho / executando",
+      label: "Prestador a caminho",
       done: paid && (providerSignaled || done),
       active: paid && !providerSignaled && !done,
+      hint: paid && !providerSignaled && !done ? "Agora" : "",
     },
     {
-      label: "Prestador sinalizou execução",
-      done: providerSignaled || done,
+      label: "Serviço concluído",
+      done,
       active: providerSignaled && !done,
+      hint: "Você confirma e o valor é liberado",
     },
-    { label: "Você confirma e libera o pagamento", done },
   ];
-
-  const short = id.replace(/-/g, "").slice(0, 4).toUpperCase();
 
   const onConfirm = async () => {
     setBusy(true);
@@ -87,76 +99,139 @@ export default function AndamentoScreen() {
 
   return (
     <Screen scroll>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-        <Title style={{ marginBottom: 0 }}>Pedido #{short}</Title>
-        <StatusPill
-          label={paid ? (done ? "Concluído" : "Pago") : requestStatusLabel(req.status)}
-          tone={paid ? "ok" : "hot"}
-        />
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: spacing.md,
+        }}
+      >
+        <Text style={{ fontFamily: fonts.displayBlack, fontSize: 26, color: colors.ink }}>
+          Pedido #{short}
+        </Text>
+        {paid ? <StatusPill label="Pago" tone="ok" /> : null}
       </View>
-      <Subtitle>Você valida a conclusão para liberar o valor ao prestador.</Subtitle>
 
-      {order ? (
-        <Card>
-          <Text style={{ fontFamily: fonts.bodySemi, color: colors.muted }}>Total</Text>
-          <Text style={{ fontFamily: fonts.display, fontSize: 24 }}>{brl(order.gross_amount)}</Text>
-        </Card>
-      ) : null}
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 12,
+          backgroundColor: colors.white,
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderRadius: 16,
+          padding: 14,
+          marginBottom: spacing.md,
+        }}
+      >
+        <View
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: 24,
+            backgroundColor: colors.brand,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Text style={{ fontFamily: fonts.displayBlack, color: colors.white }}>{prestadorInitials}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.ink }}>
+            {prestadorName}
+          </Text>
+          <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted, marginTop: 2 }}>
+            {providerSignaled
+              ? "Sinalizou conclusão — confirme se ficou ok"
+              : paid
+                ? "A caminho / em execução"
+                : "Aguardando pagamento"}
+          </Text>
+        </View>
+        <Pressable onPress={() => router.push(`/(contratante)/pedido/${id}/chat`)}>
+          <Text style={{ fontSize: 20 }}>💬</Text>
+        </Pressable>
+      </View>
 
-      <Card>
+      <View
+        style={{
+          backgroundColor: colors.white,
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderRadius: 16,
+          padding: 18,
+          marginBottom: spacing.md,
+        }}
+      >
         {steps.map((s, i) => (
           <View
             key={s.label}
             style={{
               flexDirection: "row",
-              alignItems: "center",
-              gap: 12,
-              marginBottom: i === steps.length - 1 ? 0 : spacing.md,
+              gap: 14,
+              marginBottom: i === steps.length - 1 ? 0 : 18,
             }}
           >
-            <View
-              style={{
-                width: 12,
-                height: 12,
-                borderRadius: 6,
-                backgroundColor: s.active
-                  ? colors.brand
-                  : s.done
-                    ? colors.forest
-                    : colors.border,
-              }}
-            />
-            <Text
-              style={{
-                fontFamily: s.active ? fonts.bodySemi : fonts.body,
-                color: s.active ? colors.ink : colors.mutedDark,
-                fontSize: 15,
-                flex: 1,
-              }}
-            >
-              {s.label}
-            </Text>
+            <View style={{ alignItems: "center", width: 18 }}>
+              <View
+                style={{
+                  width: 14,
+                  height: 14,
+                  borderRadius: 7,
+                  backgroundColor: s.active
+                    ? colors.brand
+                    : s.done
+                      ? colors.forest
+                      : colors.borderStrong,
+                  borderWidth: s.active ? 3 : 0,
+                  borderColor: s.active ? "#FFB899" : "transparent",
+                }}
+              />
+              {i < steps.length - 1 ? (
+                <View
+                  style={{
+                    width: 2,
+                    flex: 1,
+                    minHeight: 22,
+                    backgroundColor: s.done ? colors.forest : colors.border,
+                    marginTop: 4,
+                  }}
+                />
+              ) : null}
+            </View>
+            <View style={{ flex: 1, paddingTop: 0 }}>
+              <Text
+                style={{
+                  fontFamily: s.active || s.done ? fonts.bodySemi : fonts.body,
+                  fontSize: 15,
+                  color: colors.ink,
+                }}
+              >
+                {s.label}
+              </Text>
+              {s.hint ? (
+                <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted, marginTop: 2 }}>
+                  {s.hint}
+                </Text>
+              ) : null}
+            </View>
           </View>
         ))}
-      </Card>
+      </View>
 
-      {order?.payment_status === "PENDING" && (
+      {order?.payment_status === "PENDING" ? (
         <PrimaryButton
           label="Ir ao checkout"
           onPress={() => router.push(`/(contratante)/checkout/${order.id}`)}
         />
-      )}
-      {paid && !done && (
+      ) : null}
+
+      {paid && !done ? (
         <>
-          <Card style={{ backgroundColor: colors.forestBg, borderColor: colors.forest }}>
-            <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, lineHeight: 20 }}>
-              {providerSignaled
-                ? "O prestador sinalizou que concluiu. Confirme só se o serviço ficou ok — isso libera o pagamento na carteira dele."
-                : "O valor está retido. Você pode confirmar quando o serviço estiver feito (mesmo sem o prestador sinalizar)."}
-            </Text>
-          </Card>
           <PrimaryButton
-            label={busy ? "…" : "Confirmar conclusão e liberar pagamento"}
+            label={busy ? "…" : "Confirmar conclusão"}
             variant="ink"
             onPress={onConfirm}
             disabled={busy}
@@ -166,13 +241,8 @@ export default function AndamentoScreen() {
             variant="outline"
             onPress={() => router.push(`/(contratante)/pedido/${id}/chamado`)}
           />
-          <PrimaryButton
-            label="Chat com o prestador"
-            variant="outline"
-            onPress={() => router.push(`/(contratante)/pedido/${id}/chat`)}
-          />
         </>
-      )}
+      ) : null}
 
       <AlertPopup
         visible={!!alert}

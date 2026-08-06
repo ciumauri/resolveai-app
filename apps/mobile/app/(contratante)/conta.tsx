@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Linking, Pressable, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useAuth } from "@/lib/auth";
 import {
@@ -13,7 +13,6 @@ import {
 } from "@/lib/account";
 import {
   AlertPopup,
-  Card,
   Chip,
   Field,
   Label,
@@ -24,7 +23,7 @@ import {
 } from "@/components/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
-/** A13 — Conta do contratante (endereços + PIX; sem crédito R$ 30). */
+/** A13 — Conta do contratante (hi-fi) */
 export default function ContaScreen() {
   const { user, logout } = useAuth();
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
@@ -55,10 +54,17 @@ export default function ContaScreen() {
     }, [reload])
   );
 
-  const initials = (user?.email || "?").slice(0, 2).toUpperCase();
+  const displayName = holder || user?.full_name || user?.email?.split("@")[0] || "Conta";
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
   const pixMask = prefs.pix_key
     ? `PIX · ****${prefs.pix_key.replace(/\D/g, "").slice(-4) || prefs.pix_key.slice(-4)}`
-    : "Nenhum";
+    : "›";
 
   if (section === "addresses") {
     return (
@@ -70,7 +76,17 @@ export default function ContaScreen() {
         <Subtitle>Usados ao descrever um serviço.</Subtitle>
 
         {addresses.map((a) => (
-          <Card key={a.id}>
+          <View
+            key={a.id}
+            style={{
+              backgroundColor: colors.white,
+              borderWidth: 1,
+              borderColor: colors.border,
+              borderRadius: 14,
+              padding: 16,
+              marginBottom: 10,
+            }}
+          >
             <Text style={{ fontFamily: fonts.bodySemi, color: colors.ink }}>{a.label}</Text>
             <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 6 }}>
               {a.address_text}
@@ -81,7 +97,7 @@ export default function ContaScreen() {
               variant="outline"
               onPress={async () => setAddresses(await removeAddress(a.id))}
             />
-          </Card>
+          </View>
         ))}
 
         <Label>Apelido</Label>
@@ -176,70 +192,161 @@ export default function ContaScreen() {
 
   return (
     <Screen scroll>
-      <Title>Conta</Title>
-      <Card>
-        <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
-          <View
+      <View style={{ flexDirection: "row", gap: 14, alignItems: "center", marginBottom: spacing.lg }}>
+        <View
+          style={{
+            width: 60,
+            height: 60,
+            borderRadius: 18,
+            backgroundColor: colors.ink,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Text style={{ fontFamily: fonts.displayBlack, fontSize: 22, color: colors.cream }}>
+            {initials}
+          </Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text
+            selectable
+            numberOfLines={2}
             style={{
-              width: 60,
-              height: 60,
-              borderRadius: 18,
-              backgroundColor: colors.ink,
-              alignItems: "center",
-              justifyContent: "center",
+              fontFamily: fonts.displayBlack,
+              fontSize: 24,
+              letterSpacing: -0.5,
+              color: colors.ink,
             }}
           >
-            <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.cream }}>
-              {initials}
-            </Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text
-              selectable
-              numberOfLines={2}
-              style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink }}
-            >
-              {holder || user?.email}
-            </Text>
-            <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 4, fontSize: 13 }}>
-              {[phone, "Foz do Iguaçu"].filter(Boolean).join(" · ")}
-            </Text>
-          </View>
+            {displayName}
+          </Text>
+          <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 4, fontSize: 14 }}>
+            {[phone || null, "Foz do Iguaçu"].filter(Boolean).join(" · ")}
+          </Text>
         </View>
-      </Card>
+      </View>
 
-      <Card style={{ padding: 0, overflow: "hidden" }}>
+      <View
+        style={{
+          backgroundColor: colors.white,
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderRadius: 16,
+          overflow: "hidden",
+          marginBottom: spacing.md,
+        }}
+      >
         <MenuRow
           label="Meus endereços"
-          meta={`${addresses.length} salvos`}
+          meta={`${addresses.length} salvos ›`}
           onPress={() => setSection("addresses")}
         />
-        <MenuRow label="Formas de pagamento" meta={pixMask} onPress={() => setSection("payment")} />
+        <MenuRow label="Formas de pagamento" meta={`${pixMask} ›`} onPress={() => setSection("payment")} />
         <MenuRow
-          label="Meus pedidos"
+          label="Notificações"
+          meta="›"
+          onPress={() =>
+            setAlert({
+              title: "Notificações",
+              message: "Preferências de push entram em uma próxima entrega.",
+            })
+          }
+        />
+        <MenuRow
+          label="Avaliações que eu dei"
           meta="›"
           onPress={() => router.push("/(contratante)/pedidos")}
           last
         />
-      </Card>
+      </View>
 
-      <Card ink>
-        <Text style={{ fontFamily: fonts.display, fontSize: 19, color: colors.cream, marginBottom: 6 }}>
+      <View
+        style={{
+          backgroundColor: colors.ink,
+          borderRadius: 16,
+          padding: 20,
+          marginBottom: spacing.md,
+        }}
+      >
+        <Text
+          style={{
+            fontFamily: fonts.display,
+            fontSize: 19,
+            letterSpacing: -0.3,
+            color: colors.cream,
+            marginBottom: 6,
+          }}
+        >
           Conhece um bom profissional?
         </Text>
-        <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.cream + "A6", lineHeight: 21 }}>
-          Indique para o gerente da sua cidade. O crédito de indicação ao contratante ainda não está
+        <Text
+          style={{
+            fontFamily: fonts.body,
+            fontSize: 14,
+            lineHeight: 21,
+            color: colors.cream + "A6",
+            marginBottom: 14,
+          }}
+        >
+          Indique para um gerente da sua cidade. O crédito de indicação ao contratante ainda não está
           ativo no produto.
         </Text>
-      </Card>
+        <Pressable
+          onPress={() =>
+            Linking.openURL(
+              "https://wa.me/?text=" +
+                encodeURIComponent("Quero indicar um profissional para a Resolveaí em Foz.")
+            )
+          }
+          style={{
+            backgroundColor: colors.brand,
+            borderRadius: 12,
+            paddingVertical: 14,
+            alignItems: "center",
+          }}
+        >
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: colors.white }}>
+            Indicar alguém
+          </Text>
+        </Pressable>
+      </View>
 
-      <PrimaryButton
-        label="Sair da conta"
-        variant="outline"
-        onPress={async () => {
-          await logout();
-          router.replace("/");
+      <View
+        style={{
+          backgroundColor: colors.white,
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderRadius: 16,
+          overflow: "hidden",
         }}
+      >
+        <MenuRow
+          label="Ajuda e suporte"
+          meta="›"
+          onPress={() =>
+            setAlert({
+              title: "Suporte",
+              message: "Fale conosco pelo WhatsApp da cidade ou pelo e-mail de suporte.",
+            })
+          }
+        />
+        <MenuRow
+          label="Sair da conta"
+          meta="›"
+          danger
+          last
+          onPress={async () => {
+            await logout();
+            router.replace("/");
+          }}
+        />
+      </View>
+
+      <AlertPopup
+        visible={!!alert}
+        title={alert?.title ?? ""}
+        message={alert?.message ?? ""}
+        onClose={() => setAlert(null)}
       />
     </Screen>
   );
@@ -250,11 +357,13 @@ function MenuRow({
   meta,
   onPress,
   last,
+  danger,
 }: {
   label: string;
   meta: string;
   onPress: () => void;
   last?: boolean;
+  danger?: boolean;
 }) {
   return (
     <Pressable
@@ -269,7 +378,15 @@ function MenuRow({
         alignItems: "center",
       }}
     >
-      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: colors.ink }}>{label}</Text>
+      <Text
+        style={{
+          fontFamily: fonts.bodySemi,
+          fontSize: 15,
+          color: danger ? colors.error : colors.ink,
+        }}
+      >
+        {label}
+      </Text>
       <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted }}>{meta}</Text>
     </Pressable>
   );

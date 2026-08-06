@@ -94,6 +94,7 @@ class AuthService:
             referred_by_user_id=referred_by_user_id,
             city_id=city_id if user_data.role == UserRole.PRESTADOR else None,
             verification_status=v_status,
+            full_name=user_data.full_name,
         )
         created = self.repository.create(user)
 

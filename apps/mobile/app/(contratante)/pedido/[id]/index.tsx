@@ -3,19 +3,10 @@ import { Alert, Text, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { getServiceRequest, listQuotes, type ServiceRequest } from "@/lib/api";
 import { PhotoGallery } from "@/components/photos";
-import {
-  Card,
-  Loader,
-  PrimaryButton,
-  ProgressSteps,
-  Screen,
-  StatusPill,
-  Subtitle,
-  Title,
-} from "@/components/ui";
-import { colors, fonts, urgencyLabel } from "@/lib/theme";
+import { Loader, PrimaryButton, Screen, StatusPill } from "@/components/ui";
+import { colors, fonts, spacing, urgencyLabel } from "@/lib/theme";
 
-/** A4 — Publicado · aguardando */
+/** A4 — Pedido no ar (hi-fi) */
 export default function PedidoPublicadoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [req, setReq] = useState<ServiceRequest | null>(null);
@@ -27,12 +18,8 @@ export default function PedidoPublicadoScreen() {
         .then(([r, q]) => {
           setReq(r);
           setQuotesCount(q.length);
-          if (["AWAITING_PAYMENT", "PAID", "DONE", "IN_PROGRESS"].includes(r.status)) {
-            if (r.status === "PAID" || r.status === "DONE") {
-              router.replace(`/(contratante)/pedido/${id}/recibo`);
-            } else if (r.status === "IN_PROGRESS" || r.status === "AWAITING_PAYMENT") {
-              // keep A4 or go andamento after pay
-            }
+          if (r.status === "PAID" || r.status === "DONE") {
+            router.replace(`/(contratante)/pedido/${id}/recibo`);
           }
         })
         .catch((e) => Alert.alert("Erro", e.message));
@@ -43,49 +30,127 @@ export default function PedidoPublicadoScreen() {
 
   const short = id.replace(/-/g, "").slice(0, 4).toUpperCase();
   const requestPhotos = (req.photos || []).filter((p) => p.kind === "REQUEST").map((p) => p.url);
+  const notified = req.notified_count ?? 0;
 
   return (
     <Screen scroll>
-      <ProgressSteps step={3} total={3} />
-      <Title>Pedido no ar</Title>
-      <Subtitle>
-        Prestadores de {req.category_name || "sua categoria"} em {req.city_name || "Foz"} já foram
-        avisados.
-      </Subtitle>
-
-      <Card>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <Text style={{ fontFamily: fonts.bodySemi, color: colors.muted }}>Pedido #{short}</Text>
-          <StatusPill label="Aberto" tone="ok" />
+      <View style={{ alignItems: "center", paddingVertical: spacing.lg, marginBottom: spacing.sm }}>
+        <View
+          style={{
+            width: 88,
+            height: 88,
+            borderRadius: 44,
+            backgroundColor: colors.ink,
+            alignItems: "center",
+            justifyContent: "center",
+            marginBottom: 16,
+          }}
+        >
+          <Text style={{ fontSize: 36 }}>📣</Text>
         </View>
-        <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink, marginTop: 10 }}>
+        <Text
+          style={{
+            fontFamily: fonts.displayBlack,
+            fontSize: 32,
+            letterSpacing: -1,
+            color: colors.ink,
+            marginBottom: 8,
+          }}
+        >
+          Pedido no ar
+        </Text>
+        <Text
+          style={{
+            fontFamily: fonts.body,
+            fontSize: 15,
+            lineHeight: 22,
+            color: colors.mutedDark,
+            textAlign: "center",
+            paddingHorizontal: 12,
+          }}
+        >
+          Prestadores de {req.category_name || "sua categoria"} em {req.city_name || "Foz"} já foram
+          avisados.
+        </Text>
+      </View>
+
+      <View
+        style={{
+          backgroundColor: colors.white,
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderRadius: 16,
+          padding: 18,
+          marginBottom: spacing.md,
+        }}
+      >
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+          <Text
+            style={{
+              fontFamily: fonts.bodySemi,
+              fontSize: 11,
+              letterSpacing: 1.2,
+              textTransform: "uppercase",
+              color: colors.muted,
+            }}
+          >
+            Pedido #{short}
+          </Text>
+          <StatusPill label="Aberto" tone="brand" />
+        </View>
+        <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink, marginTop: 12 }}>
           {req.title || req.category_name}
         </Text>
-        <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 6 }}>
+        <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 6, fontSize: 14 }}>
           {req.category_name} · {req.neighborhood || "—"} · {urgencyLabel(req.urgency).toLowerCase()}
         </Text>
-        <Text style={{ fontFamily: fonts.body, color: colors.ink, marginTop: 12 }}>{req.description}</Text>
-        <PhotoGallery urls={requestPhotos} />
-      </Card>
+        {requestPhotos.length > 0 ? <PhotoGallery urls={requestPhotos} /> : null}
+      </View>
 
-      <Card>
-        <Text style={{ fontFamily: fonts.bodySemi, color: colors.forest }}>
-          {req.notified_count ?? 0} prestadores notificados
-        </Text>
-        <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 8 }}>
-          {quotesCount} orçamentos recebidos
-        </Text>
-      </Card>
+      <View
+        style={{
+          backgroundColor: colors.white,
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderRadius: 16,
+          padding: 18,
+          marginBottom: spacing.lg,
+          gap: 14,
+        }}
+      >
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.forest }} />
+          <Text style={{ fontFamily: fonts.bodySemi, color: colors.ink, fontSize: 15 }}>
+            {notified} prestadores notificados
+          </Text>
+        </View>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <View
+            style={{
+              width: 10,
+              height: 10,
+              borderRadius: 5,
+              backgroundColor: quotesCount > 0 ? colors.brand : colors.borderStrong,
+            }}
+          />
+          <Text style={{ fontFamily: fonts.bodySemi, color: colors.ink, fontSize: 15, flex: 1 }}>
+            {quotesCount} orçamentos recebidos
+          </Text>
+          {quotesCount > 0 ? (
+            <Text
+              onPress={() => router.push(`/(contratante)/pedido/${id}/orcamentos`)}
+              style={{ fontFamily: fonts.bodySemi, color: colors.brandDark, fontSize: 14 }}
+            >
+              Ver
+            </Text>
+          ) : null}
+        </View>
+      </View>
 
       <PrimaryButton
         label="Ver orçamentos"
         variant="ink"
         onPress={() => router.push(`/(contratante)/pedido/${id}/orcamentos`)}
-      />
-      <PrimaryButton
-        label="Meus pedidos"
-        variant="outline"
-        onPress={() => router.push("/(contratante)/pedidos")}
       />
     </Screen>
   );

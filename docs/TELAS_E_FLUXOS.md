@@ -16,22 +16,22 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 
 | ID | Design | Rota atual | Status | Gap |
 |----|--------|------------|--------|-----|
-| A1 | Entrada | `/` | ✅ | — |
-| A2 | Home · categorias | `/(contratante)` | ✅ | — |
+| A1 | Entrada | `/` | ✅ | Hi-fi: hero + Pedir serviço + link prestador |
+| A2 | Home · categorias | `/(contratante)` | ✅ | Header cidade + counts de prestadores |
 | A3 | Descrever o serviço | `/(contratante)/descrever` | ✅ | Fotos via upload; endereços salvos |
-| A4 | Publicado · aguardando | `/(contratante)/pedido/[id]` | ✅ | — |
-| A5 | Orçamentos recebidos | `…/orcamentos` | ✅ | Chat local |
-| A6 | Perfil do prestador | `/(contratante)/prestador/[id]` | ✅ | — |
-| A7 | Checkout PIX / cartão | `/(contratante)/checkout/[orderId]` | ⚠️ | Cartão UI “em breve”; PIX ok |
-| A8 | Serviço em andamento | `…/andamento` | ✅ | — |
+| A4 | Publicado · aguardando | `/(contratante)/pedido/[id]` | ✅ | Hero “Pedido no ar” |
+| A5 | Orçamentos recebidos | `…/orcamentos` | ✅ | Cards nome/avatar/Aceitar+Chat |
+| A6 | Perfil do prestador | `/(contratante)/prestador/[id]` | ✅ | Header ink + sticky Aceitar e pagar |
+| A7 | Checkout PIX / cartão | `/(contratante)/checkout/[orderId]` | ✅ | TOTAL ink + radios; cartão em breve |
+| A8 | Serviço em andamento | `…/andamento` | ✅ | Card prestador + timeline |
 | A9 | Recibo · split | `…/recibo` | ✅ | Split manager/referrer |
 | A10 | Chat com o prestador | `…/chat` | ⚠️ | UI local (AsyncStorage); sync real = Fase 4c |
-| A11 | Meus pedidos · histórico | `/(contratante)/pedidos` | ✅ | Filtros Todos / Em andamento / Concluídos |
-| A12 | Deu problema · escrow retido | `…/chamado` | ✅ | Abre `ServiceDispute`; trava release |
-| A13 | Conta do contratante | `/(contratante)/conta` | ✅ | Endereços + PIX salvos; sem crédito R$ 30 |
-| A14 | Entrar ou criar conta | `/login`, `/cadastro` | ✅ | E-mail/senha (não SMS) |
-| A15 | Código de verificação | `/recuperar-senha` | ⚠️ | Mapeado a recuperação por e-mail, não OTP SMS |
-| A16 | Completar cadastro | `/cadastro`, `/nova-senha` | ⚠️ | Parcial; sem fluxo SMS |
+| A11 | Meus pedidos · histórico | `/(contratante)/pedidos` | ✅ | Filtros + cards status coloridos |
+| A12 | Deu problema · escrow retido | `…/chamado` | ✅ | CTA vermelho; trava release |
+| A13 | Conta do contratante | `/(contratante)/conta` | ✅ | Hi-fi: avatar, menu, CTA indicar, ajuda/sair; crédito R$ 30 ainda não |
+| A14 | Entrar ou criar conta | `/login` | ✅ | Hi-fi e-mail/senha (+ Google/Apple em breve); sem SMS |
+| A15 | Código de verificação | `/recuperar-senha` | ✅ | Recuperação por e-mail (substitui OTP SMS) |
+| A16 | Completar cadastro | `/cadastro` | ✅ | Hi-fi: nome, e-mail, senha, termos; sem SMS |
 
 ---
 
@@ -44,14 +44,14 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | B3 | Demandas na cidade | `/(prestador)` | ✅ | — |
 | B4 | Enviar orçamento · split | `/(prestador)/orcar/[id]` | ⚠️ | Preview ainda 10/10/80 simples; chat stub |
 | B5 | Job em execução | `/(prestador)/job/[id]` | ✅ | Fotos antes/depois |
-| B6 | Carteira · saque PIX | `/(prestador)/carteira` | ✅ | — |
+| B6 | Carteira · saque PIX | `/(prestador)/carteira` | ✅ | Header ink + sheet saque + extrato ledger |
 | B7 | Documentos · 2/4 | `/onboarding/documentos` | ⚠️ | Flags + CPF; upload de arquivo real pendente |
 | B8 | Categorias e área · 3/4 | `/onboarding/categorias` | ✅ | Slider + Google Maps (GPS) + raio |
 | B9 | Chave PIX · 4/4 | `/onboarding/pix` | ✅ | PIX + `POST /me/verification` |
 | B10 | Em análise · acesso limitado | `/onboarding/analise` | ✅ | Status API; gate orçar |
 | B11 | Meus jobs · agenda | `/(prestador)/jobs` | ✅ | Abas Agendados / Orçados / Concluídos |
 | B12 | Chat · a caminho | `…/job/[id]/chat` | ⚠️ | UI local + chips; sync real = Fase 4c |
-| B13 | Meu perfil · visão cliente | `/(prestador)/conta` | ⚠️ | Stats + onboarding; falta editar bio/fotos |
+| B13 | Meu perfil · visão cliente | `/(prestador)/conta` | ✅ | Hi-fi: stats, bio, categorias/área, fotos stub, banner; upload real pendente |
 
 ---
 

@@ -66,6 +66,7 @@ export default function PrestadorLayout() {
           name="conta"
           options={{
             title: "Conta",
+            headerShown: false,
             tabBarIcon: ({ focused }) => <TabBarIcon name="conta" focused={focused} />,
             tabBarLabel: ({ focused }) => <TabLabel label="Conta" focused={focused} />,
           }}

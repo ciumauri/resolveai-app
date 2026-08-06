@@ -1,19 +1,11 @@
 import { useEffect, useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { acceptQuote, getPrestadorProfile } from "@/lib/api";
-import {
-  Card,
-  Loader,
-  PrimaryButton,
-  Screen,
-  StatusPill,
-  Subtitle,
-  Title,
-} from "@/components/ui";
+import { Loader, Screen } from "@/components/ui";
 import { brl, colors, fonts, spacing } from "@/lib/theme";
 
-/** A6 — Perfil do prestador */
+/** A6 — Perfil do prestador (hi-fi) */
 export default function PrestadorProfileScreen() {
   const { id, requestId, quoteId, orderId, amount } = useLocalSearchParams<{
     id: string;
@@ -35,6 +27,16 @@ export default function PrestadorProfileScreen() {
 
   if (!profile) return <Loader />;
 
+  const displayName =
+    profile.full_name || profile.email?.split("@")[0] || "Prestador";
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
+
   const onPay = async () => {
     setBusy(true);
     try {
@@ -53,58 +55,168 @@ export default function PrestadorProfileScreen() {
   };
 
   return (
-    <Screen scroll>
-      <Card ink>
-        <Text style={{ fontFamily: fonts.displayBlack, fontSize: 36, color: colors.cream }}>
-          {(profile.email || "?").slice(0, 2).toUpperCase()}
-        </Text>
-        <Text style={{ fontFamily: fonts.display, fontSize: 22, color: colors.cream, marginTop: 8 }}>
-          {profile.email}
-        </Text>
-        <Text style={{ fontFamily: fonts.body, color: colors.cream + "A6", marginTop: 4 }}>
-          {profile.city_name || "Foz do Iguaçu"}
-        </Text>
-      </Card>
+    <View style={{ flex: 1, backgroundColor: colors.cream }}>
+      <Screen scroll padded={false} style={{ paddingBottom: 120 }}>
+        <View style={{ backgroundColor: colors.ink, paddingHorizontal: 22, paddingBottom: 28, paddingTop: 8 }}>
+          <Pressable onPress={() => router.back()} style={{ marginBottom: 20 }}>
+            <Text style={{ color: colors.cream, fontSize: 22 }}>←</Text>
+          </Pressable>
+          <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
+            <View
+              style={{
+                width: 64,
+                height: 64,
+                borderRadius: 32,
+                backgroundColor: colors.brand,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text style={{ fontFamily: fonts.displayBlack, fontSize: 22, color: colors.white }}>
+                {initials}
+              </Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text
+                style={{
+                  fontFamily: fonts.displayBlack,
+                  fontSize: 24,
+                  color: colors.cream,
+                  letterSpacing: -0.5,
+                }}
+              >
+                {displayName}
+              </Text>
+              <Text style={{ fontFamily: fonts.body, color: colors.cream + "A6", marginTop: 4 }}>
+                {profile.city_name || "Foz do Iguaçu"}
+              </Text>
+            </View>
+          </View>
+        </View>
 
-      <View style={{ flexDirection: "row", gap: 8, marginBottom: spacing.md }}>
-        <Card style={{ flex: 1, marginBottom: 0 }}>
-          <Text style={{ fontFamily: fonts.display, fontSize: 20 }}>
-            {profile.rating_count ? profile.rating.toFixed(1) : "—"}
+        <View style={{ paddingHorizontal: 22, paddingTop: 18 }}>
+          <View style={{ flexDirection: "row", gap: 9, marginBottom: spacing.md }}>
+            <Stat
+              value={profile.rating_count ? profile.rating.toFixed(1).replace(".", ",") : "—"}
+              label={
+                profile.rating_count ? `${profile.rating_count} avaliações` : "sem avaliações"
+              }
+            />
+            <Stat value={String(profile.paid_jobs)} label="serviços" />
+            <Stat
+              value={profile.avg_response_hours ? `${profile.avg_response_hours}h` : "—"}
+              label="resposta"
+            />
+          </View>
+
+          {profile.verified !== false ? (
+            <View
+              style={{
+                flexDirection: "row",
+                gap: 8,
+                alignItems: "center",
+                backgroundColor: colors.forestBg,
+                borderRadius: 12,
+                paddingVertical: 12,
+                paddingHorizontal: 14,
+                marginBottom: spacing.md,
+              }}
+            >
+              <Text style={{ color: colors.forest }}>✓</Text>
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.forest }}>
+                Documento e CPF verificados
+              </Text>
+            </View>
+          ) : null}
+
+          <Text
+            style={{
+              fontFamily: fonts.bodySemi,
+              fontSize: 11,
+              letterSpacing: 1.2,
+              textTransform: "uppercase",
+              color: colors.muted,
+              marginBottom: 10,
+            }}
+          >
+            Trabalhos anteriores
           </Text>
-          <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12 }}>
-            {profile.rating_count ? `${profile.rating_count} avaliações` : "sem avaliações"}
+          <View style={{ flexDirection: "row", gap: 8, marginBottom: spacing.lg }}>
+            {[0, 1, 2].map((i) => (
+              <View
+                key={i}
+                style={{
+                  flex: 1,
+                  aspectRatio: 1,
+                  borderRadius: 12,
+                  backgroundColor: colors.borderStrong,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                }}
+              />
+            ))}
+          </View>
+        </View>
+      </Screen>
+
+      <View
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: colors.cream,
+          borderTopWidth: 1,
+          borderTopColor: colors.border,
+          paddingHorizontal: 22,
+          paddingVertical: 14,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 14,
+        }}
+      >
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontFamily: fonts.body, fontSize: 12, color: colors.muted }}>Orçamento</Text>
+          <Text style={{ fontFamily: fonts.displayBlack, fontSize: 22, color: colors.ink }}>
+            {amount ? brl(amount) : "—"}
           </Text>
-        </Card>
-        <Card style={{ flex: 1, marginBottom: 0 }}>
-          <Text style={{ fontFamily: fonts.display, fontSize: 20 }}>{profile.paid_jobs}</Text>
-          <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12 }}>serviços</Text>
-        </Card>
-        <Card style={{ flex: 1, marginBottom: 0 }}>
-          <Text style={{ fontFamily: fonts.display, fontSize: 20 }}>{profile.avg_response_hours}h</Text>
-          <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12 }}>resposta</Text>
-        </Card>
+        </View>
+        <Pressable
+          onPress={onPay}
+          disabled={busy}
+          style={{
+            backgroundColor: colors.brand,
+            borderRadius: 14,
+            paddingVertical: 16,
+            paddingHorizontal: 22,
+            opacity: busy ? 0.6 : 1,
+          }}
+        >
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: colors.white }}>
+            {busy ? "…" : "Aceitar e pagar"}
+          </Text>
+        </Pressable>
       </View>
+    </View>
+  );
+}
 
-      <StatusPill label="Documento e CPF verificados" tone="ok" />
-      <Subtitle style={{ marginTop: spacing.md }}>
-        Prestadores indicados entram só com código — confiança da rede Resolveaí.
-      </Subtitle>
-
-      {amount ? (
-        <Card hot>
-          <Text style={{ fontFamily: fonts.bodySemi, color: colors.muted }}>Orçamento</Text>
-          <Text style={{ fontFamily: fonts.displayBlack, fontSize: 28, color: colors.ink }}>
-            {brl(amount)}
-          </Text>
-        </Card>
-      ) : null}
-
-      <PrimaryButton
-        label={busy ? "…" : "Aceitar e pagar"}
-        onPress={onPay}
-        disabled={busy}
-      />
-      <PrimaryButton label="Voltar" variant="outline" onPress={() => router.back()} />
-    </Screen>
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.white,
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: 13,
+        padding: 13,
+      }}
+    >
+      <Text style={{ fontFamily: fonts.displayBlack, fontSize: 20, color: colors.ink }}>{value}</Text>
+      <Text style={{ fontFamily: fonts.body, fontSize: 11, color: colors.muted, marginTop: 2 }}>
+        {label}
+      </Text>
+    </View>
   );
 }

@@ -25,6 +25,9 @@ export type User = {
   verification_status?: "UNVERIFIED" | "PENDING" | "APPROVED" | "REJECTED" | string;
   full_name?: string | null;
   verification_reject_reason?: string | null;
+  payout_pix_key?: string | null;
+  payout_pix_key_type?: string | null;
+  payout_account_holder?: string | null;
 };
 
 export type City = { id: string; slug: string; name: string; active: boolean };
@@ -34,6 +37,7 @@ export type Category = {
   name: string;
   description?: string | null;
   active: boolean;
+  prestadores_count?: number;
 };
 export type ServiceRequest = {
   id: string;
@@ -69,6 +73,9 @@ export type ServiceQuote = {
   message?: string | null;
   status: string;
   prestador_email?: string | null;
+  prestador_name?: string | null;
+  prestador_rating?: number | null;
+  prestador_paid_jobs?: number | null;
 };
 export type ServiceOrder = {
   id: string;
@@ -138,6 +145,7 @@ export const changePassword = (current_password: string, new_password: string) =
 export const register = (body: {
   email: string;
   password: string;
+  full_name?: string;
   role?: string;
   referral_code?: string;
   city_id?: string;
@@ -296,6 +304,19 @@ export const previewFee = (amount: number) =>
 export const getMyWallet = () =>
   api<{ balance_available: string | number; balance_pending: string | number }>("/api/me/wallet");
 
+export const listWalletTransactions = (limit = 50) =>
+  api<{
+    items: Array<{
+      id: string;
+      amount: string;
+      type: "CREDIT" | "DEBIT" | string;
+      reason?: string | null;
+      label: string;
+      service_order_id?: string | null;
+      created_at?: string | null;
+    }>;
+  }>(`/api/me/wallet/transactions?limit=${limit}`);
+
 export const createWithdrawal = (amount: number) =>
   api<{ id: string; amount_brl: string; status: string }>("/api/me/withdrawals", {
     method: "POST",
@@ -317,6 +338,7 @@ export const getPrestadorProfile = (userId: string) =>
   api<{
     id: string;
     email: string;
+    full_name?: string | null;
     slug?: string | null;
     city_name?: string | null;
     paid_jobs: number;
@@ -324,6 +346,7 @@ export const getPrestadorProfile = (userId: string) =>
     rating_count?: number;
     avg_response_hours: number;
     category_ids?: string[];
+    verified?: boolean;
   }>(`/api/prestadores/${userId}/profile`);
 
 export const listMyJobs = () =>

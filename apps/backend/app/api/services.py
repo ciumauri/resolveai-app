@@ -16,7 +16,7 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.models.service_order import ServiceOrder, ServiceOrderPaymentStatus
 from app.models.service_quote import ServiceQuote
-from app.models.user import User, UserRole
+from app.models.user import User, UserRole, VerificationStatus
 from app.schemas.services import (
     CityOut,
     FeePreviewOut,
@@ -78,7 +78,19 @@ def cities(db: Session = Depends(get_db)):
 
 @router.get("/categories", response_model=list[ServiceCategoryOut])
 def categories(db: Session = Depends(get_db)):
-    return catalog_service.list_active_categories(db)
+    rows = catalog_service.list_categories_admin(db)
+    return [
+        ServiceCategoryOut(
+            id=r["id"],
+            slug=r["slug"],
+            name=r["name"],
+            description=r.get("description"),
+            active=r["active"],
+            prestadores_count=r.get("prestadores_count", 0),
+        )
+        for r in rows
+        if r.get("active")
+    ]
 
 
 @router.get("/fees/preview", response_model=FeePreviewOut)
@@ -207,14 +219,36 @@ def get_quotes(
     db: Session = Depends(get_db),
 ):
     quotes = marketplace_service.list_quotes(db, request_id, current_user)
+    from app.services import review_service
+
     out = []
     for q in quotes:
         item = ServiceQuoteOut.model_validate(q)
-        email = q.prestador.email if getattr(q, "prestador", None) else None
-        if email is None:
-            u = db.get(User, q.prestador_id)
-            email = u.email if u else None
-        out.append(item.model_copy(update={"prestador_email": email}))
+        u = getattr(q, "prestador", None) or db.get(User, q.prestador_id)
+        email = u.email if u else None
+        name = (getattr(u, "full_name", None) if u else None) or (email.split("@")[0] if email else None)
+        rating, _ = review_service.average_rating_for_user(db, q.prestador_id) if u else (0.0, 0)
+        paid_jobs = (
+            db.scalar(
+                select(func.count())
+                .select_from(ServiceOrder)
+                .where(
+                    ServiceOrder.prestador_id == q.prestador_id,
+                    ServiceOrder.payment_status == ServiceOrderPaymentStatus.PAID.value,
+                )
+            )
+            or 0
+        )
+        out.append(
+            item.model_copy(
+                update={
+                    "prestador_email": email,
+                    "prestador_name": name,
+                    "prestador_rating": rating,
+                    "prestador_paid_jobs": int(paid_jobs),
+                }
+            )
+        )
     return out
 
 
@@ -464,6 +498,7 @@ def prestador_profile(
     return PrestadorProfileOut(
         id=user.id,
         email=user.email,
+        full_name=getattr(user, "full_name", None),
         slug=getattr(user, "slug", None),
         city_id=user.city_id,
         city_name=city_name,
@@ -472,6 +507,7 @@ def prestador_profile(
         rating_count=rating_count,
         avg_response_hours=2,
         category_ids=matching_service.list_prestador_category_ids(db, user.id),
+        verified=getattr(user, "verification_status", None) == VerificationStatus.APPROVED.value,
     )
 
 
@@ -559,6 +595,77 @@ def my_wallet(
     wallet = get_or_create_wallet(db, current_user.id)
     db.commit()
     return WalletOut.model_validate(wallet)
+
+
+@router.get("/me/wallet/transactions")
+def my_wallet_transactions(
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+    limit: int = Query(50, ge=1, le=100),
+):
+    """Extrato / movimentação da carteira (B6).
+
+    Não lista *_HOLD: são retenção interna; o saldo 'Pendente' já cobre isso.
+    Evita parecer crédito duplicado (HOLD + liberação).
+    """
+    from sqlalchemy import select
+
+    from app.models.wallet import WalletTransaction
+
+    wallet = get_or_create_wallet(db, current_user.id)
+    db.commit()
+    rows = list(
+        db.scalars(
+            select(WalletTransaction)
+            .where(WalletTransaction.wallet_id == wallet.id)
+            .order_by(WalletTransaction.created_at.desc())
+            .limit(limit * 3)  # margem p/ filtrar HOLDs
+        ).all()
+    )
+
+    def label_for(reason: str | None, tx_type: str) -> str:
+        r = (reason or "").upper()
+        if r == "PROVIDER_EARNING":
+            return "Serviço · 80%"
+        if r == "WITHDRAWAL_PENDING":
+            return "Saque PIX · em análise"
+        if r == "WITHDRAWAL_PAID":
+            return "Saque PIX · aprovado"
+        if r == "WITHDRAWAL_REJECTED":
+            return "Saque PIX · devolvido"
+        if r == "MANAGER_COMMISSION":
+            return "Comissão de rede"
+        if r == "REFERRAL_COMMISSION":
+            return "Indicação"
+        return "Movimentação" if tx_type == "CREDIT" else "Débito"
+
+    items = []
+    for t in rows:
+        reason = (t.reason or "").upper()
+        if reason.endswith("_HOLD"):
+            continue
+        tx_type = t.type.value if hasattr(t.type, "value") else str(t.type)
+        short = None
+        if t.service_order_id:
+            short = str(t.service_order_id).replace("-", "")[:4].upper()
+        label = label_for(t.reason, tx_type)
+        if short and label.startswith("Serviço"):
+            label = f"Serviço #{short} · 80%"
+        items.append(
+            {
+                "id": str(t.id),
+                "amount": str(t.amount),
+                "type": tx_type,
+                "reason": t.reason,
+                "label": label,
+                "service_order_id": str(t.service_order_id) if t.service_order_id else None,
+                "created_at": t.created_at.isoformat() if t.created_at else None,
+            }
+        )
+        if len(items) >= limit:
+            break
+
+    return {"items": items}
 
 
 @router.get("/me/service-orders")

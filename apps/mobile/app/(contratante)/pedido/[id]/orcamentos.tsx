@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import {
   getOrderForRequest,
@@ -9,18 +9,25 @@ import {
 } from "@/lib/api";
 import {
   AlertPopup,
-  Card,
   EmptyState,
   Loader,
   PrimaryButton,
   Screen,
-  StatusPill,
-  Subtitle,
-  Title,
 } from "@/components/ui";
-import { brl, colors, fonts, quoteStatusLabel, spacing } from "@/lib/theme";
+import { brl, colors, fonts, spacing } from "@/lib/theme";
 
-/** A5 — Orçamentos recebidos */
+function initialsFrom(name?: string | null, email?: string | null) {
+  const base = name || email?.split("@")[0] || "?";
+  return base
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
+}
+
+/** A5 — Orçamentos recebidos (hi-fi) */
 export default function OrcamentosScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [quotes, setQuotes] = useState<ServiceQuote[]>([]);
@@ -48,7 +55,7 @@ export default function OrcamentosScreen() {
 
   if (loading) return <Loader />;
 
-  const onAccept = async (quote: ServiceQuote) => {
+  const onAccept = (quote: ServiceQuote) => {
     router.push({
       pathname: "/(contratante)/prestador/[id]",
       params: {
@@ -62,62 +69,152 @@ export default function OrcamentosScreen() {
 
   return (
     <Screen scroll>
-      <Title>Orçamentos</Title>
-      <Subtitle>Você paga só depois de aceitar. Compare e escolha.</Subtitle>
+      <Text
+        style={{
+          fontFamily: fonts.displayBlack,
+          fontSize: 28,
+          letterSpacing: -0.8,
+          color: colors.ink,
+          marginBottom: 6,
+        }}
+      >
+        {quotes.length} orçamento{quotes.length === 1 ? "" : "s"}
+      </Text>
+      <Text
+        style={{
+          fontFamily: fonts.body,
+          fontSize: 15,
+          color: colors.mutedDark,
+          marginBottom: spacing.md,
+          lineHeight: 22,
+        }}
+      >
+        Você paga só depois de aceitar. Compare e escolha.
+      </Text>
 
-      {quotes.map((q) => (
-        <Card key={q.id} hot={q.status === "PENDING"}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-            <Text style={{ fontFamily: fonts.bodySemi, color: colors.ink, flex: 1 }}>
-              {q.prestador_email || "Prestador"}
-            </Text>
-            <StatusPill
-              label={quoteStatusLabel(q.status)}
-              tone={q.status === "ACCEPTED" ? "ok" : "brand"}
-            />
-          </View>
-          <Text
+      {quotes.map((q) => {
+        const name = q.prestador_name || q.prestador_email?.split("@")[0] || "Prestador";
+        const rating = q.prestador_rating;
+        const jobs = q.prestador_paid_jobs ?? 0;
+        return (
+          <View
+            key={q.id}
             style={{
-              fontFamily: fonts.displayBlack,
-              fontSize: 28,
-              color: colors.ink,
-              marginTop: spacing.sm,
+              backgroundColor: colors.white,
+              borderWidth: 1.5,
+              borderColor: q.status === "PENDING" ? colors.ink : colors.border,
+              borderRadius: 16,
+              padding: 16,
+              marginBottom: 12,
             }}
           >
-            {brl(q.amount)}
-          </Text>
-          {q.message ? (
-            <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 8 }}>
-              “{q.message}”
-            </Text>
-          ) : null}
-          {q.status === "PENDING" && (
-            <View style={{ marginTop: 8, gap: 4 }}>
-              <PrimaryButton
-                label="Aceitar"
-                onPress={() => onAccept(q)}
-              />
-              <PrimaryButton
-                label="Chat"
-                variant="outline"
-                onPress={() => router.push(`/(contratante)/pedido/${id}/chat`)}
-              />
+            <View style={{ flexDirection: "row", gap: 12, marginBottom: 12 }}>
+              <View
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 24,
+                  backgroundColor: colors.brand,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text style={{ fontFamily: fonts.displayBlack, color: colors.white, fontSize: 16 }}>
+                  {initialsFrom(q.prestador_name, q.prestador_email)}
+                </Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.ink }}>
+                  {name}
+                </Text>
+                <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted, marginTop: 2 }}>
+                  {rating != null && rating > 0 ? `${rating.toFixed(1).replace(".", ",")} · ` : ""}
+                  {jobs} serviços
+                </Text>
+              </View>
+              <View style={{ alignItems: "flex-end" }}>
+                <Text style={{ fontFamily: fonts.displayBlack, fontSize: 20, color: colors.ink }}>
+                  {brl(q.amount)}
+                </Text>
+                <Text style={{ fontFamily: fonts.body, fontSize: 11, color: colors.muted }}>
+                  valor final
+                </Text>
+              </View>
             </View>
-          )}
-        </Card>
-      ))}
 
-      {quotes.length === 0 && (
-        <EmptyState title="Aguardando orçamentos" body="Os prestadores avisados ainda estão respondendo." />
-      )}
+            {q.message ? (
+              <Text
+                style={{
+                  fontFamily: fonts.body,
+                  fontSize: 14,
+                  lineHeight: 21,
+                  color: colors.mutedDark,
+                  marginBottom: 14,
+                }}
+              >
+                {q.message}
+              </Text>
+            ) : null}
 
-      {order?.payment_status === "PENDING" && (
+            {q.status === "PENDING" ? (
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <Pressable
+                  onPress={() => onAccept(q)}
+                  style={{
+                    flex: 1,
+                    backgroundColor: colors.ink,
+                    borderRadius: 12,
+                    paddingVertical: 14,
+                    alignItems: "center",
+                  }}
+                >
+                  <Text style={{ fontFamily: fonts.bodySemi, color: colors.cream }}>Aceitar</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => router.push(`/(contratante)/pedido/${id}/chat`)}
+                  style={{
+                    paddingHorizontal: 18,
+                    borderWidth: 1.5,
+                    borderColor: colors.ink,
+                    borderRadius: 12,
+                    paddingVertical: 14,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Text style={{ fontFamily: fonts.bodySemi, color: colors.ink }}>Chat</Text>
+                </Pressable>
+              </View>
+            ) : null}
+          </View>
+        );
+      })}
+
+      {quotes.length === 0 ? (
+        <EmptyState
+          title="Aguardando orçamentos"
+          body="Os prestadores avisados ainda estão respondendo."
+        />
+      ) : null}
+
+      <Text
+        style={{
+          fontFamily: fonts.body,
+          fontSize: 13,
+          color: colors.muted,
+          textAlign: "center",
+          marginVertical: 12,
+        }}
+      >
+        Você paga só depois de aceitar.
+      </Text>
+
+      {order?.payment_status === "PENDING" ? (
         <PrimaryButton
           label="Continuar para pagamento"
-          variant="ink"
           onPress={() => router.push(`/(contratante)/checkout/${order.id}`)}
         />
-      )}
+      ) : null}
 
       <AlertPopup
         visible={!!alert}

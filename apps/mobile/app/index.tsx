@@ -25,27 +25,35 @@ export default function WelcomeScreen() {
     <Screen ink style={{ justifyContent: "flex-end", paddingBottom: 48 }}>
       <Animated.View entering={FadeInDown.duration(500)} style={{ flex: 1, justifyContent: "center" }}>
         <BrandMark light />
-        <Title light style={{ fontSize: 34, lineHeight: 40, marginTop: 24 }}>
+        <Title light style={{ fontSize: 38, lineHeight: 42, marginTop: 24, letterSpacing: -1.2 }}>
           Quebrou? Alguém resolve hoje.
         </Title>
         <Subtitle light>
-          Ofícios confiáveis em Foz do Iguaçu. Prestadores verificados, pagamento na plataforma.
+          Eletricista, encanador, pintor, montador. Prestadores verificados de Foz do Iguaçu.
         </Subtitle>
       </Animated.View>
       <Animated.View entering={FadeInUp.delay(200).duration(450)}>
         <PrimaryButton label="Pedir um serviço" onPress={() => router.push("/login?role=contratante")} />
-        <PrimaryButton
-          label="Sou prestador · tenho um código"
-          variant="ghost"
+        <Text
           onPress={() => router.push("/prestador-codigo")}
-        />
+          style={{
+            textAlign: "center",
+            marginTop: 20,
+            color: colors.cream + "99",
+            fontFamily: fonts.bodySemi,
+            fontSize: 15,
+          }}
+        >
+          Sou prestador · tenho um código
+        </Text>
         <Text
           onPress={() => router.push("/login")}
           style={{
             textAlign: "center",
-            marginTop: 16,
-            color: colors.cream + "99",
-            fontFamily: fonts.bodySemi,
+            marginTop: 14,
+            color: colors.cream + "66",
+            fontFamily: fonts.body,
+            fontSize: 14,
           }}
         >
           Já tenho conta

@@ -7,7 +7,6 @@ import {
   Card,
   Field,
   Label,
-  PrimaryButton,
   Screen,
   Subtitle,
   Title,
@@ -150,11 +149,22 @@ export default function AbrirChamadoScreen() {
         style={{ minHeight: 90 }}
       />
 
-      <PrimaryButton
-        label={busy ? "Abrindo…" : "Abrir chamado"}
+      <Pressable
         onPress={onSubmit}
         disabled={busy}
-      />
+        style={{
+          backgroundColor: colors.error,
+          borderRadius: 14,
+          paddingVertical: 17,
+          alignItems: "center",
+          opacity: busy ? 0.6 : 1,
+          marginTop: spacing.sm,
+        }}
+      >
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.white }}>
+          {busy ? "Abrindo…" : "Abrir chamado"}
+        </Text>
+      </Pressable>
       <Text
         style={{
           textAlign: "center",

@@ -60,6 +60,7 @@ export default function ContratanteLayout() {
           name="conta"
           options={{
             title: "Conta",
+            headerShown: false,
             tabBarIcon: ({ focused }) => <TabBarIcon name="conta" focused={focused} />,
             tabBarLabel: ({ focused }) => <TabLabel label="Conta" focused={focused} />,
           }}
