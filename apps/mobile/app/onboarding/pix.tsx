@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { router } from "expo-router";
-import { updatePayout } from "@/lib/api";
+import { submitVerification, updatePayout } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import {
   Card,
   Chip,
@@ -16,12 +17,14 @@ import {
 import { getOnboarding, saveOnboarding } from "@/lib/onboarding";
 import { colors, fonts, spacing } from "@/lib/theme";
 
-/** B9 — Chave PIX · 4 de 4 */
+/** B9 — Chave PIX · 4 de 4 · envia KYC à API */
 export default function OnboardingPix() {
+  const { refresh } = useAuth();
   const [pixType, setPixType] = useState<"CPF" | "PHONE" | "EMAIL">("CPF");
   const [pixKey, setPixKey] = useState("");
   const [holder, setHolder] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     getOnboarding().then((s) => {
@@ -34,29 +37,54 @@ export default function OnboardingPix() {
 
   const submit = async () => {
     setBusy(true);
+    setError(null);
     try {
-      if (pixKey.trim()) {
-        await updatePayout({
-          payout_pix_key: pixKey.trim(),
-          payout_pix_key_type: pixType,
-          payout_account_holder: holder.trim() || undefined,
-        });
+      const draft = (await getOnboarding()) || {};
+      const fullName = (holder.trim() || draft.fullName || "").trim();
+      const cpf = (draft.cpf || "").trim();
+      if (!fullName || !cpf) {
+        setError("Volte e preencha nome e CPF nos documentos.");
+        setBusy(false);
+        return;
       }
+      if (!(draft.docFront && draft.docBack && draft.selfie)) {
+        setError("Volte e confirme frente, verso e selfie do documento.");
+        setBusy(false);
+        return;
+      }
+
+      if (pixKey.trim()) {
+        try {
+          await updatePayout({
+            payout_pix_key: pixKey.trim(),
+            payout_pix_key_type: pixType,
+            payout_account_holder: fullName || undefined,
+          });
+        } catch {
+          /* PIX opcional se falhar — KYC ainda segue */
+        }
+      }
+
+      await submitVerification({
+        full_name: fullName,
+        cpf,
+        birth_date: draft.birthDate || undefined,
+        doc_front: true,
+        doc_back: true,
+        selfie: true,
+      });
+
       await saveOnboarding({
         step: "review",
         pixType,
         pixKey: pixKey.trim(),
+        fullName,
         submittedAt: new Date().toISOString(),
       });
+      await refresh();
       router.replace("/onboarding/analise");
-    } catch {
-      await saveOnboarding({
-        step: "review",
-        pixType,
-        pixKey: pixKey.trim(),
-        submittedAt: new Date().toISOString(),
-      });
-      router.replace("/onboarding/analise");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível enviar a verificação.");
     } finally {
       setBusy(false);
     }
@@ -89,6 +117,12 @@ export default function OnboardingPix() {
 
       <Label>Titular</Label>
       <Field value={holder} onChangeText={setHolder} placeholder="Nome do titular" />
+
+      {error ? (
+        <Text style={{ fontFamily: fonts.body, color: "#9B2C2C", marginBottom: spacing.sm, fontSize: 14 }}>
+          {error}
+        </Text>
+      ) : null}
 
       <Card ink style={{ marginTop: spacing.md }}>
         <Text

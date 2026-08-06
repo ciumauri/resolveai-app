@@ -1,5 +1,5 @@
 from app.core.database import Base
-from app.models.user import User, UserRole, UserPlan
+from app.models.user import User, UserRole, UserPlan, VerificationStatus
 from app.models.city import City
 from app.models.service_category import ServiceCategory
 from app.models.referral_code import ReferralCode
@@ -24,6 +24,7 @@ __all__ = [
     "User",
     "UserRole",
     "UserPlan",
+    "VerificationStatus",
     "City",
     "ServiceCategory",
     "ReferralCode",

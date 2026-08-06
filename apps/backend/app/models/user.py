@@ -30,6 +30,15 @@ class UserPlan(str, enum.Enum):
     ENTERPRISE = "ENTERPRISE"
 
 
+class VerificationStatus(str, enum.Enum):
+    """KYC do prestador — gate para orçar (Fase 4b / D6)."""
+
+    UNVERIFIED = "UNVERIFIED"
+    PENDING = "PENDING"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -80,6 +89,25 @@ class User(Base):
     payout_pix_key = Column(String(255), nullable=True)
     payout_pix_key_type = Column(String(32), nullable=True)
     payout_account_holder = Column(String(200), nullable=True)
+
+    # KYC prestador (B7–B10 / D6) — default APPROVED não quebra legados/testes
+    verification_status = Column(
+        String(32),
+        nullable=False,
+        default=VerificationStatus.APPROVED.value,
+        server_default=VerificationStatus.APPROVED.value,
+        index=True,
+    )
+    full_name = Column(String(200), nullable=True)
+    cpf = Column(String(11), nullable=True, index=True)
+    birth_date = Column(String(32), nullable=True)
+    verification_doc_front = Column(Boolean, nullable=False, default=False)
+    verification_doc_back = Column(Boolean, nullable=False, default=False)
+    verification_selfie = Column(Boolean, nullable=False, default=False)
+    verification_submitted_at = Column(DateTime(timezone=True), nullable=True)
+    verification_reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    verification_admin_notes = Column(String(2000), nullable=True)
+    verification_reject_reason = Column(String(500), nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     deleted_at = Column(DateTime(timezone=True), nullable=True)

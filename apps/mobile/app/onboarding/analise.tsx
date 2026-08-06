@@ -1,16 +1,29 @@
+import { useCallback } from "react";
 import { Text, View } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import { useAuth } from "@/lib/auth";
 import { Card, PrimaryButton, Screen, Title } from "@/components/ui";
 import { saveOnboarding } from "@/lib/onboarding";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 /** B10 — Cadastro em análise · acesso limitado */
 export default function OnboardingAnalise() {
+  const { user, refresh } = useAuth();
+  const status = user?.verification_status || "PENDING";
+  const rejected = status === "REJECTED";
+  const approved = status === "APPROVED";
+
+  useFocusEffect(
+    useCallback(() => {
+      refresh().catch(() => undefined);
+    }, [refresh])
+  );
+
   const goFeed = () => {
     router.replace("/(prestador)");
   };
 
-  const sandboxApprove = async () => {
+  const onApprovedContinue = async () => {
     await saveOnboarding({ step: "done" });
     router.replace("/(prestador)");
   };
@@ -25,15 +38,17 @@ export default function OnboardingAnalise() {
             borderRadius: 46,
             borderWidth: 2,
             borderColor: colors.ink,
-            backgroundColor: "#FFEDE4",
+            backgroundColor: approved ? "#E8F5F0" : rejected ? "#FFF1F0" : "#FFEDE4",
             alignItems: "center",
             justifyContent: "center",
             marginBottom: 22,
           }}
         >
-          <Text style={{ fontSize: 38 }}>⏳</Text>
+          <Text style={{ fontSize: 38 }}>{approved ? "✓" : rejected ? "!" : "⏳"}</Text>
         </View>
-        <Title style={{ textAlign: "center", fontSize: 32 }}>Cadastro em análise</Title>
+        <Title style={{ textAlign: "center", fontSize: 32 }}>
+          {approved ? "Você está liberado" : rejected ? "Precisamos de novos docs" : "Cadastro em análise"}
+        </Title>
         <Text
           style={{
             fontFamily: fonts.body,
@@ -44,21 +59,31 @@ export default function OnboardingAnalise() {
             marginTop: 10,
           }}
         >
-          A gente confere seus documentos em até 24 h úteis. Você já pode ver demandas, mas ainda
-          não orça até a aprovação.
+          {approved
+            ? "Sua verificação foi aprovada. Agora você pode enviar orçamentos."
+            : rejected
+              ? user?.verification_reject_reason ||
+                "O time pediu novos documentos. Reenvie o cadastro para voltar à análise."
+              : "A gente confere seus documentos em até 24 h úteis. Você já pode ver demandas, mas ainda não orça até a aprovação."}
         </Text>
       </View>
 
-      <Card hot>
-        <Step ok label="Código de indicação validado" />
-        <Step ok label="Documentos recebidos" />
-        <Step active label="Verificação em andamento" />
-        <Step label="Liberação para orçar" />
-      </Card>
+      {!approved ? (
+        <Card hot>
+          <Step ok label="Código de indicação validado" />
+          <Step ok={status !== "UNVERIFIED"} label="Documentos recebidos" />
+          <Step
+            active={!rejected && status === "PENDING"}
+            ok={false}
+            label={rejected ? "Reenvio necessário" : "Verificação em andamento"}
+          />
+          <Step label="Liberação para orçar" />
+        </Card>
+      ) : null}
 
       <Card>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, marginBottom: 8 }}>
-          Enquanto isso
+          {approved ? "Pronto" : "Enquanto isso"}
         </Text>
         <Text
           style={{
@@ -69,14 +94,25 @@ export default function OnboardingAnalise() {
             marginBottom: 14,
           }}
         >
-          Explore as demandas da sua cidade. O orçamento libera depois da verificação do admin.
+          {approved
+            ? "Explore as demandas da sua cidade e envie o primeiro orçamento."
+            : rejected
+              ? "Corrija o que o admin pediu e envie de novo."
+              : "Explore as demandas da sua cidade. O orçamento libera depois da verificação do admin."}
         </Text>
-        <PrimaryButton label="Ver demandas abertas" variant="outline" onPress={goFeed} />
-        <PrimaryButton
-          label="Simular aprovação (sandbox)"
-          variant="outline"
-          onPress={sandboxApprove}
-        />
+        {approved ? (
+          <PrimaryButton label="Ver demandas abertas" onPress={onApprovedContinue} />
+        ) : rejected ? (
+          <>
+            <PrimaryButton label="Reenviar documentos" onPress={() => router.push("/onboarding/documentos")} />
+            <PrimaryButton label="Ver demandas" variant="outline" onPress={goFeed} />
+          </>
+        ) : (
+          <>
+            <PrimaryButton label="Ver demandas abertas" variant="outline" onPress={goFeed} />
+            <PrimaryButton label="Atualizar status" variant="outline" onPress={() => refresh()} />
+          </>
+        )}
       </Card>
     </Screen>
   );

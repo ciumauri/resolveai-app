@@ -118,12 +118,14 @@ def get_request(db: Session, request_id: UUID) -> ServiceRequest:
 
 def create_quote(db: Session, prestador: User, request_id: UUID, data) -> ServiceQuote:
     from app.services.role_capabilities import can_provide
+    from app.services.verification_service import assert_can_quote
 
     if not can_provide(prestador) and prestador.role != UserRole.ADMIN:
         raise HTTPException(status_code=403, detail="Apenas quem presta envia orçamento")
     # PRESTADOR precisa de indicador; GERENTE criado pelo admin pode prestar sem referred_by
     if prestador.role == UserRole.PRESTADOR and not prestador.referred_by_user_id:
         raise HTTPException(status_code=400, detail="Prestador sem indicador vinculado")
+    assert_can_quote(prestador)
 
     req = get_request(db, request_id)
     if req.status not in (ServiceRequestStatus.OPEN.value, ServiceRequestStatus.QUOTED.value):

@@ -22,6 +22,9 @@ export type User = {
   slug?: string | null;
   city_id?: string | null;
   must_change_password?: boolean;
+  verification_status?: "UNVERIFIED" | "PENDING" | "APPROVED" | "REJECTED" | string;
+  full_name?: string | null;
+  verification_reject_reason?: string | null;
 };
 
 export type City = { id: string; slug: string; name: string; active: boolean };
@@ -374,6 +377,19 @@ export const updatePayout = (body: {
 }) =>
   api<User>("/api/auth/me/payout", {
     method: "PATCH",
+    body: JSON.stringify(body),
+  });
+
+export const submitVerification = (body: {
+  full_name: string;
+  cpf: string;
+  birth_date?: string;
+  doc_front: boolean;
+  doc_back: boolean;
+  selfie: boolean;
+}) =>
+  api<User>("/api/auth/me/verification", {
+    method: "POST",
     body: JSON.stringify(body),
   });
 

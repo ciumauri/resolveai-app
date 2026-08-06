@@ -45,10 +45,10 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | B4 | Enviar orçamento · split | `/(prestador)/orcar/[id]` | ⚠️ | Preview ainda 10/10/80 simples; chat stub |
 | B5 | Job em execução | `/(prestador)/job/[id]` | ✅ | Fotos antes/depois |
 | B6 | Carteira · saque PIX | `/(prestador)/carteira` | ✅ | — |
-| B7 | Documentos · 2/4 | `/onboarding/documentos` | ⚠️ | Shell UX; upload real = Fase 4b |
-| B8 | Categorias e área · 3/4 | `/onboarding/categorias` | ⚠️ | Shell + categorias API; raio local |
-| B9 | Chave PIX · 4/4 | `/onboarding/pix` | ⚠️ | Salva PIX no perfil; gate KYC admin = 4b |
-| B10 | Em análise · acesso limitado | `/onboarding/analise` | ⚠️ | Shell; gate orçar real = 4b |
+| B7 | Documentos · 2/4 | `/onboarding/documentos` | ⚠️ | Flags + CPF; upload de arquivo real pendente |
+| B8 | Categorias e área · 3/4 | `/onboarding/categorias` | ⚠️ | Categorias API; raio local |
+| B9 | Chave PIX · 4/4 | `/onboarding/pix` | ✅ | PIX + `POST /me/verification` |
+| B10 | Em análise · acesso limitado | `/onboarding/analise` | ✅ | Status API; gate orçar |
 | B11 | Meus jobs · agenda | `/(prestador)/jobs` | ✅ | Abas Agendados / Orçados / Concluídos |
 | B12 | Chat · a caminho | `…/job/[id]/chat` | ⚠️ | UI local + chips; sync real = Fase 4c |
 | B13 | Meu perfil · visão cliente | `/(prestador)/conta` | ⚠️ | Stats + onboarding; falta editar bio/fotos |
@@ -80,7 +80,7 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | D3 | Cidades · expansão | `/admin/cidades` | ✅ | 2ª praça = Fase 5 |
 | D4 | Categorias de serviço | `/admin/categorias` | ✅ | — |
 | D5 | Gateways · roteamento | `/admin/gateways` | ✅ | — |
-| D6 | Fila de verificação | `/admin/verificacao` | ⚠️ | Shell; KYC Fase 4b |
+| D6 | Fila de verificação | `/admin/verificacao` | ✅ | Aprovar / pedir novo doc; gate quote |
 | D7 | Chamados (disputas) | `/admin/chamados` | ✅ | Fila de problemas do cliente; valor retido; liberar / dividir / reembolsar |
 | D8 | Pedido · ledger e timeline | `/admin/pedidos`, `/admin/pedidos/[id]` | ✅ | Badge “CHAMADO ABERTO” + link para D7 |
 | D9 | Gerentes e códigos | `/admin/usuarios` (+ cidade↔gerente em `/admin/cidades`) | ✅ | Sem rota `/admin/gerentes` no nav |
@@ -101,7 +101,7 @@ Pagamento na plataforma; valor retido até confirmação; recibo com split (10 /
 
 `B1 → B7 → B8 → B9 → B10` → aprovação em **D6** → orçar em B3/B4.
 
-Hoje: B1 funciona; B7–B10 e D6 ausentes (prestador orça sem KYC).
+Hoje: cadastro envia KYC (`PENDING`); admin aprova em `/admin/verificacao`; `create_quote` exige `APPROVED`.
 
 ### Escrow / disputa
 

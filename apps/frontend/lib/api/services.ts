@@ -463,6 +463,51 @@ export const adminResolveDispute = (
     body: JSON.stringify(body),
   })
 
+export type AdminVerification = {
+  id: string
+  email: string
+  full_name?: string | null
+  cpf?: string | null
+  birth_date?: string | null
+  verification_status: string
+  verification_doc_front: boolean
+  verification_doc_back: boolean
+  verification_selfie: boolean
+  verification_submitted_at?: string | null
+  verification_reviewed_at?: string | null
+  verification_admin_notes?: string | null
+  verification_reject_reason?: string | null
+  city_id?: string | null
+  created_at?: string | null
+}
+
+export const adminListVerifications = (params?: { status?: string; limit?: number }) => {
+  const q = new URLSearchParams()
+  if (params?.status) q.set("status", params.status)
+  if (params?.limit) q.set("limit", String(params.limit))
+  const qs = q.toString()
+  return api<{
+    items: AdminVerification[]
+    total: number
+    pending_count: number
+  }>(`/api/admin/verifications${qs ? `?${qs}` : ""}`)
+}
+
+export const adminApproveVerification = (userId: string, body?: { admin_notes?: string }) =>
+  api<AdminVerification>(`/api/admin/verifications/${userId}/approve`, {
+    method: "POST",
+    body: JSON.stringify(body || {}),
+  })
+
+export const adminRejectVerification = (
+  userId: string,
+  body: { reason: string; admin_notes?: string }
+) =>
+  api<AdminVerification>(`/api/admin/verifications/${userId}/reject`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  })
+
 export const adminListRequests = (params?: { status?: string; limit?: number }) => {
   const q = new URLSearchParams()
   if (params?.status) q.set("status", params.status)

@@ -7,7 +7,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core.auth import get_password_hash
-from app.models.user import User, UserPlan, UserRole
+from app.models.user import User, UserPlan, UserRole, VerificationStatus
 from app.models.wallet import Wallet, WalletTransaction
 from app.models.withdrawal_request import WithdrawalRequest
 from app.repositories.user_repository import UserRepository
@@ -38,6 +38,10 @@ class AdminService:
             referral_code=code,
             city_id=user.city_id,
             must_change_password=bool(getattr(user, "must_change_password", False)),
+            verification_status=getattr(
+                user, "verification_status", VerificationStatus.APPROVED.value
+            ),
+            full_name=getattr(user, "full_name", None),
         )
 
     def list_users(

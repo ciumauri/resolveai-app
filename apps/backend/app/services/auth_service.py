@@ -9,7 +9,7 @@ from uuid import UUID
 from fastapi import HTTPException, status
 
 from app.repositories.user_repository import UserRepository
-from app.models.user import User, UserRole
+from app.models.user import User, UserRole, VerificationStatus
 from app.core.auth import (
     verify_password,
     get_password_hash,
@@ -80,6 +80,12 @@ class AuthService:
                 )
 
         slug = self.repository.generate_unique_slug(user_data.email)
+        # Prestador novo: UNVERIFIED até enviar docs e admin aprovar (D6).
+        v_status = (
+            VerificationStatus.UNVERIFIED.value
+            if user_data.role == UserRole.PRESTADOR
+            else VerificationStatus.APPROVED.value
+        )
         user = User(
             email=user_data.email,
             password_hash=get_password_hash(user_data.password),
@@ -87,6 +93,7 @@ class AuthService:
             slug=slug,
             referred_by_user_id=referred_by_user_id,
             city_id=city_id if user_data.role == UserRole.PRESTADOR else None,
+            verification_status=v_status,
         )
         created = self.repository.create(user)
 
@@ -153,6 +160,10 @@ class AuthService:
                 "email": user.email,
                 "role": user.role.value,
                 "must_change_password": bool(getattr(user, "must_change_password", False)),
+                "verification_status": getattr(
+                    user, "verification_status", VerificationStatus.APPROVED.value
+                ),
+                "full_name": getattr(user, "full_name", None),
             },
         }
 

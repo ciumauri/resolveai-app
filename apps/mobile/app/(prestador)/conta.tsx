@@ -3,7 +3,7 @@ import { Alert, Linking, Share, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useAuth } from "@/lib/auth";
 import { getMyInvite, getPrestadorProfile } from "@/lib/api";
-import { getOnboarding } from "@/lib/onboarding";
+import { isQuoteBlockedByVerification } from "@/lib/onboarding";
 import { Card, PrimaryButton, Screen, StatusPill, Subtitle, Title } from "@/components/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
@@ -16,7 +16,7 @@ export default function PrestadorConta() {
   const [stats, setStats] = useState<{ rating: number; rating_count: number; paid_jobs: number } | null>(
     null
   );
-  const [onboardingDone, setOnboardingDone] = useState(true);
+  const needsKyc = isQuoteBlockedByVerification(user?.verification_status, user?.role);
 
   useEffect(() => {
     getMyInvite()
@@ -33,11 +33,18 @@ export default function PrestadorConta() {
         )
         .catch(() => setStats(null));
     }
-    getOnboarding().then((s) => setOnboardingDone(!s || s.step === "done"));
   }, [user?.id]);
 
   const roleLabel = user?.role === "GERENTE" ? "Gerente · também presta" : "Prestador Resolveaí";
-  const initials = (user?.email || "?").slice(0, 2).toUpperCase();
+  const initials = (user?.full_name || user?.email || "?").slice(0, 2).toUpperCase();
+  const kycLabel =
+    user?.verification_status === "PENDING"
+      ? "Em análise"
+      : user?.verification_status === "REJECTED"
+        ? "Reenvio necessário"
+        : user?.verification_status === "UNVERIFIED"
+          ? "Completar cadastro"
+          : null;
 
   return (
     <Screen scroll>
@@ -45,10 +52,16 @@ export default function PrestadorConta() {
         <Title style={{ marginBottom: 0 }}>Meu perfil</Title>
       </View>
 
-      {!onboardingDone ? (
+      {needsKyc ? (
         <PrimaryButton
-          label="Continuar cadastro"
-          onPress={() => router.push("/onboarding/documentos")}
+          label={kycLabel || "Continuar cadastro"}
+          onPress={() =>
+            router.push(
+              user?.verification_status === "PENDING" || user?.verification_status === "REJECTED"
+                ? "/onboarding/analise"
+                : "/onboarding/documentos"
+            )
+          }
         />
       ) : null}
 
@@ -79,15 +92,20 @@ export default function PrestadorConta() {
             <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 4, fontSize: 13 }}>
               {roleLabel}
             </Text>
-            {onboardingDone ? (
-              <View style={{ marginTop: 6 }}>
-                <StatusPill label="Cadastro enviado" tone="ok" />
-              </View>
-            ) : (
-              <View style={{ marginTop: 6 }}>
-                <StatusPill label="Cadastro incompleto" tone="warn" />
-              </View>
-            )}
+            <View style={{ marginTop: 6 }}>
+              <StatusPill
+                label={
+                  !needsKyc
+                    ? "Verificado"
+                    : user?.verification_status === "PENDING"
+                      ? "Em análise"
+                      : user?.verification_status === "REJECTED"
+                        ? "Reenvio necessário"
+                        : "Cadastro incompleto"
+                }
+                tone={!needsKyc ? "ok" : "warn"}
+              />
+            </View>
           </View>
         </View>
       </Card>

@@ -2,7 +2,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, field_validator
 from datetime import datetime
 from uuid import UUID
 
-from app.models.user import UserRole, UserPlan
+from app.models.user import UserRole, UserPlan, VerificationStatus
 
 
 class UserBase(BaseModel):
@@ -37,6 +37,9 @@ class UserResponse(UserBase):
     payout_pix_key_type: str | None = None
     payout_account_holder: str | None = None
     must_change_password: bool = False
+    verification_status: str = VerificationStatus.APPROVED.value
+    full_name: str | None = None
+    verification_reject_reason: str | None = None
 
 
 class UserUpdateSlug(BaseModel):
@@ -112,6 +115,8 @@ class AdminUserResponse(BaseModel):
     referral_code: str | None = None
     city_id: UUID | None = None
     must_change_password: bool = False
+    verification_status: str = VerificationStatus.APPROVED.value
+    full_name: str | None = None
 
 
 class AdminCreateGerente(BaseModel):

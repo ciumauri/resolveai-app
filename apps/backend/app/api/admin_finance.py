@@ -4,13 +4,14 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Body
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import require_role
 from app.core.database import get_db
 from app.models.user import User
+from app.schemas.verification import VerificationApproveBody, VerificationRejectBody
 from app.services import admin_finance_service, withdrawal_service
 
 router = APIRouter(tags=["admin-finance"])
@@ -180,3 +181,59 @@ def admin_open_dispute(
         client_message=data.client_message,
     )
     return dispute_service.get_dispute(db, d.id)
+
+
+# --- D6 Verificação KYC ---
+
+
+@router.get("/verifications")
+def list_verifications(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+    status_filter: str | None = Query(None, alias="status"),
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.schemas.verification import VerificationQueueItem, VerificationQueueResponse
+    from app.services import verification_service
+
+    rows, total, pending_count = verification_service.list_verifications(
+        db, status_filter=status_filter, skip=skip, limit=limit
+    )
+    return VerificationQueueResponse(
+        items=[VerificationQueueItem.model_validate(u) for u in rows],
+        total=total,
+        pending_count=pending_count,
+    )
+
+
+@router.post("/verifications/{user_id}/approve")
+def approve_verification(
+    user_id: UUID,
+    data: VerificationApproveBody = Body(default={}),
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.schemas.verification import VerificationQueueItem
+    from app.services import verification_service
+
+    user = verification_service.approve_verification(
+        db, user_id=user_id, admin_notes=data.admin_notes
+    )
+    return VerificationQueueItem.model_validate(user)
+
+
+@router.post("/verifications/{user_id}/reject")
+def reject_verification(
+    user_id: UUID,
+    data: VerificationRejectBody,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.schemas.verification import VerificationQueueItem
+    from app.services import verification_service
+
+    user = verification_service.reject_verification(
+        db, user_id=user_id, reason=data.reason, admin_notes=data.admin_notes
+    )
+    return VerificationQueueItem.model_validate(user)

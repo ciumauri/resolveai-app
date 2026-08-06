@@ -21,7 +21,7 @@ export type OnboardingState = {
 
 const defaultState: OnboardingState = { step: "docs" };
 
-/** null = prestador legado sem fluxo KYC iniciado (pode orçar). */
+/** null = prestador legado sem fluxo KYC iniciado. */
 export async function getOnboarding(): Promise<OnboardingState | null> {
   try {
     const raw = await AsyncStorage.getItem(KEY);
@@ -43,6 +43,17 @@ export async function clearOnboarding() {
   await AsyncStorage.removeItem(KEY);
 }
 
+/** Gate de orçamento: status da API. Legado APPROVED / ausente = liberado. */
+export function isQuoteBlockedByVerification(
+  status?: string | null,
+  role?: string | null
+): boolean {
+  if (role && role !== "PRESTADOR") return false;
+  if (!status || status === "APPROVED") return false;
+  return true;
+}
+
+/** @deprecated use isQuoteBlockedByVerification — mantido para drafts locais */
 export function isQuoteBlocked(state: OnboardingState | null): boolean {
   if (!state) return false;
   return state.step !== "done";

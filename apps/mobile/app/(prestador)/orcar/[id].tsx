@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Platform, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { createQuote, getServiceRequest, previewFee, type ServiceRequest } from "@/lib/api";
-import { getOnboarding, isQuoteBlocked } from "@/lib/onboarding";
+import { useAuth } from "@/lib/auth";
+import { isQuoteBlockedByVerification } from "@/lib/onboarding";
 import { PhotoGallery } from "@/components/photos";
 import {
   AlertPopup,
@@ -23,10 +24,11 @@ import { colors, fonts, urgencyLabel } from "@/lib/theme";
 /** B4 — Enviar orçamento · split ao vivo */
 export default function OrcarScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { user } = useAuth();
   const [req, setReq] = useState<ServiceRequest | null>(null);
   const [amount, setAmount] = useState("");
   const [message, setMessage] = useState("");
-  const [blocked, setBlocked] = useState(false);
+  const blocked = isQuoteBlockedByVerification(user?.verification_status, user?.role);
   const [split, setSplit] = useState<{
     platform_fee: string;
     referral_fee: string;
@@ -39,9 +41,6 @@ export default function OrcarScreen() {
     getServiceRequest(id)
       .then(setReq)
       .catch((e) => setAlert({ title: "Erro", message: e.message }));
-    getOnboarding().then((s) => {
-      if (isQuoteBlocked(s)) setBlocked(true);
-    });
   }, [id]);
 
   useEffect(() => {

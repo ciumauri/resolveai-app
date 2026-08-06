@@ -41,6 +41,9 @@ export interface User {
   payout_pix_key_type?: string | null
   payout_account_holder?: string | null
   must_change_password?: boolean
+  verification_status?: string
+  full_name?: string | null
+  verification_reject_reason?: string | null
 }
 
 export interface AuthResponse {

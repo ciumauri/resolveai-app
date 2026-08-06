@@ -66,12 +66,12 @@ flowchart LR
 
 **Critério de pronto:** prestador novo não orça até admin aprovar na fila D6.
 
-- [ ] Upload docs (CPF, doc frente/verso, selfie) — B7 *(shell UX em `/onboarding/documentos`)*
-- [ ] Categorias (até 3), raio, dias — B8 *(shell + categorias API)*
-- [ ] Chave PIX no onboarding — B9 *(salva PIX; falta gate KYC)*
-- [ ] Estado “em análise” / acesso limitado — B10 *(shell; gate orçar API pendente)*
-- [ ] Admin D6: fila, aprovar, pedir novo doc
-- [ ] Gate API: bloquear quote se não `verified`
+- [x] Upload docs (CPF, doc frente/verso, selfie) — B7 *(flags + dados; upload de arquivo real = pós-MVP)*
+- [x] Categorias (até 3), raio, dias — B8 *(shell + categorias API)*
+- [x] Chave PIX no onboarding — B9
+- [x] Estado “em análise” / acesso limitado — B10
+- [x] Admin D6: fila, aprovar, pedir novo doc
+- [x] Gate API: bloquear quote se não `APPROVED`
 
 ---
 

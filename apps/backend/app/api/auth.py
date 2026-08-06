@@ -18,6 +18,7 @@ from app.schemas.user import (
     MessageResponse,
 )
 from app.schemas.withdrawal import UserPayoutProfileUpdate
+from app.schemas.verification import VerificationSubmit
 from app.api.dependencies import get_current_user, require_role
 from app.models.user import User
 
@@ -108,6 +109,19 @@ def update_payout(
     db.commit()
     db.refresh(current_user)
     return UserResponse.model_validate(current_user)
+
+
+@router.post("/me/verification", response_model=UserResponse)
+def submit_verification(
+    data: VerificationSubmit,
+    current_user: User = Depends(require_role(["PRESTADOR"])),
+    db: Session = Depends(get_db),
+):
+    """B7–B10: prestador envia dados KYC → PENDING até D6."""
+    from app.services import verification_service
+
+    user = verification_service.submit_verification(db, current_user, data)
+    return UserResponse.model_validate(user)
 
 
 @router.post("/forgot-password", response_model=MessageResponse)
