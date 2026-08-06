@@ -478,18 +478,31 @@ export type AdminVerification = {
   verification_admin_notes?: string | null
   verification_reject_reason?: string | null
   city_id?: string | null
+  city_name?: string | null
   created_at?: string | null
+  payout_pix_key?: string | null
+  payout_pix_key_type?: string | null
+  payout_account_holder?: string | null
+  referred_by_email?: string | null
+  referred_by_name?: string | null
+  referral_code?: string | null
 }
 
-export const adminListVerifications = (params?: { status?: string; limit?: number }) => {
+export const adminListVerifications = (params?: {
+  status?: string
+  limit?: number
+  oldest_first?: boolean
+}) => {
   const q = new URLSearchParams()
   if (params?.status) q.set("status", params.status)
   if (params?.limit) q.set("limit", String(params.limit))
+  if (params?.oldest_first === false) q.set("oldest_first", "false")
   const qs = q.toString()
   return api<{
     items: AdminVerification[]
     total: number
     pending_count: number
+    oldest_pending_at?: string | null
   }>(`/api/admin/verifications${qs ? `?${qs}` : ""}`)
 }
 

@@ -191,19 +191,25 @@ def list_verifications(
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=100),
     status_filter: str | None = Query(None, alias="status"),
+    oldest_first: bool = Query(True),
     current_user: User = Depends(require_role(["ADMIN"])),
     db: Session = Depends(get_db),
 ):
-    from app.schemas.verification import VerificationQueueItem, VerificationQueueResponse
+    from app.schemas.verification import VerificationQueueResponse
     from app.services import verification_service
 
-    rows, total, pending_count = verification_service.list_verifications(
-        db, status_filter=status_filter, skip=skip, limit=limit
+    rows, total, pending_count, oldest_pending_at = verification_service.list_verifications(
+        db,
+        status_filter=status_filter,
+        skip=skip,
+        limit=limit,
+        oldest_first=oldest_first,
     )
     return VerificationQueueResponse(
-        items=[VerificationQueueItem.model_validate(u) for u in rows],
+        items=[verification_service.to_queue_item(db, u) for u in rows],
         total=total,
         pending_count=pending_count,
+        oldest_pending_at=oldest_pending_at,
     )
 
 
@@ -214,13 +220,12 @@ def approve_verification(
     current_user: User = Depends(require_role(["ADMIN"])),
     db: Session = Depends(get_db),
 ):
-    from app.schemas.verification import VerificationQueueItem
     from app.services import verification_service
 
     user = verification_service.approve_verification(
         db, user_id=user_id, admin_notes=data.admin_notes
     )
-    return VerificationQueueItem.model_validate(user)
+    return verification_service.to_queue_item(db, user)
 
 
 @router.post("/verifications/{user_id}/reject")
@@ -230,10 +235,9 @@ def reject_verification(
     current_user: User = Depends(require_role(["ADMIN"])),
     db: Session = Depends(get_db),
 ):
-    from app.schemas.verification import VerificationQueueItem
     from app.services import verification_service
 
     user = verification_service.reject_verification(
         db, user_id=user_id, reason=data.reason, admin_notes=data.admin_notes
     )
-    return VerificationQueueItem.model_validate(user)
+    return verification_service.to_queue_item(db, user)

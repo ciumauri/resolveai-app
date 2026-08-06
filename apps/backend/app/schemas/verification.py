@@ -59,10 +59,18 @@ class VerificationQueueItem(BaseModel):
     verification_admin_notes: str | None = None
     verification_reject_reason: str | None = None
     city_id: UUID | None = None
+    city_name: str | None = None
     created_at: datetime | None = None
+    payout_pix_key: str | None = None
+    payout_pix_key_type: str | None = None
+    payout_account_holder: str | None = None
+    referred_by_email: str | None = None
+    referred_by_name: str | None = None
+    referral_code: str | None = None
 
 
 class VerificationQueueResponse(BaseModel):
     items: list[VerificationQueueItem]
     total: int
     pending_count: int
+    oldest_pending_at: datetime | None = None

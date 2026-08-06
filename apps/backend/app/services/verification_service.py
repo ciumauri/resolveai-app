@@ -85,7 +85,8 @@ def list_verifications(
     status_filter: str | None = None,
     skip: int = 0,
     limit: int = 50,
-) -> tuple[list[User], int, int]:
+    oldest_first: bool = True,
+) -> tuple[list[User], int, int, datetime | None]:
     base = select(User).where(
         User.role == UserRole.PRESTADOR,
         User.deleted_at.is_(None),
@@ -93,12 +94,8 @@ def list_verifications(
     if status_filter:
         base = base.where(User.verification_status == status_filter)
     else:
-        # Fila padrão: pendentes e rejeitados (reenvio)
-        base = base.where(
-            User.verification_status.in_(
-                [VerificationStatus.PENDING.value, VerificationStatus.REJECTED.value]
-            )
-        )
+        # Fila padrão: pendentes (hi-fi D6)
+        base = base.where(User.verification_status == VerificationStatus.PENDING.value)
 
     total = db.scalar(select(func.count()).select_from(base.subquery())) or 0
     pending_count = (
@@ -114,14 +111,70 @@ def list_verifications(
         or 0
     )
 
-    rows = list(
-        db.scalars(
-            base.order_by(User.verification_submitted_at.desc().nullslast(), User.created_at.desc())
-            .offset(skip)
-            .limit(limit)
-        ).all()
+    oldest_pending_at = db.scalar(
+        select(func.min(User.verification_submitted_at)).where(
+            User.role == UserRole.PRESTADOR,
+            User.deleted_at.is_(None),
+            User.verification_status == VerificationStatus.PENDING.value,
+        )
     )
-    return rows, int(total), int(pending_count)
+
+    order = (
+        User.verification_submitted_at.asc().nullslast()
+        if oldest_first
+        else User.verification_submitted_at.desc().nullslast()
+    )
+    rows = list(
+        db.scalars(base.order_by(order, User.created_at.asc()).offset(skip).limit(limit)).all()
+    )
+    return rows, int(total), int(pending_count), oldest_pending_at
+
+
+def to_queue_item(db: Session, user: User):
+    from app.schemas.verification import VerificationQueueItem
+    from app.services import referral_service
+
+    city_name = None
+    if user.city_id:
+        from app.services.catalog_service import get_city
+
+        city = get_city(db, user.city_id)
+        city_name = city.name if city else None
+
+    referred_by_email = None
+    referred_by_name = None
+    referral_code = None
+    if user.referred_by_user_id:
+        ref = db.get(User, user.referred_by_user_id)
+        if ref:
+            referred_by_email = ref.email
+            referred_by_name = getattr(ref, "full_name", None) or ref.email.split("@")[0]
+            referral_code = referral_service.get_referral_code_value(db, ref.id)
+
+    return VerificationQueueItem(
+        id=user.id,
+        email=user.email,
+        full_name=user.full_name,
+        cpf=user.cpf,
+        birth_date=user.birth_date,
+        verification_status=status_of(user),
+        verification_doc_front=bool(user.verification_doc_front),
+        verification_doc_back=bool(user.verification_doc_back),
+        verification_selfie=bool(user.verification_selfie),
+        verification_submitted_at=user.verification_submitted_at,
+        verification_reviewed_at=user.verification_reviewed_at,
+        verification_admin_notes=user.verification_admin_notes,
+        verification_reject_reason=user.verification_reject_reason,
+        city_id=user.city_id,
+        city_name=city_name,
+        created_at=user.created_at,
+        payout_pix_key=user.payout_pix_key,
+        payout_pix_key_type=user.payout_pix_key_type,
+        payout_account_holder=user.payout_account_holder,
+        referred_by_email=referred_by_email,
+        referred_by_name=referred_by_name,
+        referral_code=referral_code,
+    )
 
 
 def approve_verification(
