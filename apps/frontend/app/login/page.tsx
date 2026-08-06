@@ -7,17 +7,17 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useAuth } from "@/lib/contexts/auth-context"
-import { Loader2, AlertCircle, Eye, EyeOff } from "lucide-react"
+import { Loader2, Eye, EyeOff } from "lucide-react"
 import { panelHomeForRole } from "@/lib/panel-routes"
 import { SiteLogo } from "@/components/site-logo"
+import { AlertPopup } from "@/components/alert-popup"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [alert, setAlert] = useState<{ title: string; message: string } | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const { login, user, isLoading: authLoading } = useAuth()
   const router = useRouter()
@@ -41,14 +41,12 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError(null)
     setIsLoading(true)
     try {
       await login({ email, password })
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Erro ao fazer login."
-      setError(errorMessage)
-      toast.error("Erro ao fazer login", { description: errorMessage })
+      const message = err instanceof Error ? err.message : "Erro ao fazer login."
+      setAlert({ title: "Não foi possível entrar", message })
     } finally {
       setIsLoading(false)
     }
@@ -65,13 +63,6 @@ export default function LoginPage() {
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 pb-16">
         <h1 className="font-display mb-2 text-3xl font-black tracking-tight">Entrar no painel</h1>
         <p className="mb-8 text-muted-foreground">Gerente ou administrador Resolveaí.</p>
-
-        {error && (
-          <Alert variant="destructive" className="mb-4">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
 
         <form className="resolve-card space-y-4 p-6" onSubmit={handleSubmit}>
           <div className="space-y-2">
@@ -110,10 +101,7 @@ export default function LoginPage() {
             </div>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <Link
-              href="/recuperar-senha"
-              className="text-sm text-brand hover:underline"
-            >
+            <Link href="/recuperar-senha" className="text-sm text-brand hover:underline">
               Esqueci a senha
             </Link>
           </div>
@@ -129,6 +117,13 @@ export default function LoginPage() {
           </Button>
         </form>
       </main>
+
+      <AlertPopup
+        open={!!alert}
+        title={alert?.title ?? ""}
+        message={alert?.message ?? ""}
+        onClose={() => setAlert(null)}
+      />
     </div>
   )
 }
