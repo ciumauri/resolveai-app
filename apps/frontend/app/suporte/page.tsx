@@ -135,7 +135,7 @@ export default function SuportePage() {
             Central de <span className="text-brand">Ajuda</span>
           </>
         }
-        description="Tudo o que você precisa saber para encontrar, comprar, baixar e gerenciar suas fotos."
+        description="Dúvidas sobre pedidos, PIX retido, chamados, indicação e acesso ao painel."
       />
       <main className={PAGE_MAIN_CLASS}>
         {/* Tópicos rápidos */}
@@ -203,7 +203,7 @@ export default function SuportePage() {
         <section className="mb-10">
           <h2 className="mb-2 text-lg font-semibold">Perguntas e respostas</h2>
           <p className="mb-6 text-sm text-muted-foreground">
-            Veja as dúvidas mais frequentes sobre o resolveai-app.
+            Veja as dúvidas mais frequentes sobre a Resolveaí.
           </p>
           <div className="space-y-2">
             {orderedFaqs.map((faq) => {
@@ -239,7 +239,7 @@ export default function SuportePage() {
           </div>
         </section>
 
-        <div className="grid gap-8 lg:grid-cols-2">
+        <div id="contato" className="scroll-mt-24 grid gap-8 lg:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -247,7 +247,8 @@ export default function SuportePage() {
                 Entre em Contato
               </CardTitle>
               <CardDescription>
-                Não encontrou a resposta? Envie sua dúvida — cancelamentos, reembolsos e problemas técnicos.
+                Não encontrou a resposta? Envie sua dúvida — cancelamentos, reembolsos e problemas no
+                pedido.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -288,12 +289,12 @@ export default function SuportePage() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">Selecione uma categoria</SelectItem>
-                      <SelectItem value="cancelamento">Cancelamento de compra</SelectItem>
+                      <SelectItem value="cancelamento">Cancelamento de pedido</SelectItem>
                       <SelectItem value="reembolso">Reembolso</SelectItem>
                       <SelectItem value="payment">Pagamento e PIX</SelectItem>
                       <SelectItem value="technical">Problema técnico</SelectItem>
                       <SelectItem value="account">Conta e acesso</SelectItem>
-                      <SelectItem value="photos">Fotos e download</SelectItem>
+                      <SelectItem value="pedido">Pedido / orçamento</SelectItem>
                       <SelectItem value="other">Outro</SelectItem>
                     </SelectContent>
                   </Select>
@@ -338,14 +339,14 @@ export default function SuportePage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 text-sm">
-                <Link href="/minhas-fotos" className="block text-brand hover:underline">
-                  Minhas Fotos — compras e downloads
+                <Link href="/login" className="block text-brand hover:underline">
+                  Entrar no painel
+                </Link>
+                <Link href="/recuperar-senha" className="block text-muted-foreground hover:text-foreground">
+                  Recuperar senha
                 </Link>
                 <Link href="/" className="block text-muted-foreground hover:text-foreground">
-                  Explorar álbuns
-                </Link>
-                <Link href="/login" className="block text-muted-foreground hover:text-foreground">
-                  Entrar na conta
+                  Página inicial
                 </Link>
               </CardContent>
             </Card>

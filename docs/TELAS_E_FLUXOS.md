@@ -65,9 +65,9 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | C4 | Convidar prestador | `/gerente/convidar` | ✅ | No nav |
 | C5 | Carteira e saque | `/gerente/carteira` | ✅ | — |
 | C6 | Detalhe do indicado | `/gerente/indicados/[id]` | ✅ | KYC/chamado stub até 4b/4d |
-| C7 | Entrar no painel | `/login` | ✅ | Auth web compartilhado |
-| C8 | Recuperar senha | `/recuperar-senha` | ✅ | — |
-| C9 | Criar nova senha | `/redefinir-senha`, `/nova-senha` | ✅ | — |
+| C7 | Entrar no painel | `/login` | ✅ | Hi-fi split C7 |
+| C8 | Recuperar senha | `/recuperar-senha` | ✅ | Hi-fi split + countdown reenvio |
+| C9 | Criar nova senha | `/redefinir-senha`, `/nova-senha` | ✅ | Hi-fi força + “confere” |
 
 ---
 
