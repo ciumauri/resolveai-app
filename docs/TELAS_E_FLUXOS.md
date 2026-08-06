@@ -18,7 +18,7 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 |----|--------|------------|--------|-----|
 | A1 | Entrada | `/` | ✅ | — |
 | A2 | Home · categorias | `/(contratante)` | ✅ | — |
-| A3 | Descrever o serviço | `/(contratante)/descrever` | ⚠️ | Endereços salvos; upload de fotos pendente |
+| A3 | Descrever o serviço | `/(contratante)/descrever` | ✅ | Fotos via upload; endereços salvos |
 | A4 | Publicado · aguardando | `/(contratante)/pedido/[id]` | ✅ | — |
 | A5 | Orçamentos recebidos | `…/orcamentos` | ✅ | Chat local |
 | A6 | Perfil do prestador | `/(contratante)/prestador/[id]` | ✅ | — |
@@ -43,7 +43,7 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | B2 | Código inválido | `/prestador-codigo` | ✅ | — |
 | B3 | Demandas na cidade | `/(prestador)` | ✅ | — |
 | B4 | Enviar orçamento · split | `/(prestador)/orcar/[id]` | ⚠️ | Preview ainda 10/10/80 simples; chat stub |
-| B5 | Job em execução | `/(prestador)/job/[id]` | ⚠️ | Fotos antes/depois stub |
+| B5 | Job em execução | `/(prestador)/job/[id]` | ✅ | Fotos antes/depois |
 | B6 | Carteira · saque PIX | `/(prestador)/carteira` | ✅ | — |
 | B7 | Documentos · 2/4 | `/onboarding/documentos` | ⚠️ | Shell UX; upload real = Fase 4b |
 | B8 | Categorias e área · 3/4 | `/onboarding/categorias` | ⚠️ | Shell + categorias API; raio local |

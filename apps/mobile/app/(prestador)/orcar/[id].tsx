@@ -3,6 +3,7 @@ import { Platform, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { createQuote, getServiceRequest, previewFee, type ServiceRequest } from "@/lib/api";
 import { getOnboarding, isQuoteBlocked } from "@/lib/onboarding";
+import { PhotoGallery } from "@/components/photos";
 import {
   AlertPopup,
   Card,
@@ -124,6 +125,9 @@ export default function OrcarScreen() {
           {req.address_text}
           {req.neighborhood ? ` · ${req.neighborhood}` : ""}
         </Text>
+        <PhotoGallery
+          urls={(req.photos || []).filter((p) => p.kind === "REQUEST").map((p) => p.url)}
+        />
       </Card>
 
       <Label>Valor ao cliente (R$)</Label>

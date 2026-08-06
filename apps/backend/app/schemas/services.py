@@ -83,6 +83,14 @@ class ServiceRequestCreate(BaseModel):
     urgency: UrgencyLiteral = "FLEX"
 
 
+class ServiceMediaOut(BaseModel):
+    id: str
+    kind: str
+    url: str
+    content_type: str | None = None
+    created_at: str | None = None
+
+
 class ServiceRequestOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -102,6 +110,7 @@ class ServiceRequestOut(BaseModel):
     category_name: str | None = None
     notified_count: int = 0
     quotes_count: int = 0
+    photos: list[ServiceMediaOut] = Field(default_factory=list)
 
 
 class ServiceQuoteCreate(BaseModel):

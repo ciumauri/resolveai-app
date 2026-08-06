@@ -48,6 +48,15 @@ export type ServiceRequest = {
   category_name?: string | null;
   notified_count?: number;
   quotes_count?: number;
+  photos?: ServiceMedia[];
+};
+
+export type ServiceMedia = {
+  id: string;
+  kind: string;
+  url: string;
+  content_type?: string | null;
+  created_at?: string | null;
 };
 export type ServiceQuote = {
   id: string;
@@ -153,6 +162,49 @@ export const createServiceRequest = (body: {
     method: "POST",
     body: JSON.stringify(body),
   });
+
+export async function uploadRequestPhoto(
+  requestId: string,
+  uri: string,
+  kind: "REQUEST" | "BEFORE" | "AFTER" = "REQUEST"
+) {
+  const form = new FormData();
+  const name = uri.split("/").pop()?.split("?")[0] || `photo-${Date.now()}.jpg`;
+
+  if (uri.startsWith("blob:") || uri.startsWith("http")) {
+    const blob = await fetch(uri).then((r) => r.blob());
+    form.append("file", blob, name);
+  } else {
+    const match = /\.(\w+)$/.exec(name);
+    const type = match ? `image/${match[1] === "jpg" ? "jpeg" : match[1]}` : "image/jpeg";
+    form.append("file", { uri, name, type } as unknown as Blob);
+  }
+
+  const headers: Record<string, string> = {};
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+
+  const res = await fetch(
+    `${API_BASE_URL}/api/service-requests/${requestId}/photos?kind=${kind}`,
+    { method: "POST", headers, body: form }
+  );
+  if (!res.ok) {
+    let detail = "Falha no upload";
+    try {
+      const body = await res.json();
+      detail = body.detail || detail;
+    } catch {
+      /* ignore */
+    }
+    throw new Error(typeof detail === "string" ? detail : "Falha no upload");
+  }
+  return res.json() as Promise<ServiceMedia>;
+}
+
+export function mediaUrl(url: string) {
+  if (!url) return url;
+  if (url.startsWith("http")) return url;
+  return `${API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+}
 
 export const listMyRequests = () => api<ServiceRequest[]>("/api/service-requests/mine");
 export const listOpenRequests = (params?: { urgency?: string; bairro?: string }) => {

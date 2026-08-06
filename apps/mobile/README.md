@@ -19,7 +19,7 @@ Variável: `EXPO_PUBLIC_API_URL` (padrão: `http://<LAN-IP>:8000` ou `http://loc
 |--------|------|--------|
 | A1 | `/` | ✅ Entrada |
 | A2 | `/(contratante)` | ✅ Home categorias |
-| A3 | `/(contratante)/descrever` | ⚠️ Endereços salvos; fotos pendentes |
+| A3 | `/(contratante)/descrever` | ✅ Fotos + endereços salvos |
 | A4 | `/(contratante)/pedido/[id]` | ✅ Publicado |
 | A5 | `…/orcamentos` | ✅ + chat local |
 | A6 | `/(contratante)/prestador/[id]` | ✅ Perfil prestador |
@@ -34,7 +34,7 @@ Variável: `EXPO_PUBLIC_API_URL` (padrão: `http://<LAN-IP>:8000` ou `http://loc
 | B1/B2 | `/prestador-codigo` | ✅ Código indicação → onboarding |
 | B3 | `/(prestador)` | ✅ Demandas |
 | B4 | `/(prestador)/orcar/[id]` | ⚠️ Gate se KYC incompleto; chat |
-| B5 | `/(prestador)/job/[id]` | ⚠️ Job; fotos stub; chat |
+| B5 | `/(prestador)/job/[id]` | ✅ Job + fotos antes/depois |
 | B6 | `/(prestador)/carteira` | ✅ Carteira |
 | B7–B10 | `/onboarding/*` | ⚠️ Shell KYC; aprovação sandbox |
 | B11 | `/(prestador)/jobs` | ✅ Agendados / Orçados / Concluídos |

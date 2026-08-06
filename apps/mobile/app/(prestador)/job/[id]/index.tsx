@@ -5,6 +5,7 @@ import {
   getOrderForRequest,
   getServiceRequest,
   providerMarkComplete,
+  uploadRequestPhoto,
   type ServiceOrder,
   type ServiceRequest,
 } from "@/lib/api";
@@ -18,6 +19,7 @@ import {
   Subtitle,
   Title,
 } from "@/components/ui";
+import { PhotoGallery, PhotoPickerRow } from "@/components/photos";
 import { ReviewForm } from "@/components/review-form";
 import { brl, colors, fonts, paymentStatusLabel, paymentStatusTone, requestStatusLabel, spacing } from "@/lib/theme";
 
@@ -27,6 +29,8 @@ export default function JobDetailScreen() {
   const [req, setReq] = useState<ServiceRequest | null>(null);
   const [order, setOrder] = useState<ServiceOrder | null>(null);
   const [busy, setBusy] = useState(false);
+  const [beforeLocal, setBeforeLocal] = useState<string[]>([]);
+  const [afterLocal, setAfterLocal] = useState<string[]>([]);
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
 
   const reload = async () => {
@@ -54,8 +58,17 @@ export default function JobDetailScreen() {
   const onMarkDone = async () => {
     setBusy(true);
     try {
+      for (const uri of beforeLocal) {
+        await uploadRequestPhoto(id, uri, "BEFORE");
+      }
+      for (const uri of afterLocal) {
+        await uploadRequestPhoto(id, uri, "AFTER");
+      }
+      setBeforeLocal([]);
+      setAfterLocal([]);
       const updated = await providerMarkComplete(id);
       setReq(updated);
+      await reload();
       setAlert({
         title: "Sinalizado",
         message:
@@ -141,10 +154,41 @@ export default function JobDetailScreen() {
       </View>
 
       <Card>
+        <Text style={{ fontFamily: fonts.bodySemi }}>Fotos do pedido</Text>
+        <PhotoGallery
+          urls={(req.photos || []).filter((p) => p.kind === "REQUEST").map((p) => p.url)}
+          emptyLabel="Cliente não enviou fotos."
+        />
+      </Card>
+
+      <Card>
         <Text style={{ fontFamily: fonts.bodySemi }}>Fotos Antes / Depois</Text>
         <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 6 }}>
-          Em breve: a foto “depois” reforça a evidência para o cliente confirmar.
+          A foto “depois” reforça a evidência para o cliente confirmar.
         </Text>
+        <PhotoGallery
+          urls={(req.photos || []).filter((p) => p.kind === "BEFORE").map((p) => p.url)}
+        />
+        {paid && !done ? (
+          <>
+            <PhotoPickerRow
+              uris={beforeLocal}
+              onChange={setBeforeLocal}
+              max={3}
+              label="Antes (novas)"
+            />
+            <PhotoPickerRow
+              uris={afterLocal}
+              onChange={setAfterLocal}
+              max={3}
+              label="Depois (novas)"
+            />
+          </>
+        ) : (
+          <PhotoGallery
+            urls={(req.photos || []).filter((p) => p.kind === "AFTER").map((p) => p.url)}
+          />
+        )}
       </Card>
 
       {paid && !done ? (

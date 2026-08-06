@@ -50,8 +50,8 @@ flowchart LR
 
 ### Gaps de UX do fluxo feliz
 
-- [ ] Upload de fotos no pedido (A3) via storage R2/S3
-- [ ] Fotos antes/depois no job (B5)
+- [x] Upload de fotos no pedido (A3) via storage R2/S3 *(fallback disco local)*
+- [x] Fotos antes/depois no job (B5)
 - [x] Checkout cartão na UI mobile (A7) — *stub “em breve”; PIX ok*
 - [ ] Deep-link / abertura correta a partir de `ServiceRequestNotification` (push real pode ficar para depois)
 - [x] Conta A13: chave PIX + endereços salvos (sem crédito R$ 30)

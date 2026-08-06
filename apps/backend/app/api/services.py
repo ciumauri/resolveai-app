@@ -6,7 +6,7 @@ from decimal import Decimal
 from urllib.parse import quote
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -57,6 +57,8 @@ def _quotes_count(db: Session, request_id) -> int:
 
 
 def _request_out(db: Session, req) -> ServiceRequestOut:
+    from app.services import service_media_service
+
     base = ServiceRequestOut.model_validate(req)
     return base.model_copy(
         update={
@@ -64,6 +66,7 @@ def _request_out(db: Session, req) -> ServiceRequestOut:
             "category_name": req.category.name if req.category else None,
             "notified_count": matching_service.notified_count(db, req.id),
             "quotes_count": _quotes_count(db, req.id),
+            "photos": service_media_service.media_dicts(db, req.id),
         }
     )
 
@@ -149,6 +152,41 @@ def get_request(
     if current_user.role not in (UserRole.ADMIN, UserRole.PRESTADOR, UserRole.GERENTE) and req.contratante_id != current_user.id:
         raise HTTPException(status_code=403, detail="Sem acesso")
     return _request_out(db, req)
+
+
+@router.post("/service-requests/{request_id}/photos", status_code=201)
+async def upload_request_photo(
+    request_id: UUID,
+    file: UploadFile = File(...),
+    kind: str = Query("REQUEST"),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.services import service_media_service
+
+    row = await service_media_service.upload_media(
+        db, user=current_user, request_id=request_id, kind=kind, file=file
+    )
+    return {
+        "id": str(row.id),
+        "kind": row.kind,
+        "url": row.url,
+        "content_type": row.content_type,
+    }
+
+
+@router.get("/service-requests/{request_id}/photos")
+def list_request_photos(
+    request_id: UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.services import service_media_service
+
+    req = marketplace_service.get_request(db, request_id)
+    if current_user.role not in (UserRole.ADMIN, UserRole.PRESTADOR, UserRole.GERENTE) and req.contratante_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Sem acesso")
+    return {"items": service_media_service.media_dicts(db, request_id)}
 
 
 @router.post("/service-requests/{request_id}/quotes", response_model=ServiceQuoteOut, status_code=201)

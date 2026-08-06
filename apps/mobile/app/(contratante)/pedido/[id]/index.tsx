@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { Alert, Text, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { getServiceRequest, listQuotes, type ServiceRequest } from "@/lib/api";
+import { PhotoGallery } from "@/components/photos";
 import {
   Card,
   Loader,
@@ -41,6 +42,7 @@ export default function PedidoPublicadoScreen() {
   if (!req) return <Loader />;
 
   const short = id.replace(/-/g, "").slice(0, 4).toUpperCase();
+  const requestPhotos = (req.photos || []).filter((p) => p.kind === "REQUEST").map((p) => p.url);
 
   return (
     <Screen scroll>
@@ -63,6 +65,7 @@ export default function PedidoPublicadoScreen() {
           {req.category_name} · {req.neighborhood || "—"} · {urgencyLabel(req.urgency).toLowerCase()}
         </Text>
         <Text style={{ fontFamily: fonts.body, color: colors.ink, marginTop: 12 }}>{req.description}</Text>
+        <PhotoGallery urls={requestPhotos} />
       </Card>
 
       <Card>

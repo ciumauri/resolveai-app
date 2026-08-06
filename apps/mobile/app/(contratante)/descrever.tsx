@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import {
   createServiceRequest,
   listCategories,
   listCities,
+  uploadRequestPhoto,
   type Category,
   type City,
 } from "@/lib/api";
 import { listAddresses, type SavedAddress } from "@/lib/account";
+import { PhotoPickerRow } from "@/components/photos";
 import {
   AlertPopup,
   Chip,
@@ -22,7 +24,7 @@ import {
   Title,
   UrgencySegment,
 } from "@/components/ui";
-import { colors, fonts, radius, spacing } from "@/lib/theme";
+import { colors, fonts, spacing } from "@/lib/theme";
 
 /** A3 — Descrever o serviço */
 export default function DescreverScreen() {
@@ -40,6 +42,7 @@ export default function DescreverScreen() {
   const [urgency, setUrgency] = useState("TODAY");
   const [address, setAddress] = useState("");
   const [description, setDescription] = useState("");
+  const [photos, setPhotos] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
 
@@ -95,6 +98,13 @@ export default function DescreverScreen() {
         neighborhood: neighborhood || undefined,
         urgency,
       });
+      for (const uri of photos) {
+        try {
+          await uploadRequestPhoto(req.id, uri, "REQUEST");
+        } catch {
+          /* pedido já criado — segue */
+        }
+      }
       router.replace(`/(contratante)/pedido/${req.id}`);
     } catch (e) {
       setAlert({
@@ -132,29 +142,7 @@ export default function DescreverScreen() {
         style={{ minHeight: 120, textAlignVertical: "top" }}
       />
 
-      <Label>Fotos (opcional)</Label>
-      <Pressable
-        onPress={() =>
-          setAlert({
-            title: "Em breve",
-            message: "Upload de fotos chega na próxima versão.",
-          })
-        }
-        style={{
-          borderWidth: 1.5,
-          borderColor: colors.border,
-          borderStyle: "dashed",
-          borderRadius: radius.md,
-          height: 88,
-          alignItems: "center",
-          justifyContent: "center",
-          marginBottom: spacing.md,
-          backgroundColor: colors.white,
-        }}
-      >
-        <Text style={{ fontFamily: fonts.bodySemi, color: colors.muted, fontSize: 28 }}>+</Text>
-        <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12 }}>Em breve</Text>
-      </Pressable>
+      <PhotoPickerRow uris={photos} onChange={setPhotos} max={4} label="Fotos (opcional)" />
 
       <Label>Bairro</Label>
       <Field placeholder="Centro" value={neighborhood} onChangeText={setNeighborhood} />
