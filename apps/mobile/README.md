@@ -11,7 +11,9 @@ cp .env.example .env   # opcional
 npm start
 ```
 
-Variável: `EXPO_PUBLIC_API_URL` (padrão: `http://<LAN-IP>:8000` ou `http://localhost:8000`).
+Variáveis:
+- `EXPO_PUBLIC_API_URL` (padrão: `http://<LAN-IP>:8000` ou `http://localhost:8000`)
+- `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` — mapa do raio (B8); no web habilita Maps JS com círculo real; sem chave cai no embed do Google + overlay
 
 ## Mapa de telas (status)
 

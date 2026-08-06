@@ -13,6 +13,8 @@ export type OnboardingState = {
   categoryIds?: string[];
   radiusKm?: number;
   baseNeighborhood?: string;
+  baseLat?: number;
+  baseLng?: number;
   days?: string[];
   pixType?: "CPF" | "PHONE" | "EMAIL";
   pixKey?: string;

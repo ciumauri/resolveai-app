@@ -31,10 +31,18 @@ def assert_can_quote(user: User) -> None:
 def submit_verification(db: Session, user: User, data: VerificationSubmit) -> User:
     if user.role != UserRole.PRESTADOR:
         raise HTTPException(status_code=403, detail="Só prestadores enviam verificação")
-    if status_of(user) == VerificationStatus.APPROVED.value:
-        raise HTTPException(status_code=400, detail="Verificação já aprovada")
-    if status_of(user) == VerificationStatus.PENDING.value:
-        raise HTTPException(status_code=400, detail="Verificação já está em análise")
+
+    current = status_of(user)
+    # Já na fila — idempotente (mobile pode reenviar o B9)
+    if current == VerificationStatus.PENDING.value:
+        return user
+
+    # Aprovado de verdade (já passou por D6 com docs) — não reabre
+    if current == VerificationStatus.APPROVED.value:
+        had_real_kyc = bool(getattr(user, "verification_submitted_at", None) and getattr(user, "cpf", None))
+        if had_real_kyc:
+            raise HTTPException(status_code=400, detail="Verificação já aprovada")
+        # Legado com default APPROVED sem docs: entra na fila D6
 
     if not (data.doc_front and data.doc_back and data.selfie):
         raise HTTPException(

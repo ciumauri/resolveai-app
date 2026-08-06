@@ -9,7 +9,10 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.resolveai.mobile"
+      "bundleIdentifier": "app.resolveai.mobile",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Usamos sua localização para definir a área de atendimento no mapa."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +22,11 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "package": "app.resolveai.mobile",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -29,6 +36,12 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Permitir que a Resolveaí use sua localização para mostrar a área de atendimento."
+        }
+      ],
       [
         "expo-splash-screen",
         {

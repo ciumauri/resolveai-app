@@ -46,7 +46,7 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | B5 | Job em execução | `/(prestador)/job/[id]` | ✅ | Fotos antes/depois |
 | B6 | Carteira · saque PIX | `/(prestador)/carteira` | ✅ | — |
 | B7 | Documentos · 2/4 | `/onboarding/documentos` | ⚠️ | Flags + CPF; upload de arquivo real pendente |
-| B8 | Categorias e área · 3/4 | `/onboarding/categorias` | ⚠️ | Categorias API; raio local |
+| B8 | Categorias e área · 3/4 | `/onboarding/categorias` | ✅ | Slider + Google Maps (GPS) + raio |
 | B9 | Chave PIX · 4/4 | `/onboarding/pix` | ✅ | PIX + `POST /me/verification` |
 | B10 | Em análise · acesso limitado | `/onboarding/analise` | ✅ | Status API; gate orçar |
 | B11 | Meus jobs · agenda | `/(prestador)/jobs` | ✅ | Abas Agendados / Orçados / Concluídos |
