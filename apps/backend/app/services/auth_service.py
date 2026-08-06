@@ -165,6 +165,10 @@ class AuthService:
                     user, "verification_status", VerificationStatus.APPROVED.value
                 ),
                 "full_name": getattr(user, "full_name", None),
+                "payout_pix_key": getattr(user, "payout_pix_key", None),
+                "payout_pix_key_type": getattr(user, "payout_pix_key_type", None),
+                "payout_account_holder": getattr(user, "payout_account_holder", None),
+                "city_id": str(user.city_id) if getattr(user, "city_id", None) else None,
             },
         }
 

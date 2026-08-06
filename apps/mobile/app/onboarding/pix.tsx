@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { submitVerification, updatePayout } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import {
+  AlertPopup,
   Card,
   Chip,
   Field,
@@ -17,14 +18,30 @@ import {
 import { getOnboarding, saveOnboarding } from "@/lib/onboarding";
 import { colors, fonts, spacing } from "@/lib/theme";
 
+function pixPlaceholder(t: "CPF" | "PHONE" | "EMAIL" | "RANDOM") {
+  if (t === "CPF") return "000.000.000-00";
+  if (t === "PHONE") return "(45) 9 0000-0000";
+  if (t === "EMAIL") return "voce@email.com";
+  return "chave aleatória";
+}
+
+function looksLikePix(type: "CPF" | "PHONE" | "EMAIL" | "RANDOM", key: string) {
+  const k = key.trim();
+  if (type === "EMAIL") return k.includes("@") && k.length >= 5;
+  if (type === "PHONE") return k.replace(/\D/g, "").length >= 10;
+  if (type === "CPF") return k.replace(/\D/g, "").length === 11;
+  return k.length >= 8;
+}
+
 /** B9 — Chave PIX · 4 de 4 · envia KYC à API */
 export default function OnboardingPix() {
   const { user, refresh } = useAuth();
-  const [pixType, setPixType] = useState<"CPF" | "PHONE" | "EMAIL">("CPF");
+  const [pixType, setPixType] = useState<"CPF" | "PHONE" | "EMAIL" | "RANDOM">("CPF");
   const [pixKey, setPixKey] = useState("");
   const [holder, setHolder] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
 
   useEffect(() => {
     getOnboarding().then((s) => {
@@ -52,21 +69,19 @@ export default function OnboardingPix() {
         setBusy(false);
         return;
       }
-
-      if (pixKey.trim()) {
-        try {
-          await updatePayout({
-            payout_pix_key: pixKey.trim(),
-            payout_pix_key_type: pixType,
-            payout_account_holder: fullName || undefined,
-          });
-        } catch {
-          /* PIX opcional se falhar — KYC ainda segue */
-        }
+      if (!pixKey.trim() || !looksLikePix(pixType, pixKey)) {
+        setError("Informe uma chave PIX válida para este tipo.");
+        setBusy(false);
+        return;
       }
 
+      await updatePayout({
+        payout_pix_key: pixKey.trim(),
+        payout_pix_key_type: pixType.toLowerCase(),
+        payout_account_holder: fullName,
+      });
+
       const status = user?.verification_status;
-      // Já na fila: só avança para a tela de análise
       if (status !== "PENDING") {
         await submitVerification({
           full_name: fullName,
@@ -89,14 +104,23 @@ export default function OnboardingPix() {
       router.replace("/onboarding/analise");
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Não foi possível enviar a verificação.";
-      // Conta já aprovada de verdade: libera o fluxo em vez de travar no B9
       if (/já aprovada/i.test(msg)) {
+        try {
+          await updatePayout({
+            payout_pix_key: pixKey.trim(),
+            payout_pix_key_type: pixType.toLowerCase(),
+            payout_account_holder: holder.trim() || undefined,
+          });
+        } catch {
+          /* ignore */
+        }
         await saveOnboarding({ step: "done", pixType, pixKey: pixKey.trim() });
         await refresh();
         router.replace("/(prestador)");
         return;
       }
       setError(msg);
+      setAlert({ title: "Não foi possível salvar", message: msg });
     } finally {
       setBusy(false);
     }
@@ -109,29 +133,49 @@ export default function OnboardingPix() {
         CADASTRO · 4 DE 4
       </Text>
       <Title>Onde você recebe</Title>
-      <Subtitle>Saque por PIX depois que o cliente confirmar o serviço.</Subtitle>
+      <Subtitle>
+        Cadastre a chave PIX da sua conta. Sem ela, o saldo fica na carteira mas o saque não abre.
+      </Subtitle>
 
       <Label>Tipo de chave</Label>
-      <View style={{ flexDirection: "row", gap: 8, marginBottom: spacing.md }}>
-        {(["CPF", "PHONE", "EMAIL"] as const).map((t) => (
-          <View key={t} style={{ flex: 1 }}>
-            <Chip
-              label={t === "PHONE" ? "Celular" : t === "EMAIL" ? "E-mail" : "CPF"}
-              active={pixType === t}
-              onPress={() => setPixType(t)}
-            />
-          </View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: spacing.md }}>
+        {(["CPF", "PHONE", "EMAIL", "RANDOM"] as const).map((t) => (
+          <Chip
+            key={t}
+            label={
+              t === "PHONE" ? "Celular" : t === "EMAIL" ? "E-mail" : t === "RANDOM" ? "Aleatória" : "CPF"
+            }
+            active={pixType === t}
+            onPress={() => setPixType(t)}
+          />
         ))}
       </View>
 
-      <Label>Chave</Label>
-      <Field value={pixKey} onChangeText={setPixKey} placeholder="Sua chave PIX" autoCapitalize="none" />
+      <Label>Chave PIX</Label>
+      <Field
+        value={pixKey}
+        onChangeText={setPixKey}
+        placeholder={pixPlaceholder(pixType)}
+        autoCapitalize="none"
+        keyboardType={
+          pixType === "PHONE" || pixType === "CPF" ? "phone-pad" : pixType === "EMAIL" ? "email-address" : "default"
+        }
+        style={{
+          borderWidth: 2,
+          borderColor: colors.ink,
+          borderRadius: 14,
+          fontSize: 17,
+        }}
+      />
+      <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted, marginBottom: spacing.md }}>
+        Use a mesma chave da conta bancária em seu nome.
+      </Text>
 
-      <Label>Titular</Label>
-      <Field value={holder} onChangeText={setHolder} placeholder="Nome do titular" />
+      <Label>Nome do titular</Label>
+      <Field value={holder} onChangeText={setHolder} placeholder="Como no documento" />
 
       {error ? (
-        <Text style={{ fontFamily: fonts.body, color: "#9B2C2C", marginBottom: spacing.sm, fontSize: 14 }}>
+        <Text style={{ fontFamily: fonts.body, color: colors.error, marginBottom: spacing.sm, fontSize: 14 }}>
           {error}
         </Text>
       ) : null}
@@ -164,7 +208,18 @@ export default function OnboardingPix() {
         ))}
       </Card>
 
-      <PrimaryButton label={busy ? "Enviando…" : "Enviar cadastro"} onPress={submit} disabled={busy} />
+      <PrimaryButton
+        label={busy ? "Salvando PIX e enviando…" : "Salvar PIX e enviar cadastro"}
+        onPress={submit}
+        disabled={busy}
+      />
+
+      <AlertPopup
+        visible={!!alert}
+        title={alert?.title ?? ""}
+        message={alert?.message ?? ""}
+        onClose={() => setAlert(null)}
+      />
     </Screen>
   );
 }

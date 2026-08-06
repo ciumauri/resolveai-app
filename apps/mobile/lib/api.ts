@@ -397,11 +397,30 @@ export const updatePayout = (body: {
   payout_pix_key?: string;
   payout_pix_key_type?: string;
   payout_account_holder?: string;
-}) =>
-  api<User>("/api/auth/me/payout", {
+}) => {
+  const raw = (body.payout_pix_key_type || "").trim().toLowerCase();
+  const aliases: Record<string, string> = {
+    email: "email",
+    "e-mail": "email",
+    cpf: "cpf",
+    cnpj: "cnpj",
+    phone: "phone",
+    celular: "phone",
+    telefone: "phone",
+    random: "random",
+    aleatoria: "random",
+    aleatória: "random",
+  };
+  const normalizedType = raw ? aliases[raw] : undefined;
+  return api<User>("/api/auth/me/payout", {
     method: "PATCH",
-    body: JSON.stringify(body),
+    body: JSON.stringify({
+      payout_pix_key: body.payout_pix_key,
+      payout_account_holder: body.payout_account_holder,
+      ...(normalizedType ? { payout_pix_key_type: normalizedType } : {}),
+    }),
   });
+};
 
 export const submitVerification = (body: {
   full_name: string;

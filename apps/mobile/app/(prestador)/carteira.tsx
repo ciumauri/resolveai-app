@@ -8,14 +8,15 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import {
   createWithdrawal,
   getMyWallet,
   listWalletTransactions,
+  updatePayout,
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { AlertPopup, Loader, PrimaryButton } from "@/components/ui";
+import { AlertPopup, Chip, Loader, PrimaryButton } from "@/components/ui";
 import { brl, colors, fonts, spacing } from "@/lib/theme";
 
 type Tx = {
@@ -25,6 +26,8 @@ type Tx = {
   label: string;
   created_at?: string | null;
 };
+
+type PixType = "CPF" | "PHONE" | "EMAIL" | "RANDOM";
 
 function parseAmount(raw: string): number {
   const cleaned = String(raw || "")
@@ -55,6 +58,26 @@ function agoLabel(iso?: string | null) {
   return new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
 }
 
+function maskPix(key?: string | null) {
+  const k = (key || "").trim();
+  if (!k) return "";
+  if (k.includes("@")) {
+    const [a, b] = k.split("@");
+    return `${(a || "").slice(0, 2)}***@${b || ""}`;
+  }
+  const digits = k.replace(/\D/g, "");
+  if (digits.length >= 8) return `****${digits.slice(-4)}`;
+  return `${k.slice(0, 2)}***`;
+}
+
+function looksLikePix(type: PixType, key: string) {
+  const k = key.trim();
+  if (type === "EMAIL") return k.includes("@") && k.length >= 5;
+  if (type === "PHONE") return k.replace(/\D/g, "").length >= 10;
+  if (type === "CPF") return k.replace(/\D/g, "").length === 11;
+  return k.length >= 8;
+}
+
 /** B6 — Carteira · saque PIX (hi-fi) */
 export default function CarteiraScreen() {
   const { user, refresh } = useAuth();
@@ -63,9 +86,14 @@ export default function CarteiraScreen() {
   const [txs, setTxs] = useState<Tx[]>([]);
   const [loading, setLoading] = useState(true);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [pixSheet, setPixSheet] = useState(false);
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
+
+  const [pixType, setPixType] = useState<PixType>("CPF");
+  const [pixKey, setPixKey] = useState("");
+  const [holder, setHolder] = useState("");
 
   const hasPix = !!(user?.payout_pix_key || "").trim();
   const money = useMemo(() => formatMoneyParts(available), [available]);
@@ -87,12 +115,50 @@ export default function CarteiraScreen() {
     }, [])
   );
 
+  const openPixSheet = () => {
+    const t = (user?.payout_pix_key_type || "cpf").toUpperCase();
+    if (t === "PHONE" || t === "EMAIL" || t === "RANDOM" || t === "CPF") setPixType(t);
+    else setPixType("CPF");
+    setPixKey(user?.payout_pix_key || "");
+    setHolder(user?.payout_account_holder || user?.full_name || "");
+    setPixSheet(true);
+  };
+
+  const savePix = async () => {
+    if (!looksLikePix(pixType, pixKey)) {
+      setAlert({ title: "Chave PIX", message: "Informe uma chave válida para o tipo escolhido." });
+      return;
+    }
+    if (holder.trim().length < 2) {
+      setAlert({ title: "Titular", message: "Informe o nome do titular da chave." });
+      return;
+    }
+    setBusy(true);
+    try {
+      await updatePayout({
+        payout_pix_key: pixKey.trim(),
+        payout_pix_key_type: pixType.toLowerCase(),
+        payout_account_holder: holder.trim(),
+      });
+      await refresh();
+      setPixSheet(false);
+      setAlert({
+        title: "PIX salvo",
+        message: "Chave cadastrada. Agora você pode sacar o saldo disponível.",
+      });
+    } catch (e) {
+      setAlert({
+        title: "Não foi possível salvar",
+        message: e instanceof Error ? e.message : "Falha ao salvar PIX",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const openWithdraw = () => {
     if (!hasPix) {
-      setAlert({
-        title: "Chave PIX necessária",
-        message: "Cadastre sua chave PIX no perfil ou no onboarding antes de sacar.",
-      });
+      openPixSheet();
       return;
     }
     const avail = Number(available) || 0;
@@ -116,6 +182,11 @@ export default function CarteiraScreen() {
     const avail = Number(available) || 0;
     if (n > avail + 0.001) {
       setAlert({ title: "Saldo insuficiente", message: `Disponível: ${brl(avail)}` });
+      return;
+    }
+    if (!hasPix) {
+      setSheetOpen(false);
+      openPixSheet();
       return;
     }
     setBusy(true);
@@ -142,7 +213,6 @@ export default function CarteiraScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
-      {/* Header ink — hi-fi B6 */}
       <View
         style={{
           backgroundColor: colors.ink,
@@ -199,9 +269,7 @@ export default function CarteiraScreen() {
             </Text>
           </Pressable>
           <Pressable
-            onPress={() => {
-              /* já estamos no extrato abaixo */
-            }}
+            onPress={() => {}}
             style={{
               paddingHorizontal: 18,
               paddingVertical: 15,
@@ -234,16 +302,13 @@ export default function CarteiraScreen() {
           </Text>
         </View>
 
-        {!hasPix ? (
-          <Pressable
-            onPress={() => router.push("/(prestador)/conta")}
-            style={{ marginTop: 12 }}
-          >
-            <Text style={{ fontFamily: fonts.body, fontSize: 12, color: colors.brand }}>
-              Cadastre a chave PIX na conta para sacar →
-            </Text>
-          </Pressable>
-        ) : null}
+        <Pressable onPress={openPixSheet} style={{ marginTop: 12 }}>
+          <Text style={{ fontFamily: fonts.body, fontSize: 12, color: colors.brand }}>
+            {hasPix
+              ? `PIX ${maskPix(user?.payout_pix_key)} · alterar →`
+              : "Cadastre a chave PIX para sacar →"}
+          </Text>
+        </Pressable>
       </View>
 
       <ScrollView
@@ -341,6 +406,143 @@ export default function CarteiraScreen() {
         )}
       </ScrollView>
 
+      {/* Sheet PIX */}
+      <Modal visible={pixSheet} transparent animationType="slide" onRequestClose={() => setPixSheet(false)}>
+        <Pressable
+          style={{ flex: 1, backgroundColor: "rgba(22,19,15,0.45)", justifyContent: "flex-end" }}
+          onPress={() => !busy && setPixSheet(false)}
+        >
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: colors.cream,
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+              padding: 22,
+              paddingBottom: 34,
+              maxHeight: "90%",
+            }}
+          >
+            <Text style={{ fontFamily: fonts.display, fontSize: 22, marginBottom: 6 }}>
+              Chave PIX para saque
+            </Text>
+            <Text
+              style={{
+                fontFamily: fonts.body,
+                fontSize: 14,
+                color: colors.mutedDark,
+                marginBottom: 16,
+                lineHeight: 20,
+              }}
+            >
+              Sem chave cadastrada na conta, o saque é bloqueado — mesmo com saldo disponível.
+            </Text>
+
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+              {(["CPF", "PHONE", "EMAIL", "RANDOM"] as const).map((t) => (
+                <Chip
+                  key={t}
+                  label={
+                    t === "PHONE"
+                      ? "Celular"
+                      : t === "EMAIL"
+                        ? "E-mail"
+                        : t === "RANDOM"
+                          ? "Aleatória"
+                          : "CPF"
+                  }
+                  active={pixType === t}
+                  onPress={() => setPixType(t)}
+                />
+              ))}
+            </View>
+
+            <Text
+              style={{
+                fontFamily: fonts.bodySemi,
+                fontSize: 11,
+                letterSpacing: 1.2,
+                textTransform: "uppercase",
+                color: colors.muted,
+                marginBottom: 8,
+              }}
+            >
+              Chave
+            </Text>
+            <TextInput
+              value={pixKey}
+              onChangeText={setPixKey}
+              autoCapitalize="none"
+              placeholder={
+                pixType === "CPF"
+                  ? "000.000.000-00"
+                  : pixType === "PHONE"
+                    ? "(45) 9 0000-0000"
+                    : pixType === "EMAIL"
+                      ? "voce@email.com"
+                      : "chave aleatória"
+              }
+              placeholderTextColor={colors.muted}
+              style={{
+                backgroundColor: colors.white,
+                borderWidth: 2,
+                borderColor: colors.ink,
+                borderRadius: 14,
+                paddingHorizontal: 16,
+                paddingVertical: 14,
+                fontFamily: fonts.body,
+                fontSize: 16,
+                color: colors.ink,
+                marginBottom: 12,
+              }}
+            />
+
+            <Text
+              style={{
+                fontFamily: fonts.bodySemi,
+                fontSize: 11,
+                letterSpacing: 1.2,
+                textTransform: "uppercase",
+                color: colors.muted,
+                marginBottom: 8,
+              }}
+            >
+              Titular
+            </Text>
+            <TextInput
+              value={holder}
+              onChangeText={setHolder}
+              placeholder="Nome do titular"
+              placeholderTextColor={colors.muted}
+              style={{
+                backgroundColor: colors.white,
+                borderWidth: 1,
+                borderColor: colors.border,
+                borderRadius: 14,
+                paddingHorizontal: 16,
+                paddingVertical: 14,
+                fontFamily: fonts.body,
+                fontSize: 16,
+                color: colors.ink,
+                marginBottom: spacing.md,
+              }}
+            />
+
+            <PrimaryButton
+              label={busy ? "Salvando…" : "Salvar chave PIX"}
+              onPress={savePix}
+              disabled={busy}
+            />
+            <PrimaryButton
+              label="Cancelar"
+              variant="outline"
+              onPress={() => setPixSheet(false)}
+              disabled={busy}
+            />
+          </Pressable>
+        </Pressable>
+      </Modal>
+
       {/* Sheet saque */}
       <Modal visible={sheetOpen} transparent animationType="slide" onRequestClose={() => setSheetOpen(false)}>
         <Pressable
@@ -361,7 +563,7 @@ export default function CarteiraScreen() {
               Sacar via PIX
             </Text>
             <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.mutedDark, marginBottom: 16 }}>
-              Chave: {user?.payout_pix_key} · Disponível {brl(available)}
+              Chave: {maskPix(user?.payout_pix_key)} · Disponível {brl(available)}
             </Text>
             <Text
               style={{
@@ -413,11 +615,7 @@ export default function CarteiraScreen() {
         visible={!!alert}
         title={alert?.title || ""}
         message={alert?.message || ""}
-        onClose={() => {
-          const goAccount = alert?.title === "Chave PIX necessária";
-          setAlert(null);
-          if (goAccount) router.push("/(prestador)/conta");
-        }}
+        onClose={() => setAlert(null)}
       />
     </View>
   );

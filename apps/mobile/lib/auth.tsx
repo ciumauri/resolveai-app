@@ -85,8 +85,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const res = await apiLogin(email.trim(), password);
     setAccessToken(res.access_token);
     await saveToken(res.access_token);
-    setUser(res.user);
-    return res.user;
+    try {
+      const u = await me();
+      setUser(u);
+      return u;
+    } catch {
+      setUser(res.user);
+      return res.user;
+    }
   }, []);
 
   const register = useCallback(

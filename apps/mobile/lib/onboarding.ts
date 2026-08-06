@@ -16,7 +16,7 @@ export type OnboardingState = {
   baseLat?: number;
   baseLng?: number;
   days?: string[];
-  pixType?: "CPF" | "PHONE" | "EMAIL";
+  pixType?: "CPF" | "PHONE" | "EMAIL" | "RANDOM";
   pixKey?: string;
   submittedAt?: string;
 };
