@@ -3,6 +3,7 @@ import { Alert, Pressable, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { acceptQuote, getPrestadorProfile } from "@/lib/api";
 import { Loader, Screen } from "@/components/ui";
+import { initialsFromName, shortDisplayName } from "@/lib/names";
 import { brl, colors, fonts, spacing } from "@/lib/theme";
 
 /** A6 — Perfil do prestador (hi-fi) */
@@ -27,15 +28,11 @@ export default function PrestadorProfileScreen() {
 
   if (!profile) return <Loader />;
 
-  const displayName =
-    profile.full_name || profile.email?.split("@")[0] || "Prestador";
-  const initials = displayName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join("")
-    .toUpperCase();
+  const displayName = shortDisplayName(
+    profile.full_name || profile.email?.split("@")[0],
+    "Prestador"
+  );
+  const initials = initialsFromName(displayName);
 
   const onPay = async () => {
     setBusy(true);
@@ -78,11 +75,12 @@ export default function PrestadorProfileScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text
+                numberOfLines={1}
                 style={{
                   fontFamily: fonts.displayBlack,
-                  fontSize: 24,
+                  fontSize: 18,
                   color: colors.cream,
-                  letterSpacing: -0.5,
+                  letterSpacing: -0.4,
                 }}
               >
                 {displayName}

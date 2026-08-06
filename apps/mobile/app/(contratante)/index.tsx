@@ -11,6 +11,7 @@ import {
   type ServiceRequest,
 } from "@/lib/api";
 import { Loader, Screen } from "@/components/ui";
+import { initialsFromName } from "@/lib/names";
 import { colors, fonts, requestStatusLabel, spacing } from "@/lib/theme";
 
 const CAT_ICON: Record<string, string> = {
@@ -64,13 +65,7 @@ export default function ContratanteHome() {
   if (loading) return <Loader />;
 
   const city = cities.find((c) => c.id === cityId) || cities[0];
-  const initials = (user?.full_name || user?.email || "?")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join("")
-    .toUpperCase();
+  const initials = initialsFromName(user?.full_name || user?.email);
 
   return (
     <Screen scroll>

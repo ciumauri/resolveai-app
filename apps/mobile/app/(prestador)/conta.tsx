@@ -24,6 +24,7 @@ import {
   savePrestadorLocalProfile,
 } from "@/lib/prestador-profile";
 import { Screen } from "@/components/ui";
+import { initialsFromName, shortDisplayName } from "@/lib/names";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 /** B13 — Meu perfil (só prestador / gerente logado) */
@@ -86,15 +87,11 @@ export default function PrestadorConta() {
     }, [load])
   );
 
-  const displayName =
-    user?.full_name || user?.email?.split("@")[0] || "Prestador";
-  const initials = displayName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join("")
-    .toUpperCase() || "??";
+  const displayName = shortDisplayName(
+    user?.full_name || user?.email?.split("@")[0],
+    "Prestador"
+  );
+  const initials = initialsFromName(displayName);
 
   const myCats = (stats?.category_ids || [])
     .map((id) => cats.find((c) => c.id === id))
@@ -396,11 +393,11 @@ function ProfileBody({
         <View style={{ flex: 1 }}>
           <Text
             selectable
-            numberOfLines={2}
+            numberOfLines={1}
             style={{
               fontFamily: fonts.displayBlack,
-              fontSize: 22,
-              letterSpacing: -0.5,
+              fontSize: 18,
+              letterSpacing: -0.4,
               color: colors.ink,
             }}
           >

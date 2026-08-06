@@ -21,6 +21,7 @@ import {
   Subtitle,
   Title,
 } from "@/components/ui";
+import { initialsFromName, shortDisplayName } from "@/lib/names";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 /** A13 — Conta do contratante (hi-fi) */
@@ -54,14 +55,11 @@ export default function ContaScreen() {
     }, [reload])
   );
 
-  const displayName = holder || user?.full_name || user?.email?.split("@")[0] || "Conta";
-  const initials = displayName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join("")
-    .toUpperCase();
+  const displayName = shortDisplayName(
+    holder || user?.full_name || user?.email?.split("@")[0],
+    "Conta"
+  );
+  const initials = initialsFromName(displayName);
   const pixMask = prefs.pix_key
     ? `PIX · ****${prefs.pix_key.replace(/\D/g, "").slice(-4) || prefs.pix_key.slice(-4)}`
     : "›";
@@ -210,11 +208,11 @@ export default function ContaScreen() {
         <View style={{ flex: 1 }}>
           <Text
             selectable
-            numberOfLines={2}
+            numberOfLines={1}
             style={{
               fontFamily: fonts.displayBlack,
-              fontSize: 24,
-              letterSpacing: -0.5,
+              fontSize: 18,
+              letterSpacing: -0.4,
               color: colors.ink,
             }}
           >

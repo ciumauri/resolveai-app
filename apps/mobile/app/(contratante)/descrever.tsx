@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import {
   createServiceRequest,
@@ -10,6 +10,7 @@ import {
   type City,
 } from "@/lib/api";
 import { listAddresses, type SavedAddress } from "@/lib/account";
+import { matchCityId, resolveServiceAddress } from "@/components/radius-map-shared";
 import { PhotoPickerRow } from "@/components/photos";
 import {
   AlertPopup,
@@ -26,7 +27,7 @@ import {
 } from "@/components/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
-/** A3 — Descrever o serviço */
+/** A3 — Descrever o serviço (GPS preenche rua, bairro e cidade) */
 export default function DescreverScreen() {
   const { categoryId, cityId: cityParam } = useLocalSearchParams<{
     categoryId?: string;
@@ -44,23 +45,77 @@ export default function DescreverScreen() {
   const [description, setDescription] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [locationHint, setLocationHint] = useState<string | null>(null);
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
 
+  const applyGps = useCallback(
+    async (cityList: City[], opts?: { force?: boolean }) => {
+      setLocating(true);
+      try {
+        const loc = await resolveServiceAddress();
+        if (!loc.fromGps) {
+          setLocationHint("Permissão de localização negada — preencha o endereço manualmente.");
+          return;
+        }
+        if (loc.street && (opts?.force || !address.trim())) {
+          setAddress(loc.street);
+        }
+        if (loc.neighborhood && (opts?.force || !neighborhood.trim())) {
+          setNeighborhood(loc.neighborhood);
+        }
+        const matched = matchCityId(cityList, loc.cityName);
+        if (matched && (opts?.force || !cityParam)) {
+          setCityId(matched);
+        } else if (loc.cityName && !matched) {
+          setLocationHint(
+            `GPS: ${loc.cityName}. Selecione a cidade ativa mais próxima na lista.`
+          );
+        }
+        if (loc.street || loc.neighborhood) {
+          setLocationHint(
+            `Localização detectada${loc.cityName ? ` · ${loc.cityName}` : ""}${
+              loc.neighborhood ? ` · ${loc.neighborhood}` : ""
+            }`
+          );
+        }
+      } catch {
+        setLocationHint("Não foi possível obter a localização.");
+      } finally {
+        setLocating(false);
+      }
+    },
+    [address, neighborhood, cityParam]
+  );
+
   useEffect(() => {
-    Promise.all([listCities(), listCategories(), listAddresses()])
-      .then(([c, cat, addrs]) => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const [c, cat, addrs] = await Promise.all([
+          listCities(),
+          listCategories(),
+          listAddresses(),
+        ]);
+        if (cancelled) return;
         setCities(c);
         setCategories(cat);
         setSavedAddresses(addrs);
         if (!cityId && c[0]) setCityId(c[0].id);
         if (!catId && cat[0]) setCatId(cat[0].id);
-      })
-      .catch((e) => {
+        await applyGps(c);
+      } catch (e) {
+        if (cancelled) return;
         setAlert({
           title: "Erro ao carregar",
           message: e instanceof Error ? e.message : "Não foi possível carregar cidades/categorias.",
         });
-      });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount once
   }, []);
 
   const catName = categories.find((c) => c.id === catId)?.name || "Serviço";
@@ -144,10 +199,43 @@ export default function DescreverScreen() {
 
       <PhotoPickerRow uris={photos} onChange={setPhotos} max={4} label="Fotos (opcional)" />
 
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 8,
+        }}
+      >
+        <Label>Endereço</Label>
+        <Pressable
+          onPress={() => applyGps(cities, { force: true })}
+          disabled={locating}
+          style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+        >
+          {locating ? <ActivityIndicator size="small" color={colors.brand} /> : null}
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.brandDark }}>
+            {locating ? "Localizando…" : "Usar minha localização"}
+          </Text>
+        </Pressable>
+      </View>
+      {locationHint ? (
+        <Text
+          style={{
+            fontFamily: fonts.body,
+            fontSize: 13,
+            color: colors.mutedDark,
+            marginBottom: spacing.sm,
+            lineHeight: 18,
+          }}
+        >
+          {locationHint}
+        </Text>
+      ) : null}
+
       <Label>Bairro</Label>
       <Field placeholder="Centro" value={neighborhood} onChangeText={setNeighborhood} />
 
-      <Label>Endereço</Label>
       {savedAddresses.length > 0 ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 8 }}>
           {savedAddresses.map((a) => (
@@ -163,7 +251,12 @@ export default function DescreverScreen() {
           ))}
         </View>
       ) : null}
-      <Field placeholder="Rua, número, complemento" value={address} onChangeText={setAddress} />
+      <Field
+        placeholder="Rua, número, complemento"
+        value={address}
+        onChangeText={setAddress}
+        style={{ borderWidth: 2, borderColor: colors.ink, borderRadius: 14 }}
+      />
 
       <Label>Urgência</Label>
       <UrgencySegment value={urgency} onChange={setUrgency} />

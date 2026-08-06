@@ -13,6 +13,15 @@ export type RadiusMapPreviewProps = {
   height?: number;
 };
 
+export type ServiceAddressFromGps = {
+  coords: MapCoords;
+  fromGps: boolean;
+  street?: string;
+  neighborhood?: string;
+  cityName?: string;
+  baseLabel?: string;
+};
+
 function formatBaseLabel(place: Location.LocationGeocodedAddress): string {
   const bairro = place.district || place.subregion || place.name || "";
   const city = place.city || place.subregion || "Foz do Iguaçu";
@@ -20,15 +29,57 @@ function formatBaseLabel(place: Location.LocationGeocodedAddress): string {
   return city || "Foz do Iguaçu";
 }
 
+function streetFromPlace(place: Location.LocationGeocodedAddress): string {
+  const street = place.street || place.name || "";
+  const num = place.streetNumber || "";
+  if (street && num) return `${street}, ${num}`;
+  return street || "";
+}
+
+export function normalizePlaceName(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Casa cidade da lista ativa com o nome vindo do GPS. */
+export function matchCityId(
+  cities: Array<{ id: string; name: string }>,
+  cityName?: string | null
+): string | null {
+  if (!cityName || !cities.length) return null;
+  const target = normalizePlaceName(cityName);
+  const exact = cities.find((c) => normalizePlaceName(c.name) === target);
+  if (exact) return exact.id;
+  const partial = cities.find((c) => {
+    const n = normalizePlaceName(c.name);
+    return n.includes(target) || target.includes(n);
+  });
+  return partial?.id || null;
+}
+
 export async function resolveCurrentLocation(): Promise<{
   coords: MapCoords;
   baseLabel?: string;
   fromGps: boolean;
 }> {
+  const full = await resolveServiceAddress();
+  return {
+    coords: full.coords,
+    baseLabel: full.baseLabel,
+    fromGps: full.fromGps,
+  };
+}
+
+/** GPS + reverse geocode para preencher endereço do pedido (A3). */
+export async function resolveServiceAddress(): Promise<ServiceAddressFromGps> {
   try {
     const { status } = await Location.requestForegroundPermissionsAsync();
     if (status !== "granted") {
-      return { coords: FOZ_COORDS, fromGps: false };
+      return { coords: FOZ_COORDS, fromGps: false, cityName: "Foz do Iguaçu" };
     }
     const pos = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.Balanced,
@@ -37,15 +88,28 @@ export async function resolveCurrentLocation(): Promise<{
       latitude: pos.coords.latitude,
       longitude: pos.coords.longitude,
     };
-    let baseLabel: string | undefined;
     try {
       const places = await Location.reverseGeocodeAsync(coords);
-      if (places[0]) baseLabel = formatBaseLabel(places[0]);
+      const place = places[0];
+      if (!place) return { coords, fromGps: true };
+      const neighborhood =
+        place.district ||
+        place.subregion ||
+        (place.city && place.name !== place.city ? place.name : undefined) ||
+        undefined;
+      const cityName = place.city || place.subregion || place.region || undefined;
+      return {
+        coords,
+        fromGps: true,
+        street: streetFromPlace(place) || undefined,
+        neighborhood: neighborhood || undefined,
+        cityName: cityName || undefined,
+        baseLabel: formatBaseLabel(place),
+      };
     } catch {
-      /* reverse opcional */
+      return { coords, fromGps: true };
     }
-    return { coords, baseLabel, fromGps: true };
   } catch {
-    return { coords: FOZ_COORDS, fromGps: false };
+    return { coords: FOZ_COORDS, fromGps: false, cityName: "Foz do Iguaçu" };
   }
 }
