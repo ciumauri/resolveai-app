@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { PanelSurface, PanelTopBar, brl } from "@/components/panel-shell"
 import { adminListOrders } from "@/lib/api/services"
+import { pspProviderLabel } from "@/lib/admin-labels"
 import { downloadCsv } from "@/lib/csv"
 import { toast } from "@/lib/utils/toast"
 import { Button } from "@/components/ui/button"
@@ -106,7 +107,7 @@ export default function AdminPedidosPage() {
                   {o.paid_at ? new Date(o.paid_at).toLocaleString("pt-BR") : "—"}
                   {o.psp_provider ? (
                     <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-wide">
-                      {o.psp_provider}
+                      {pspProviderLabel(o.psp_provider)}
                     </span>
                   ) : null}
                 </td>

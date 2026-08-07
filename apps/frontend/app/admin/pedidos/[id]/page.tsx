@@ -5,6 +5,13 @@ import Link from "next/link"
 import { useParams } from "next/navigation"
 import { PanelSurface, PanelTopBar, brl } from "@/components/panel-shell"
 import { adminGetOrder } from "@/lib/api/services"
+import {
+  paymentStatusDisplay,
+  requestStatusLabel,
+  timelineStatusLabel,
+  walletReasonLabel,
+  walletTypeLabel,
+} from "@/lib/admin-labels"
 import { toast } from "@/lib/utils/toast"
 import { Button } from "@/components/ui/button"
 
@@ -114,15 +121,14 @@ export default function AdminPedidoDetailPage() {
             <div className="flex justify-between gap-4">
               <dt className="text-[#8A827A]">Pagamento</dt>
               <dd className="font-medium">
-                {order.payment_status}
-                {order.psp_provider ? ` · ${order.psp_provider}` : ""}
+                {paymentStatusDisplay(order.payment_status, order.psp_provider)}
               </dd>
             </div>
           </dl>
           {request ? (
             <div className="mt-4 border-t border-[#E0D9CD] pt-4 text-sm">
               <p className="font-semibold">{request.title || "Solicitação"}</p>
-              <p className="mt-1 text-[#8A827A]">{request.status}</p>
+              <p className="mt-1 text-[#8A827A]">{requestStatusLabel(request.status)}</p>
               <p className="mt-2 text-ink/80">{request.address_text}</p>
             </div>
           ) : null}
@@ -145,8 +151,9 @@ export default function AdminPedidoDetailPage() {
                       {EVENT_LABEL[t.event] || t.event}
                     </p>
                     <p className="text-xs text-[#8A827A]">
-                      {t.status || ""}
-                      {t.detail ? ` · ${t.detail}` : ""}
+                      {[timelineStatusLabel(t.status), t.detail]
+                        .filter(Boolean)
+                        .join(" · ")}
                       {t.at ? ` · ${new Date(t.at).toLocaleString("pt-BR")}` : ""}
                     </p>
                   </div>
@@ -188,15 +195,15 @@ export default function AdminPedidoDetailPage() {
                   t.reason === "MANAGER_COMMISSION_HOLD")
               return (
                 <tr key={t.id} className="border-t border-[#E0D9CD]">
-                  <td className="px-5 py-3 font-mono text-xs">
-                    {t.reason}
+                  <td className="px-5 py-3 text-sm">
+                    {walletReasonLabel(t.reason)}
                     {held ? (
-                      <span className="mt-1 block text-[10px] font-sans font-semibold text-red-600">
+                      <span className="mt-1 block text-[10px] font-semibold text-red-600">
                         travado pelo chamado
                       </span>
                     ) : null}
                   </td>
-                  <td className="px-5 py-3">{t.type}</td>
+                  <td className="px-5 py-3">{walletTypeLabel(t.type)}</td>
                   <td className="px-5 py-3 font-semibold tabular-nums">{brl(t.amount)}</td>
                   <td className="px-5 py-3 text-[#8A827A]">
                     {t.created_at ? new Date(t.created_at).toLocaleString("pt-BR") : "—"}
