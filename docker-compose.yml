@@ -57,6 +57,8 @@ services:
       - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET:-}
       - GOOGLE_OAUTH_REDIRECT_URI=${GOOGLE_OAUTH_REDIRECT_URI:-http://localhost:3000/auth/google/callback}
       - HUGGINGFACE_TOKEN=${HUGGINGFACE_TOKEN:-}
+      - NN_APP_ID=${NN_APP_ID:-0}
+      - NN_APP_TOKEN=${NN_APP_TOKEN:-}
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     depends_on:

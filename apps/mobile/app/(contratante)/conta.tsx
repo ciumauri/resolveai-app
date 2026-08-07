@@ -246,7 +246,8 @@ export default function ContaScreen() {
           onPress={() =>
             setAlert({
               title: "Notificações",
-              message: "Preferências de push entram em uma próxima entrega.",
+              message:
+                "Alertas de sistema usam as notificações do celular (Native Notify). Permita o acesso quando o app pedir — demandas e atualizações chegam por push.",
             })
           }
         />

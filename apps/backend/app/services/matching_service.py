@@ -39,9 +39,13 @@ def eligible_prestadores(db: Session, *, city_id, category_id) -> list[User]:
 
 
 def notify_eligible(db: Session, req: ServiceRequest) -> int:
-    """Cria registros de notificação para elegíveis. Retorna contagem."""
+    """Cria registros de notificação para elegíveis e dispara push. Retorna contagem."""
+    from app.models.service_category import ServiceCategory
+    from app.services import push_service
+
     prestadores = eligible_prestadores(db, city_id=req.city_id, category_id=req.category_id)
     count = 0
+    push_emails: list[str] = []
     for p in prestadores:
         existing = db.scalar(
             select(ServiceRequestNotification).where(
@@ -58,7 +62,24 @@ def notify_eligible(db: Session, req: ServiceRequest) -> int:
             )
         )
         count += 1
+        if p.email:
+            push_emails.append(p.email)
+
     db.flush()
+
+    if push_emails and push_service.push_configured():
+        cat = db.get(ServiceCategory, req.category_id) if req.category_id else None
+        try:
+            push_service.notify_prestadores_nova_demanda(
+                emails=push_emails,
+                request_id=str(req.id),
+                category_name=cat.name if cat else None,
+                neighborhood=req.neighborhood,
+            )
+        except Exception:
+            # Matching não deve falhar por push
+            pass
+
     return count
 
 

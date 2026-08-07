@@ -99,6 +99,10 @@ class Settings(BaseSettings):
     # Recebe cópia de pedidos de saque (PIX); vazio = não envia email ao admin
     platform_finance_notification_email: str = ""
 
+    # Native Notify (push mobile — mesmo padrão Alvocoin). Vazio = push desligado.
+    nn_app_id: int = Field(default=0, validation_alias="NN_APP_ID")
+    nn_app_token: str = Field(default="", validation_alias="NN_APP_TOKEN")
+
     # Processamento com IA (Hugging Face ou Pillow local — substitui Gemini)
     huggingface_token: str = ""  # Token em https://huggingface.co/settings/tokens (opcional; sem token usa Pillow)
     ai_processing_enabled: bool = True

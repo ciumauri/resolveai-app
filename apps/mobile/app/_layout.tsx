@@ -12,12 +12,16 @@ import {
   InstrumentSans_600SemiBold,
 } from "@expo-google-fonts/instrument-sans";
 import { AuthProvider } from "@/lib/auth";
+import { registerDeviceForPush } from "@/lib/push";
 import { colors } from "@/lib/theme";
 import { Loader } from "@/components/ui";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
+  // Native Notify — registro do device (guia oficial)
+  registerDeviceForPush();
+
   const [fontsLoaded] = useFonts({
     Archivo_800ExtraBold,
     Archivo_900Black,
