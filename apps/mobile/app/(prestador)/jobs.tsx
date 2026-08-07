@@ -12,12 +12,14 @@ import {
   Subtitle,
   Title,
 } from "@/components/ui";
+import { useSafeBottomPad } from "@/lib/safe-area";
 import { brl, colors, fonts, paymentStatusLabel, paymentStatusTone, quoteStatusLabel } from "@/lib/theme";
 
 type Tab = "agendados" | "orcados" | "concluidos";
 
 /** B11 — Meus jobs · agenda */
 export default function JobsScreen() {
+  const bottomPad = useSafeBottomPad(32);
   const [jobs, setJobs] = useState<Awaited<ReturnType<typeof listMyJobs>>["items"]>([]);
   const [quotes, setQuotes] = useState<Awaited<ReturnType<typeof listMyQuotes>>["items"]>([]);
   const [loading, setLoading] = useState(true);
@@ -76,7 +78,12 @@ export default function JobsScreen() {
         <Chip label="Concluídos" active={tab === "concluidos"} onPress={() => setTab("concluidos")} />
       </View>
 
-      <ScrollView refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingBottom: bottomPad }}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}
+      >
         {tab === "orcados"
           ? orcados.map((q) => (
               <Pressable

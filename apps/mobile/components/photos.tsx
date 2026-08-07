@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Image, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 import { mediaUrl } from "@/lib/api";
@@ -16,17 +16,31 @@ export function PhotoPickerRow({
   label?: string;
 }) {
   const pick = async () => {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) return;
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      quality: 0.7,
-      allowsMultipleSelection: true,
-      selectionLimit: Math.max(1, max - uris.length),
-    });
-    if (res.canceled) return;
-    const next = [...uris, ...res.assets.map((a) => a.uri)].slice(0, max);
-    onChange(next);
+    try {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        Alert.alert(
+          "Permissão necessária",
+          "Libere o acesso às fotos nas configurações do celular para anexar imagens."
+        );
+        return;
+      }
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        quality: 0.7,
+        allowsMultipleSelection: Platform.OS !== "android" || Number(Platform.Version) >= 33,
+        selectionLimit: Math.max(1, max - uris.length),
+        exif: false,
+      });
+      if (res.canceled) return;
+      const next = [...uris, ...res.assets.map((a) => a.uri)].slice(0, max);
+      onChange(next);
+    } catch (e) {
+      Alert.alert(
+        "Não foi possível abrir as fotos",
+        e instanceof Error ? e.message : "Tente novamente."
+      );
+    }
   };
 
   return (

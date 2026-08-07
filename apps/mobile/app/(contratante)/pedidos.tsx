@@ -3,6 +3,7 @@ import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native"
 import { router, useFocusEffect } from "expo-router";
 import { listMyRequests, type ServiceRequest } from "@/lib/api";
 import { EmptyState, Loader, Screen } from "@/components/ui";
+import { useSafeBottomPad } from "@/lib/safe-area";
 import { colors, fonts, requestStatusLabel, urgencyLabel } from "@/lib/theme";
 
 type Tab = "todos" | "andamento" | "concluidos";
@@ -38,6 +39,7 @@ function statusTone(status: string): { bg: string; fg: string; label: string } {
 
 /** A11 — Meus pedidos · histórico (hi-fi) */
 export default function PedidosScreen() {
+  const bottomPad = useSafeBottomPad(32);
   const [items, setItems] = useState<ServiceRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -120,6 +122,9 @@ export default function PedidosScreen() {
       </View>
 
       <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingBottom: bottomPad }}
+        keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

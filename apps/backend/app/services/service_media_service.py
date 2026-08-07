@@ -17,7 +17,16 @@ from app.models.user import User, UserRole
 LOCAL_UPLOAD_ROOT = Path(__file__).resolve().parents[2] / "uploads" / "service_media"
 ALLOWED_KINDS = {k.value for k in ServiceMediaKind}
 MAX_BYTES = 8 * 1024 * 1024
-ALLOWED_CT = {"image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"}
+ALLOWED_CT = {
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+    "image/heic",
+    "image/heif",
+    "application/octet-stream",
+}
 
 
 def list_media(db: Session, request_id: UUID) -> list[ServiceMedia]:
@@ -79,8 +88,19 @@ async def upload_media(
     if existing_count >= 6:
         raise HTTPException(status_code=400, detail="Limite de 6 fotos por tipo")
 
-    content_type = (file.content_type or "image/jpeg").lower()
-    if content_type not in ALLOWED_CT:
+    content_type = (file.content_type or "image/jpeg").lower().split(";")[0].strip()
+    if content_type == "application/octet-stream":
+        # Android às vezes manda octet-stream; inferir pela extensão
+        name = (file.filename or "").lower()
+        if name.endswith(".png"):
+            content_type = "image/png"
+        elif name.endswith(".webp"):
+            content_type = "image/webp"
+        elif name.endswith(".gif"):
+            content_type = "image/gif"
+        else:
+            content_type = "image/jpeg"
+    if content_type not in ALLOWED_CT or content_type == "application/octet-stream":
         raise HTTPException(status_code=400, detail="Envie JPEG, PNG ou WebP")
 
     raw = await file.read()

@@ -1,13 +1,15 @@
 import { Redirect, router } from "expo-router";
-import { Text, View } from "react-native";
+import { Text } from "react-native";
 import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
 import { useAuth } from "@/lib/auth";
 import { BrandMark, Loader, PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
+import { useSafeBottomPad } from "@/lib/safe-area";
 import { colors, fonts } from "@/lib/theme";
 
 /** A1 — Entrada */
 export default function WelcomeScreen() {
   const { user, loading } = useAuth();
+  const bottomPad = useSafeBottomPad(40);
 
   if (loading) return <Loader />;
 
@@ -22,7 +24,7 @@ export default function WelcomeScreen() {
   }
 
   return (
-    <Screen ink style={{ justifyContent: "flex-end", paddingBottom: 48 }}>
+    <Screen ink style={{ justifyContent: "flex-end", paddingBottom: bottomPad }}>
       <Animated.View entering={FadeInDown.duration(500)} style={{ flex: 1, justifyContent: "center" }}>
         <BrandMark light />
         <Title light style={{ fontSize: 38, lineHeight: 42, marginTop: 24, letterSpacing: -1.2 }}>

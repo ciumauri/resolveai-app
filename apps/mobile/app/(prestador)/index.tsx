@@ -13,10 +13,12 @@ import {
   Subtitle,
   Title,
 } from "@/components/ui";
+import { useSafeBottomPad } from "@/lib/safe-area";
 import { brl, colors, fonts, spacing, urgencyLabel } from "@/lib/theme";
 
 /** B3 — Demandas na cidade */
 export default function DemandasFeed() {
+  const bottomPad = useSafeBottomPad(32);
   const [items, setItems] = useState<ServiceRequest[]>([]);
   const [urgency, setUrgency] = useState("");
   const [bairro, setBairro] = useState("");
@@ -78,6 +80,9 @@ export default function DemandasFeed() {
       />
 
       <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingBottom: bottomPad }}
+        keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}
       >
         <Text style={{ fontFamily: fonts.bodySemi, color: colors.muted, marginBottom: 8 }}>

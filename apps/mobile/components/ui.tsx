@@ -1,7 +1,9 @@
 import React from "react";
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,6 +16,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
+import { useSafeBottomPad } from "@/lib/safe-area";
 
 export function Screen({
   children,
@@ -29,25 +32,45 @@ export function Screen({
   ink?: boolean;
 }) {
   const insets = useSafeAreaInsets();
-  const base: ViewStyle = {
-    flex: 1,
-    backgroundColor: ink ? colors.ink : colors.cream,
+  const bottomPad = useSafeBottomPad(padded ? 40 : 24);
+  const bg = ink ? colors.ink : colors.cream;
+  /** Padding do conteúdo — sem `flex:1` (isso trava o scroll no nativo). */
+  const contentPad: ViewStyle = {
     paddingTop: insets.top + (padded ? spacing.md : 0),
-    paddingBottom: padded ? spacing.md : 0,
+    paddingBottom: bottomPad,
     paddingHorizontal: padded ? spacing.lg : 0,
   };
+
   if (scroll) {
-    return (
+    const body = (
       <ScrollView
-        style={{ flex: 1, backgroundColor: ink ? colors.ink : colors.cream }}
-        contentContainerStyle={[base, { flexGrow: 1 }, style]}
+        style={{ flex: 1, backgroundColor: bg }}
+        contentContainerStyle={[contentPad, { flexGrow: 1 }, style]}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        automaticallyAdjustKeyboardInsets={Platform.OS !== "web"}
+        showsVerticalScrollIndicator={false}
+        nestedScrollEnabled
+        bounces
       >
         {children}
       </ScrollView>
     );
+
+    if (Platform.OS === "web") return body;
+
+    return (
+      <KeyboardAvoidingView
+        style={{ flex: 1, backgroundColor: bg }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        enabled
+      >
+        {body}
+      </KeyboardAvoidingView>
+    );
   }
-  return <View style={[base, style]}>{children}</View>;
+
+  return <View style={[{ flex: 1, backgroundColor: bg }, contentPad, style]}>{children}</View>;
 }
 
 export function Title({

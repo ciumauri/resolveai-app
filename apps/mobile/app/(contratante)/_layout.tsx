@@ -2,6 +2,7 @@ import { Tabs } from "expo-router";
 import { Text } from "react-native";
 import { AuthGate } from "@/components/auth-gate";
 import { TabBarIcon } from "@/components/tab-bar-icon";
+import { hiddenTabBar, useAppTabBarStyle } from "@/lib/tab-bar";
 import { colors, fonts } from "@/lib/theme";
 
 function TabLabel({ label, focused }: { label: string; focused: boolean }) {
@@ -21,19 +22,15 @@ function TabLabel({ label, focused }: { label: string; focused: boolean }) {
 const hidden = { href: null as null };
 
 export default function ContratanteLayout() {
+  const tabBarStyle = useAppTabBarStyle();
+
   return (
     <AuthGate allow={["CONTRATANTE"]}>
       <Tabs
         screenOptions={{
           tabBarActiveTintColor: colors.brand,
           tabBarInactiveTintColor: colors.muted,
-          tabBarStyle: {
-            backgroundColor: colors.cream,
-            borderTopColor: colors.border,
-            height: 64,
-            paddingBottom: 8,
-            paddingTop: 6,
-          },
+          tabBarStyle,
           headerStyle: { backgroundColor: colors.cream },
           headerTintColor: colors.ink,
           headerTitleStyle: { fontFamily: fonts.display },
@@ -65,15 +62,47 @@ export default function ContratanteLayout() {
             tabBarLabel: ({ focused }) => <TabLabel label="Conta" focused={focused} />,
           }}
         />
-        <Tabs.Screen name="descrever" options={{ ...hidden, title: "Descrever" }} />
-        <Tabs.Screen name="pedido/[id]/index" options={{ ...hidden, title: "Pedido" }} />
-        <Tabs.Screen name="pedido/[id]/orcamentos" options={{ ...hidden, title: "Orçamentos" }} />
-        <Tabs.Screen name="pedido/[id]/andamento" options={{ ...hidden, title: "Andamento" }} />
-        <Tabs.Screen name="pedido/[id]/recibo" options={{ ...hidden, title: "Recibo" }} />
-        <Tabs.Screen name="pedido/[id]/chamado" options={{ ...hidden, title: "Abrir chamado" }} />
-        <Tabs.Screen name="pedido/[id]/chat" options={{ ...hidden, title: "Chat" }} />
-        <Tabs.Screen name="prestador/[id]" options={{ ...hidden, title: "Prestador" }} />
-        <Tabs.Screen name="checkout/[orderId]" options={{ ...hidden, title: "Checkout" }} />
+        <Tabs.Screen
+          name="descrever"
+          options={{ ...hidden, title: "Descrever", tabBarStyle: hiddenTabBar }}
+        />
+        <Tabs.Screen
+          name="pedido/[id]/index"
+          options={{ ...hidden, title: "Pedido", tabBarStyle: hiddenTabBar }}
+        />
+        <Tabs.Screen
+          name="pedido/[id]/orcamentos"
+          options={{ ...hidden, title: "Orçamentos", tabBarStyle: hiddenTabBar }}
+        />
+        <Tabs.Screen
+          name="pedido/[id]/andamento"
+          options={{ ...hidden, title: "Andamento", tabBarStyle: hiddenTabBar }}
+        />
+        <Tabs.Screen
+          name="pedido/[id]/recibo"
+          options={{ ...hidden, title: "Recibo", tabBarStyle: hiddenTabBar }}
+        />
+        <Tabs.Screen
+          name="pedido/[id]/chamado"
+          options={{ ...hidden, title: "Abrir chamado", tabBarStyle: hiddenTabBar }}
+        />
+        <Tabs.Screen
+          name="pedido/[id]/chat"
+          options={{
+            ...hidden,
+            title: "Chat",
+            headerShown: false,
+            tabBarStyle: hiddenTabBar,
+          }}
+        />
+        <Tabs.Screen
+          name="prestador/[id]"
+          options={{ ...hidden, title: "Prestador", tabBarStyle: hiddenTabBar }}
+        />
+        <Tabs.Screen
+          name="checkout/[orderId]"
+          options={{ ...hidden, title: "Checkout", tabBarStyle: hiddenTabBar }}
+        />
       </Tabs>
     </AuthGate>
   );

@@ -22,10 +22,15 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "package": "app.resolveai.mobile",
+      "usesCleartextTraffic": true,
+      "softwareKeyboardLayoutMode": "resize",
+      "edgeToEdgeEnabled": false,
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION"
+        "ACCESS_FINE_LOCATION",
+        "READ_MEDIA_IMAGES",
+        "READ_EXTERNAL_STORAGE"
       ]
     },
     "web": {
@@ -36,6 +41,13 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
+      "./plugins/withCleartextTraffic",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "A Resolveaí precisa acessar suas fotos para anexar imagens ao serviço."
+        }
+      ],
       [
         "expo-location",
         {

@@ -2,6 +2,7 @@ import { Tabs } from "expo-router";
 import { Text } from "react-native";
 import { AuthGate } from "@/components/auth-gate";
 import { TabBarIcon } from "@/components/tab-bar-icon";
+import { hiddenTabBar, useAppTabBarStyle } from "@/lib/tab-bar";
 import { colors, fonts } from "@/lib/theme";
 
 function TabLabel({ label, focused }: { label: string; focused: boolean }) {
@@ -19,19 +20,15 @@ function TabLabel({ label, focused }: { label: string; focused: boolean }) {
 }
 
 export default function PrestadorLayout() {
+  const tabBarStyle = useAppTabBarStyle();
+
   return (
     <AuthGate allow={["PRESTADOR", "GERENTE", "ADMIN"]}>
       <Tabs
         screenOptions={{
           tabBarActiveTintColor: colors.brand,
           tabBarInactiveTintColor: colors.muted,
-          tabBarStyle: {
-            backgroundColor: colors.cream,
-            borderTopColor: colors.border,
-            height: 64,
-            paddingBottom: 8,
-            paddingTop: 6,
-          },
+          tabBarStyle,
           headerStyle: { backgroundColor: colors.cream },
           headerTintColor: colors.ink,
           headerTitleStyle: { fontFamily: fonts.display },
@@ -71,9 +68,18 @@ export default function PrestadorLayout() {
             tabBarLabel: ({ focused }) => <TabLabel label="Conta" focused={focused} />,
           }}
         />
-        <Tabs.Screen name="orcar/[id]" options={{ href: null, title: "Orçar" }} />
-        <Tabs.Screen name="job/[id]/index" options={{ href: null, title: "Job" }} />
-        <Tabs.Screen name="job/[id]/chat" options={{ href: null, title: "Chat" }} />
+        <Tabs.Screen
+          name="orcar/[id]"
+          options={{ href: null, title: "Orçar", tabBarStyle: hiddenTabBar }}
+        />
+        <Tabs.Screen
+          name="job/[id]/index"
+          options={{ href: null, title: "Job", tabBarStyle: hiddenTabBar }}
+        />
+        <Tabs.Screen
+          name="job/[id]/chat"
+          options={{ href: null, title: "Chat", headerShown: false, tabBarStyle: hiddenTabBar }}
+        />
       </Tabs>
     </AuthGate>
   );

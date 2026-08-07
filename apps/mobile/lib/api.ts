@@ -180,15 +180,24 @@ export async function uploadRequestPhoto(
   kind: "REQUEST" | "BEFORE" | "AFTER" = "REQUEST"
 ) {
   const form = new FormData();
-  const name = uri.split("/").pop()?.split("?")[0] || `photo-${Date.now()}.jpg`;
+  const rawName = uri.split("/").pop()?.split("?")[0] || `photo-${Date.now()}.jpg`;
+  const safeName = /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(rawName)
+    ? rawName.replace(/\.(heic|heif)$/i, ".jpg")
+    : `${rawName.replace(/\.[^.]+$/, "") || "photo"}.jpg`;
 
   if (uri.startsWith("blob:") || uri.startsWith("http")) {
     const blob = await fetch(uri).then((r) => r.blob());
-    form.append("file", blob, name);
+    form.append("file", blob, safeName);
   } else {
-    const match = /\.(\w+)$/.exec(name);
-    const type = match ? `image/${match[1] === "jpg" ? "jpeg" : match[1]}` : "image/jpeg";
-    form.append("file", { uri, name, type } as unknown as Blob);
+    // Android content:// / file:// — tipo fixo JPEG evita rejeição do backend
+    form.append(
+      "file",
+      {
+        uri,
+        name: safeName,
+        type: "image/jpeg",
+      } as unknown as Blob
+    );
   }
 
   const headers: Record<string, string> = {};

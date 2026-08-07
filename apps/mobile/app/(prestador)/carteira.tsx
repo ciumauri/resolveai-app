@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import {
+  KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
@@ -9,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   createWithdrawal,
   getMyWallet,
@@ -17,6 +19,7 @@ import {
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { AlertPopup, Chip, Loader, PrimaryButton } from "@/components/ui";
+import { useSafeBottomPad } from "@/lib/safe-area";
 import { brl, colors, fonts, spacing } from "@/lib/theme";
 
 type Tx = {
@@ -81,6 +84,9 @@ function looksLikePix(type: PixType, key: string) {
 /** B6 — Carteira · saque PIX (hi-fi) */
 export default function CarteiraScreen() {
   const { user, refresh } = useAuth();
+  const insets = useSafeAreaInsets();
+  const sheetPadBottom = useSafeBottomPad(48);
+  const listPadBottom = useSafeBottomPad(40);
   const [available, setAvailable] = useState("0");
   const [pending, setPending] = useState("0");
   const [txs, setTxs] = useState<Tx[]>([]);
@@ -216,7 +222,7 @@ export default function CarteiraScreen() {
       <View
         style={{
           backgroundColor: colors.ink,
-          paddingTop: Platform.OS === "web" ? 24 : 54,
+          paddingTop: insets.top + 16,
           paddingHorizontal: 22,
           paddingBottom: 18,
         }}
@@ -313,7 +319,10 @@ export default function CarteiraScreen() {
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 20, paddingBottom: 40 }}
+        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 20, paddingBottom: listPadBottom }}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        automaticallyAdjustKeyboardInsets={Platform.OS !== "web"}
       >
         <Text
           style={{
@@ -408,207 +417,235 @@ export default function CarteiraScreen() {
 
       {/* Sheet PIX */}
       <Modal visible={pixSheet} transparent animationType="slide" onRequestClose={() => setPixSheet(false)}>
-        <Pressable
-          style={{ flex: 1, backgroundColor: "rgba(22,19,15,0.45)", justifyContent: "flex-end" }}
-          onPress={() => !busy && setPixSheet(false)}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
           <Pressable
-            onPress={(e) => e.stopPropagation()}
-            style={{
-              backgroundColor: colors.cream,
-              borderTopLeftRadius: 20,
-              borderTopRightRadius: 20,
-              padding: 22,
-              paddingBottom: 34,
-              maxHeight: "90%",
-            }}
+            style={{ flex: 1, backgroundColor: "rgba(22,19,15,0.45)", justifyContent: "flex-end" }}
+            onPress={() => !busy && setPixSheet(false)}
           >
-            <Text style={{ fontFamily: fonts.display, fontSize: 22, marginBottom: 6 }}>
-              Chave PIX para saque
-            </Text>
-            <Text
+            <Pressable
+              onPress={(e) => e.stopPropagation()}
               style={{
-                fontFamily: fonts.body,
-                fontSize: 14,
-                color: colors.mutedDark,
-                marginBottom: 16,
-                lineHeight: 20,
+                backgroundColor: colors.cream,
+                borderTopLeftRadius: 20,
+                borderTopRightRadius: 20,
+                maxHeight: "92%",
               }}
             >
-              Sem chave cadastrada na conta, o saque é bloqueado — mesmo com saldo disponível.
-            </Text>
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets={Platform.OS !== "web"}
+                bounces={false}
+                contentContainerStyle={{ padding: 22, paddingBottom: sheetPadBottom }}
+              >
+                <Text style={{ fontFamily: fonts.display, fontSize: 22, marginBottom: 6 }}>
+                  Chave PIX para saque
+                </Text>
+                <Text
+                  style={{
+                    fontFamily: fonts.body,
+                    fontSize: 14,
+                    color: colors.mutedDark,
+                    marginBottom: 16,
+                    lineHeight: 20,
+                  }}
+                >
+                  Sem chave cadastrada na conta, o saque é bloqueado — mesmo com saldo disponível.
+                </Text>
 
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
-              {(["CPF", "PHONE", "EMAIL", "RANDOM"] as const).map((t) => (
-                <Chip
-                  key={t}
-                  label={
-                    t === "PHONE"
-                      ? "Celular"
-                      : t === "EMAIL"
-                        ? "E-mail"
-                        : t === "RANDOM"
-                          ? "Aleatória"
-                          : "CPF"
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+                  {(["CPF", "PHONE", "EMAIL", "RANDOM"] as const).map((t) => (
+                    <Chip
+                      key={t}
+                      label={
+                        t === "PHONE"
+                          ? "Celular"
+                          : t === "EMAIL"
+                            ? "E-mail"
+                            : t === "RANDOM"
+                              ? "Aleatória"
+                              : "CPF"
+                      }
+                      active={pixType === t}
+                      onPress={() => setPixType(t)}
+                    />
+                  ))}
+                </View>
+
+                <Text
+                  style={{
+                    fontFamily: fonts.bodySemi,
+                    fontSize: 11,
+                    letterSpacing: 1.2,
+                    textTransform: "uppercase",
+                    color: colors.muted,
+                    marginBottom: 8,
+                  }}
+                >
+                  Chave
+                </Text>
+                <TextInput
+                  value={pixKey}
+                  onChangeText={setPixKey}
+                  autoCapitalize="none"
+                  placeholder={
+                    pixType === "CPF"
+                      ? "000.000.000-00"
+                      : pixType === "PHONE"
+                        ? "(45) 9 0000-0000"
+                        : pixType === "EMAIL"
+                          ? "voce@email.com"
+                          : "chave aleatória"
                   }
-                  active={pixType === t}
-                  onPress={() => setPixType(t)}
+                  placeholderTextColor={colors.muted}
+                  style={{
+                    backgroundColor: colors.white,
+                    borderWidth: 2,
+                    borderColor: colors.ink,
+                    borderRadius: 14,
+                    paddingHorizontal: 16,
+                    paddingVertical: 14,
+                    fontFamily: fonts.body,
+                    fontSize: 16,
+                    color: colors.ink,
+                    marginBottom: 12,
+                  }}
                 />
-              ))}
-            </View>
 
-            <Text
-              style={{
-                fontFamily: fonts.bodySemi,
-                fontSize: 11,
-                letterSpacing: 1.2,
-                textTransform: "uppercase",
-                color: colors.muted,
-                marginBottom: 8,
-              }}
-            >
-              Chave
-            </Text>
-            <TextInput
-              value={pixKey}
-              onChangeText={setPixKey}
-              autoCapitalize="none"
-              placeholder={
-                pixType === "CPF"
-                  ? "000.000.000-00"
-                  : pixType === "PHONE"
-                    ? "(45) 9 0000-0000"
-                    : pixType === "EMAIL"
-                      ? "voce@email.com"
-                      : "chave aleatória"
-              }
-              placeholderTextColor={colors.muted}
-              style={{
-                backgroundColor: colors.white,
-                borderWidth: 2,
-                borderColor: colors.ink,
-                borderRadius: 14,
-                paddingHorizontal: 16,
-                paddingVertical: 14,
-                fontFamily: fonts.body,
-                fontSize: 16,
-                color: colors.ink,
-                marginBottom: 12,
-              }}
-            />
+                <Text
+                  style={{
+                    fontFamily: fonts.bodySemi,
+                    fontSize: 11,
+                    letterSpacing: 1.2,
+                    textTransform: "uppercase",
+                    color: colors.muted,
+                    marginBottom: 8,
+                  }}
+                >
+                  Titular
+                </Text>
+                <TextInput
+                  value={holder}
+                  onChangeText={setHolder}
+                  placeholder="Nome do titular"
+                  placeholderTextColor={colors.muted}
+                  style={{
+                    backgroundColor: colors.white,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    borderRadius: 14,
+                    paddingHorizontal: 16,
+                    paddingVertical: 14,
+                    fontFamily: fonts.body,
+                    fontSize: 16,
+                    color: colors.ink,
+                    marginBottom: spacing.md,
+                  }}
+                />
 
-            <Text
-              style={{
-                fontFamily: fonts.bodySemi,
-                fontSize: 11,
-                letterSpacing: 1.2,
-                textTransform: "uppercase",
-                color: colors.muted,
-                marginBottom: 8,
-              }}
-            >
-              Titular
-            </Text>
-            <TextInput
-              value={holder}
-              onChangeText={setHolder}
-              placeholder="Nome do titular"
-              placeholderTextColor={colors.muted}
-              style={{
-                backgroundColor: colors.white,
-                borderWidth: 1,
-                borderColor: colors.border,
-                borderRadius: 14,
-                paddingHorizontal: 16,
-                paddingVertical: 14,
-                fontFamily: fonts.body,
-                fontSize: 16,
-                color: colors.ink,
-                marginBottom: spacing.md,
-              }}
-            />
-
-            <PrimaryButton
-              label={busy ? "Salvando…" : "Salvar chave PIX"}
-              onPress={savePix}
-              disabled={busy}
-            />
-            <PrimaryButton
-              label="Cancelar"
-              variant="outline"
-              onPress={() => setPixSheet(false)}
-              disabled={busy}
-            />
+                <PrimaryButton
+                  label={busy ? "Salvando…" : "Salvar chave PIX"}
+                  onPress={savePix}
+                  disabled={busy}
+                />
+                <PrimaryButton
+                  label="Cancelar"
+                  variant="outline"
+                  onPress={() => setPixSheet(false)}
+                  disabled={busy}
+                />
+              </ScrollView>
+            </Pressable>
           </Pressable>
-        </Pressable>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Sheet saque */}
       <Modal visible={sheetOpen} transparent animationType="slide" onRequestClose={() => setSheetOpen(false)}>
-        <Pressable
-          style={{ flex: 1, backgroundColor: "rgba(22,19,15,0.45)", justifyContent: "flex-end" }}
-          onPress={() => !busy && setSheetOpen(false)}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
           <Pressable
-            onPress={(e) => e.stopPropagation()}
-            style={{
-              backgroundColor: colors.cream,
-              borderTopLeftRadius: 20,
-              borderTopRightRadius: 20,
-              padding: 22,
-              paddingBottom: 34,
-            }}
+            style={{ flex: 1, backgroundColor: "rgba(22,19,15,0.45)", justifyContent: "flex-end" }}
+            onPress={() => !busy && setSheetOpen(false)}
           >
-            <Text style={{ fontFamily: fonts.display, fontSize: 22, marginBottom: 6 }}>
-              Sacar via PIX
-            </Text>
-            <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.mutedDark, marginBottom: 16 }}>
-              Chave: {maskPix(user?.payout_pix_key)} · Disponível {brl(available)}
-            </Text>
-            <Text
+            <Pressable
+              onPress={(e) => e.stopPropagation()}
               style={{
-                fontFamily: fonts.bodySemi,
-                fontSize: 11,
-                letterSpacing: 1.2,
-                textTransform: "uppercase",
-                color: colors.muted,
-                marginBottom: 8,
+                backgroundColor: colors.cream,
+                borderTopLeftRadius: 20,
+                borderTopRightRadius: 20,
+                maxHeight: "92%",
               }}
             >
-              Valor do saque
-            </Text>
-            <TextInput
-              value={amount}
-              onChangeText={(t) => setAmount(t.replace(/[^\d.,]/g, ""))}
-              keyboardType={Platform.OS === "web" ? "default" : "decimal-pad"}
-              placeholder="0,00"
-              placeholderTextColor={colors.muted}
-              style={{
-                backgroundColor: colors.white,
-                borderWidth: 1,
-                borderColor: colors.border,
-                borderRadius: 14,
-                paddingHorizontal: 16,
-                paddingVertical: 14,
-                fontFamily: fonts.display,
-                fontSize: 22,
-                color: colors.ink,
-                marginBottom: spacing.md,
-              }}
-            />
-            <PrimaryButton
-              label={busy ? "Enviando…" : "Confirmar saque"}
-              onPress={confirmWithdraw}
-              disabled={busy}
-            />
-            <PrimaryButton
-              label="Cancelar"
-              variant="outline"
-              onPress={() => setSheetOpen(false)}
-              disabled={busy}
-            />
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets={Platform.OS !== "web"}
+                bounces={false}
+                contentContainerStyle={{ padding: 22, paddingBottom: sheetPadBottom }}
+              >
+                <Text style={{ fontFamily: fonts.display, fontSize: 22, marginBottom: 6 }}>
+                  Sacar via PIX
+                </Text>
+                <Text
+                  style={{
+                    fontFamily: fonts.body,
+                    fontSize: 14,
+                    color: colors.mutedDark,
+                    marginBottom: 16,
+                  }}
+                >
+                  Chave: {maskPix(user?.payout_pix_key)} · Disponível {brl(available)}
+                </Text>
+                <Text
+                  style={{
+                    fontFamily: fonts.bodySemi,
+                    fontSize: 11,
+                    letterSpacing: 1.2,
+                    textTransform: "uppercase",
+                    color: colors.muted,
+                    marginBottom: 8,
+                  }}
+                >
+                  Valor do saque
+                </Text>
+                <TextInput
+                  value={amount}
+                  onChangeText={(t) => setAmount(t.replace(/[^\d.,]/g, ""))}
+                  keyboardType={Platform.OS === "web" ? "default" : "decimal-pad"}
+                  placeholder="0,00"
+                  placeholderTextColor={colors.muted}
+                  style={{
+                    backgroundColor: colors.white,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    borderRadius: 14,
+                    paddingHorizontal: 16,
+                    paddingVertical: 14,
+                    fontFamily: fonts.display,
+                    fontSize: 22,
+                    color: colors.ink,
+                    marginBottom: spacing.md,
+                  }}
+                />
+                <PrimaryButton
+                  label={busy ? "Enviando…" : "Confirmar saque"}
+                  onPress={confirmWithdraw}
+                  disabled={busy}
+                />
+                <PrimaryButton
+                  label="Cancelar"
+                  variant="outline"
+                  onPress={() => setSheetOpen(false)}
+                  disabled={busy}
+                />
+              </ScrollView>
+            </Pressable>
           </Pressable>
-        </Pressable>
+        </KeyboardAvoidingView>
       </Modal>
 
       <AlertPopup

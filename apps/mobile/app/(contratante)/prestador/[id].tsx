@@ -5,6 +5,7 @@ import { acceptQuote, getPrestadorProfile } from "@/lib/api";
 import { Loader, Screen } from "@/components/ui";
 import { initialsFromName, shortDisplayName } from "@/lib/names";
 import { brl, colors, fonts, spacing } from "@/lib/theme";
+import { useSafeBottomPad } from "@/lib/safe-area";
 
 /** A6 — Perfil do prestador (hi-fi) */
 export default function PrestadorProfileScreen() {
@@ -19,6 +20,7 @@ export default function PrestadorProfileScreen() {
     null
   );
   const [busy, setBusy] = useState(false);
+  const footerPad = useSafeBottomPad(14);
 
   useEffect(() => {
     getPrestadorProfile(id)
@@ -53,7 +55,7 @@ export default function PrestadorProfileScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
-      <Screen scroll padded={false} style={{ paddingBottom: 120 }}>
+      <Screen scroll padded={false} style={{ paddingBottom: 120 + footerPad }}>
         <View style={{ backgroundColor: colors.ink, paddingHorizontal: 22, paddingBottom: 28, paddingTop: 8 }}>
           <Pressable onPress={() => router.back()} style={{ marginBottom: 20 }}>
             <Text style={{ color: colors.cream, fontSize: 22 }}>←</Text>
@@ -167,7 +169,8 @@ export default function PrestadorProfileScreen() {
           borderTopWidth: 1,
           borderTopColor: colors.border,
           paddingHorizontal: 22,
-          paddingVertical: 14,
+          paddingTop: 14,
+          paddingBottom: footerPad,
           flexDirection: "row",
           alignItems: "center",
           gap: 14,

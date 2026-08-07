@@ -1,8 +1,10 @@
 import { useCallback, useState } from "react";
 import {
   Alert,
+  KeyboardAvoidingView,
   Linking,
   Modal,
+  Platform,
   Pressable,
   Share,
   Text,
@@ -10,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { router, useFocusEffect } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/lib/auth";
 import {
   getMyInvite,
@@ -25,11 +28,14 @@ import {
 } from "@/lib/prestador-profile";
 import { Screen } from "@/components/ui";
 import { initialsFromName, shortDisplayName } from "@/lib/names";
+import { useSafeBottomPad } from "@/lib/safe-area";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 /** B13 — Meu perfil (só prestador / gerente logado) */
 export default function PrestadorConta() {
   const { user, logout, refresh } = useAuth();
+  const insets = useSafeAreaInsets();
+  const modalPad = useSafeBottomPad(24);
   const [invite, setInvite] = useState<{
     code: string;
     message: string;
@@ -260,55 +266,78 @@ export default function PrestadorConta() {
       </Pressable>
 
       <Modal visible={editBio} transparent animationType="fade">
-        <Pressable
-          style={{ flex: 1, backgroundColor: "rgba(22,19,15,0.45)", justifyContent: "center", padding: 22 }}
-          onPress={() => setEditBio(false)}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
           <Pressable
-            onPress={(e) => e.stopPropagation()}
-            style={{ backgroundColor: colors.cream, borderRadius: 16, padding: 18 }}
+            style={{
+              flex: 1,
+              backgroundColor: "rgba(22,19,15,0.45)",
+              justifyContent: "flex-end",
+              paddingHorizontal: 16,
+              paddingBottom: modalPad,
+              paddingTop: insets.top + 16,
+            }}
+            onPress={() => setEditBio(false)}
           >
-            <Text style={{ fontFamily: fonts.display, fontSize: 20, marginBottom: 12 }}>
-              Sobre o seu trabalho
-            </Text>
-            <TextInput
-              value={bioDraft}
-              onChangeText={setBioDraft}
-              multiline
-              placeholder="Ex.: Hidráulica residencial há 12 anos em Foz…"
-              placeholderTextColor={colors.muted}
-              style={{
-                minHeight: 110,
-                backgroundColor: colors.white,
-                borderWidth: 1,
-                borderColor: colors.border,
-                borderRadius: 12,
-                padding: 12,
-                fontFamily: fonts.body,
-                fontSize: 14,
-                color: colors.ink,
-                textAlignVertical: "top",
-                marginBottom: 12,
-              }}
-            />
             <Pressable
-              onPress={async () => {
-                const next = bioDraft.trim();
-                setBio(next);
-                await savePrestadorLocalProfile({ bio: next });
-                setEditBio(false);
-              }}
+              onPress={(e) => e.stopPropagation()}
               style={{
-                backgroundColor: colors.brand,
-                borderRadius: 12,
-                paddingVertical: 14,
-                alignItems: "center",
+                backgroundColor: colors.cream,
+                borderRadius: 16,
+                padding: 18,
+                maxHeight: "85%",
               }}
             >
-              <Text style={{ fontFamily: fonts.bodySemi, color: colors.white }}>Salvar</Text>
+              <Text style={{ fontFamily: fonts.display, fontSize: 20, marginBottom: 12 }}>
+                Sobre o seu trabalho
+              </Text>
+              <TextInput
+                value={bioDraft}
+                onChangeText={setBioDraft}
+                multiline
+                placeholder="Ex.: Hidráulica residencial há 12 anos em Foz…"
+                placeholderTextColor={colors.muted}
+                style={{
+                  minHeight: 110,
+                  backgroundColor: colors.white,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  borderRadius: 12,
+                  padding: 12,
+                  fontFamily: fonts.body,
+                  fontSize: 14,
+                  color: colors.ink,
+                  textAlignVertical: "top",
+                  marginBottom: 12,
+                }}
+              />
+              <Pressable
+                onPress={async () => {
+                  const next = bioDraft.trim();
+                  setBio(next);
+                  await savePrestadorLocalProfile({ bio: next });
+                  setEditBio(false);
+                }}
+                style={{
+                  backgroundColor: colors.brand,
+                  borderRadius: 12,
+                  paddingVertical: 14,
+                  alignItems: "center",
+                }}
+              >
+                <Text style={{ fontFamily: fonts.bodySemi, color: colors.white }}>Salvar</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => setEditBio(false)}
+                style={{ paddingVertical: 14, alignItems: "center", marginTop: 4 }}
+              >
+                <Text style={{ fontFamily: fonts.bodySemi, color: colors.mutedDark }}>Cancelar</Text>
+              </Pressable>
             </Pressable>
           </Pressable>
-        </Pressable>
+        </KeyboardAvoidingView>
       </Modal>
     </Screen>
   );
