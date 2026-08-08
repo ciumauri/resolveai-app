@@ -26,6 +26,18 @@ Variáveis:
 
 No login o app chama `registerNNPushToken` + `registerIndieID(email)`. Ao publicar um pedido, o matching envia push indie para os prestadores elegíveis.
 
+### APK menor (release)
+
+O APK “gordo” (~110 MB) inclui libs **x86/x86_64** (emulador). Em release usamos só ARM + minify:
+
+```bash
+npm run build:android:release        # APKs arm64 + armeabi-v7a separados
+npm run build:android:release:arm64  # só arm64 (celulares modernos, menor)
+npm run build:android:bundle         # AAB p/ Play Store (Play entrega só a ABI do aparelho)
+```
+
+Saída típica: `android/app/build/outputs/apk/release/app-arm64-v8a-release.apk`
+
 ## Mapa de telas (status)
 
 | Código | Rota | Status |

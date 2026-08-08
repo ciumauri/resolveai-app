@@ -3,7 +3,7 @@ import { Alert, Text, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { getServiceRequest, listQuotes, type ServiceRequest } from "@/lib/api";
 import { PhotoGallery } from "@/components/photos";
-import { Loader, PrimaryButton, Screen, StatusPill } from "@/components/ui";
+import { BackHeader, Loader, PrimaryButton, Screen, StatusPill } from "@/components/ui";
 import { colors, fonts, spacing, urgencyLabel } from "@/lib/theme";
 
 /** A4 — Pedido no ar (hi-fi) */
@@ -34,6 +34,7 @@ export default function PedidoPublicadoScreen() {
 
   return (
     <Screen scroll>
+      <BackHeader onBack={() => (router.canGoBack() ? router.back() : router.replace("/(contratante)/pedidos"))} />
       <View style={{ alignItems: "center", paddingVertical: spacing.lg, marginBottom: spacing.sm }}>
         <View
           style={{

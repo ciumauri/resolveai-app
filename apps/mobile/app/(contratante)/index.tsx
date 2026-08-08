@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { useCallback, useRef, useState } from "react";
+import { Modal, Pressable, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useAuth } from "@/lib/auth";
 import {
@@ -10,8 +10,10 @@ import {
   type City,
   type ServiceRequest,
 } from "@/lib/api";
+import { matchCityId, resolveServiceAddress } from "@/components/radius-map-shared";
 import { Loader, Screen } from "@/components/ui";
 import { initialsFromName } from "@/lib/names";
+import { useSafeBottomPad } from "@/lib/safe-area";
 import { colors, fonts, requestStatusLabel, spacing } from "@/lib/theme";
 
 const CAT_ICON: Record<string, string> = {
@@ -35,31 +37,69 @@ export default function ContratanteHome() {
   const [cityId, setCityId] = useState("");
   const [ongoing, setOngoing] = useState<ServiceRequest | null>(null);
   const [loading, setLoading] = useState(true);
-
-  const load = async () => {
-    const [cats, cts, mine] = await Promise.all([
-      listCategories(),
-      listCities(),
-      listMyRequests().catch(() => [] as ServiceRequest[]),
-    ]);
-    setCategories(cats.filter((c) => c.active !== false));
-    setCities(cts);
-    const nextCity = cityId || cts[0]?.id || "";
-    if (!cityId && cts[0]) setCityId(cts[0].id);
-    const open = mine.find((r) =>
-      ["OPEN", "QUOTED", "AWAITING_PAYMENT", "IN_PROGRESS", "PAID"].includes(r.status)
-    );
-    setOngoing(open || null);
-    return nextCity;
-  };
+  const [citySheetOpen, setCitySheetOpen] = useState(false);
+  const cityManualRef = useRef(false);
+  const cityDetectedRef = useRef(false);
+  const cityIdRef = useRef("");
+  cityIdRef.current = cityId;
+  const sheetPadBottom = useSafeBottomPad(24);
 
   useFocusEffect(
     useCallback(() => {
-      setLoading(true);
-      load()
-        .catch(() => {})
-        .finally(() => setLoading(false));
-    }, [])
+      let cancelled = false;
+      (async () => {
+        const firstPaint = !cityIdRef.current;
+        if (firstPaint) setLoading(true);
+        try {
+          const [cats, cts, mine] = await Promise.all([
+            listCategories(),
+            listCities(),
+            listMyRequests().catch(() => [] as ServiceRequest[]),
+          ]);
+          if (cancelled) return;
+          setCategories(cats.filter((c) => c.active !== false));
+          setCities(cts);
+          const open = mine.find((r) =>
+            ["OPEN", "QUOTED", "AWAITING_PAYMENT", "IN_PROGRESS", "PAID"].includes(r.status)
+          );
+          setOngoing(open || null);
+
+          if (!cityIdRef.current) {
+            const fromProfile =
+              user?.city_id && cts.some((c) => c.id === user.city_id) ? user.city_id : null;
+            const provisional = fromProfile || cts[0]?.id || "";
+            if (provisional) {
+              cityIdRef.current = provisional;
+              setCityId(provisional);
+            }
+          }
+
+          setLoading(false);
+
+          if (!cityManualRef.current && !cityDetectedRef.current) {
+            try {
+              const loc = await resolveServiceAddress();
+              if (cancelled || cityManualRef.current) return;
+              const matched = matchCityId(cts, loc.cityName);
+              if (matched) {
+                cityIdRef.current = matched;
+                setCityId(matched);
+              }
+            } catch {
+              /* mantém cidade provisória */
+            } finally {
+              if (!cancelled) cityDetectedRef.current = true;
+            }
+          }
+        } catch {
+          if (!cancelled) setLoading(false);
+        }
+      })();
+      return () => {
+        cancelled = true;
+        setLoading(false);
+      };
+    }, [user?.city_id])
   );
 
   if (loading) return <Loader />;
@@ -79,10 +119,8 @@ export default function ContratanteHome() {
       >
         <Pressable
           onPress={() => {
-            if (cities.length < 2) return;
-            const idx = cities.findIndex((c) => c.id === cityId);
-            const next = cities[(idx + 1) % cities.length];
-            if (next) setCityId(next.id);
+            if (cities.length === 0) return;
+            setCitySheetOpen(true);
           }}
         >
           <Text
@@ -97,7 +135,7 @@ export default function ContratanteHome() {
             Cidade
           </Text>
           <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink, marginTop: 2 }}>
-            {city?.name || "Foz do Iguaçu"} {cities.length > 1 ? "▾" : ""}
+            {city?.name || "Foz do Iguaçu"} {cities.length > 0 ? "▾" : ""}
           </Text>
         </Pressable>
         <Pressable
@@ -218,6 +256,92 @@ export default function ContratanteHome() {
           Sem categorias — cadastre no painel admin.
         </Text>
       ) : null}
+
+      <Modal
+        visible={citySheetOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setCitySheetOpen(false)}
+      >
+        <Pressable
+          style={{ flex: 1, backgroundColor: "rgba(22,19,15,0.45)", justifyContent: "flex-end" }}
+          onPress={() => setCitySheetOpen(false)}
+        >
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: colors.cream,
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+              paddingTop: 20,
+              paddingHorizontal: 22,
+              paddingBottom: sheetPadBottom,
+              maxHeight: "70%",
+            }}
+          >
+            <Text style={{ fontFamily: fonts.display, fontSize: 22, color: colors.ink, marginBottom: 6 }}>
+              Escolher cidade
+            </Text>
+            <Text
+              style={{
+                fontFamily: fonts.body,
+                fontSize: 14,
+                color: colors.mutedDark,
+                marginBottom: 16,
+                lineHeight: 20,
+              }}
+            >
+              Mostramos categorias e prestadores da cidade selecionada.
+            </Text>
+            {cities.map((c) => {
+              const active = c.id === (cityId || city?.id);
+              return (
+                <Pressable
+                  key={c.id}
+                  onPress={() => {
+                    cityManualRef.current = true;
+                    cityIdRef.current = c.id;
+                    setCityId(c.id);
+                    setCitySheetOpen(false);
+                  }}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    backgroundColor: active ? colors.ink : colors.white,
+                    borderWidth: 1.5,
+                    borderColor: active ? colors.ink : colors.border,
+                    borderRadius: 14,
+                    paddingHorizontal: 16,
+                    paddingVertical: 14,
+                    marginBottom: 10,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: fonts.display,
+                      fontSize: 16,
+                      color: active ? colors.cream : colors.ink,
+                    }}
+                  >
+                    {c.name}
+                  </Text>
+                  {active ? (
+                    <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.brand }}>
+                      Atual
+                    </Text>
+                  ) : null}
+                </Pressable>
+              );
+            })}
+            {cities.length === 0 ? (
+              <Text style={{ fontFamily: fonts.body, color: colors.muted, marginBottom: 8 }}>
+                Nenhuma cidade ativa no momento.
+              </Text>
+            ) : null}
+          </Pressable>
+        </Pressable>
+      </Modal>
     </Screen>
   );
 }

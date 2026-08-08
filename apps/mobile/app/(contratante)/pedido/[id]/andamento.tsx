@@ -10,6 +10,7 @@ import {
   type ServiceRequest,
 } from "@/lib/api";
 import { AlertPopup, Loader, PrimaryButton, Screen, StatusPill } from "@/components/ui";
+import { longDateTimeLabel } from "@/lib/datetime";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 /** A8 — Em andamento (hi-fi) */
@@ -107,9 +108,18 @@ export default function AndamentoScreen() {
           marginBottom: spacing.md,
         }}
       >
-        <Text style={{ fontFamily: fonts.displayBlack, fontSize: 26, color: colors.ink }}>
-          Pedido #{short}
-        </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <Pressable
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/(contratante)/pedidos"))}
+            hitSlop={12}
+            accessibilityLabel="Voltar"
+          >
+            <Text style={{ fontSize: 22, color: colors.ink }}>←</Text>
+          </Pressable>
+          <Text style={{ fontFamily: fonts.displayBlack, fontSize: 26, color: colors.ink }}>
+            Pedido #{short}
+          </Text>
+        </View>
         {paid ? <StatusPill label="Pago" tone="ok" /> : null}
       </View>
 
@@ -154,6 +164,42 @@ export default function AndamentoScreen() {
           <Text style={{ fontSize: 20 }}>💬</Text>
         </Pressable>
       </View>
+
+      {paid && !done ? (
+        <View
+          style={{
+            backgroundColor: colors.white,
+            borderWidth: 1,
+            borderColor: colors.border,
+            borderRadius: 16,
+            padding: 14,
+            marginBottom: spacing.md,
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: fonts.bodySemi,
+              fontSize: 11,
+              letterSpacing: 1.2,
+              textTransform: "uppercase",
+              color: colors.muted,
+            }}
+          >
+            Agendamento
+          </Text>
+          <Text
+            style={{
+              fontFamily: fonts.display,
+              fontSize: 16,
+              color: order?.scheduled_at ? colors.ink : colors.muted,
+              marginTop: 4,
+            }}
+          >
+            {longDateTimeLabel(order?.scheduled_at) ||
+              "A combinar com o prestador pelo chat"}
+          </Text>
+        </View>
+      ) : null}
 
       <View
         style={{

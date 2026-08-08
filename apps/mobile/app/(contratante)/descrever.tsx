@@ -14,6 +14,7 @@ import { matchCityId, resolveServiceAddress } from "@/components/radius-map-shar
 import { PhotoPickerRow } from "@/components/photos";
 import {
   AlertPopup,
+  BackHeader,
   Chip,
   EmptyState,
   Field,
@@ -173,9 +174,9 @@ export default function DescreverScreen() {
 
   return (
     <Screen scroll>
+      <BackHeader overline="Etapa 2 de 3" title={catName} />
       <ProgressSteps step={2} total={3} />
-      <Title>{catName}</Title>
-      <Subtitle>Etapa 2 de 3 — descreva o problema com clareza.</Subtitle>
+      <Subtitle>Descreva o problema com clareza.</Subtitle>
 
       <Label>Categoria</Label>
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>

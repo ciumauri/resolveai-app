@@ -29,10 +29,7 @@ export default function PrestadorLayout() {
           tabBarActiveTintColor: colors.brand,
           tabBarInactiveTintColor: colors.muted,
           tabBarStyle,
-          headerStyle: { backgroundColor: colors.cream },
-          headerTintColor: colors.ink,
-          headerTitleStyle: { fontFamily: fonts.display },
-          headerShadowVisible: false,
+          headerShown: false,
         }}
       >
         <Tabs.Screen

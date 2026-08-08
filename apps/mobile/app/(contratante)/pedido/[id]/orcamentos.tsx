@@ -9,6 +9,7 @@ import {
 } from "@/lib/api";
 import {
   AlertPopup,
+  BackHeader,
   EmptyState,
   Loader,
   PrimaryButton,
@@ -69,6 +70,7 @@ export default function OrcamentosScreen() {
 
   return (
     <Screen scroll>
+      <BackHeader />
       <Text
         style={{
           fontFamily: fonts.displayBlack,

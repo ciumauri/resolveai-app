@@ -14,6 +14,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from "react-native";
+import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 import { useSafeBottomPad } from "@/lib/safe-area";
@@ -105,6 +106,61 @@ export function Subtitle({
 
 export function Label({ children }: { children: React.ReactNode }) {
   return <Text style={styles.label}>{children}</Text>;
+}
+
+/** Cabeçalho com seta de voltar dentro do conteúdo (design não usa header nativo). */
+export function BackHeader({
+  title,
+  overline,
+  onBack,
+  light,
+  right,
+  style,
+}: {
+  title?: string;
+  overline?: string;
+  onBack?: () => void;
+  light?: boolean;
+  right?: React.ReactNode;
+  style?: ViewStyle;
+}) {
+  const color = light ? colors.cream : colors.ink;
+  const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace("/")));
+  return (
+    <View
+      style={[
+        { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: spacing.md },
+        style,
+      ]}
+    >
+      <Pressable onPress={goBack} hitSlop={12} accessibilityLabel="Voltar">
+        <Text style={{ fontSize: 22, color }}>←</Text>
+      </Pressable>
+      {title || overline ? (
+        <View style={{ flex: 1 }}>
+          {overline ? (
+            <Text
+              style={{
+                fontFamily: fonts.bodySemi,
+                fontSize: 11,
+                letterSpacing: 1.2,
+                textTransform: "uppercase",
+                color: colors.muted,
+              }}
+            >
+              {overline}
+            </Text>
+          ) : null}
+          {title ? (
+            <Text style={{ fontFamily: fonts.display, fontSize: 19, color }}>{title}</Text>
+          ) : null}
+        </View>
+      ) : (
+        <View style={{ flex: 1 }} />
+      )}
+      {right ?? null}
+    </View>
+  );
 }
 
 export function BrandMark({ light }: { light?: boolean }) {

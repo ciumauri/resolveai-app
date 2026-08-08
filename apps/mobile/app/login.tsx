@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/lib/auth";
+import { friendlyErrorMessage } from "@/lib/errors";
 import { AlertPopup, Field, PrimaryButton, Screen } from "@/components/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
@@ -34,8 +35,10 @@ export default function LoginScreen() {
         router.replace("/");
       }
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Falha no login";
-      setAlert({ title: "Não foi possível entrar", message: msg });
+      setAlert({
+        title: "Não foi possível entrar",
+        message: friendlyErrorMessage(e, "Não foi possível entrar. Tente de novo."),
+      });
     } finally {
       setBusy(false);
     }

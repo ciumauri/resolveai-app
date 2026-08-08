@@ -7,6 +7,7 @@ import { isQuoteBlockedByVerification } from "@/lib/onboarding";
 import { PhotoGallery } from "@/components/photos";
 import {
   AlertPopup,
+  BackHeader,
   Card,
   Chip,
   Field,
@@ -96,10 +97,9 @@ export default function OrcarScreen() {
 
   return (
     <Screen scroll>
-      <Title>Orçar</Title>
-      <Subtitle>
-        {req.title || req.category_name} · {req.city_name}
-      </Subtitle>
+      <BackHeader title={`Demanda #${id.replace(/-/g, "").slice(0, 4).toUpperCase()}`} />
+      <Title>{req.title || req.category_name}</Title>
+      <Subtitle>{req.city_name}</Subtitle>
 
       {blocked ? (
         <Card style={{ borderColor: colors.brand, borderWidth: 1.5, backgroundColor: "#FFEDE4" }}>

@@ -5,6 +5,7 @@ import { submitVerification, updatePayout } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import {
   AlertPopup,
+  BackHeader,
   Card,
   Chip,
   Field,
@@ -128,6 +129,7 @@ export default function OnboardingPix() {
 
   return (
     <Screen scroll>
+      <BackHeader />
       <ProgressSteps step={4} total={4} />
       <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted, letterSpacing: 1.2 }}>
         CADASTRO · 4 DE 4

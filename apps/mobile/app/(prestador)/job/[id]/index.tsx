@@ -5,12 +5,14 @@ import {
   getOrderForRequest,
   getServiceRequest,
   providerMarkComplete,
+  scheduleOrder,
   uploadRequestPhoto,
   type ServiceOrder,
   type ServiceRequest,
 } from "@/lib/api";
 import {
   AlertPopup,
+  BackHeader,
   Card,
   Loader,
   PrimaryButton,
@@ -21,6 +23,9 @@ import {
 } from "@/components/ui";
 import { PhotoGallery, PhotoPickerRow } from "@/components/photos";
 import { ReviewForm } from "@/components/review-form";
+import { ScheduleSheet } from "@/components/schedule-sheet";
+import { longDateTimeLabel } from "@/lib/datetime";
+import { friendlyErrorMessage } from "@/lib/errors";
 import { brl, colors, fonts, paymentStatusLabel, paymentStatusTone, requestStatusLabel, spacing } from "@/lib/theme";
 
 /** B5 — Job em execução */
@@ -31,6 +36,8 @@ export default function JobDetailScreen() {
   const [busy, setBusy] = useState(false);
   const [beforeLocal, setBeforeLocal] = useState<string[]>([]);
   const [afterLocal, setAfterLocal] = useState<string[]>([]);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [scheduling, setScheduling] = useState(false);
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
 
   const reload = async () => {
@@ -54,6 +61,29 @@ export default function JobDetailScreen() {
   const awaitingClient = paid && req.status === "IN_PROGRESS";
   const done = req.status === "DONE";
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(req.address_text)}`;
+
+  const saveSchedule = async (isoDate: string | null) => {
+    if (!order) return;
+    setScheduling(true);
+    try {
+      const updated = await scheduleOrder(order.id, isoDate);
+      setOrder(updated);
+      setScheduleOpen(false);
+      setAlert({
+        title: isoDate ? "Horário combinado" : "Agendamento removido",
+        message: isoDate
+          ? `Você marcou para ${longDateTimeLabel(isoDate)}. O cliente vê isso no pedido.`
+          : "O job voltou a ficar sem data definida.",
+      });
+    } catch (e) {
+      setAlert({
+        title: "Não foi possível agendar",
+        message: friendlyErrorMessage(e),
+      });
+    } finally {
+      setScheduling(false);
+    }
+  };
 
   const onMarkDone = async () => {
     setBusy(true);
@@ -86,6 +116,7 @@ export default function JobDetailScreen() {
 
   return (
     <Screen scroll>
+      <BackHeader onBack={() => (router.canGoBack() ? router.back() : router.replace("/(prestador)/jobs"))} />
       <Title>{req.title || req.category_name || "Job"}</Title>
       <Subtitle>
         {req.city_name} · {requestStatusLabel(req.status)}
@@ -124,6 +155,40 @@ export default function JobDetailScreen() {
           <Text style={{ fontFamily: fonts.body, marginTop: 8 }}>
             Aguardando pagamento do contratante.
           </Text>
+        </Card>
+      ) : null}
+
+      {paid && !done ? (
+        <Card>
+          <Text style={{ fontFamily: fonts.bodySemi, color: colors.muted }}>Agendamento</Text>
+          <Text
+            style={{
+              fontFamily: fonts.display,
+              fontSize: 17,
+              color: order?.scheduled_at ? colors.ink : colors.muted,
+              marginTop: 6,
+            }}
+          >
+            {longDateTimeLabel(order?.scheduled_at) || "Sem data combinada"}
+          </Text>
+          <Text
+            style={{
+              fontFamily: fonts.body,
+              fontSize: 13,
+              color: colors.mutedDark,
+              marginTop: 4,
+              marginBottom: 12,
+              lineHeight: 19,
+            }}
+          >
+            Combine com o cliente pelo chat e registre aqui a data e a hora.
+          </Text>
+          <PrimaryButton
+            label={order?.scheduled_at ? "Alterar horário" : "Agendar horário"}
+            variant="ink"
+            onPress={() => setScheduleOpen(true)}
+            disabled={scheduling}
+          />
         </Card>
       ) : null}
 
@@ -213,6 +278,15 @@ export default function JobDetailScreen() {
           subtitle="Sua nota ajuda outros prestadores da rede."
         />
       ) : null}
+
+      <ScheduleSheet
+        visible={scheduleOpen}
+        initial={order?.scheduled_at}
+        busy={scheduling}
+        onClose={() => setScheduleOpen(false)}
+        onConfirm={(iso) => saveSchedule(iso)}
+        onClear={() => saveSchedule(null)}
+      />
 
       <AlertPopup
         visible={!!alert}

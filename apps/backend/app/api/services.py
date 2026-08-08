@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from urllib.parse import quote
 from uuid import UUID
@@ -45,6 +46,12 @@ router = APIRouter(prefix="/api", tags=["services"])
 class OpenDisputeIn(BaseModel):
     reason: str = Field(..., min_length=3, max_length=120)
     client_message: str | None = Field(None, max_length=2000)
+
+
+class ScheduleOrderIn(BaseModel):
+    scheduled_at: datetime | None = Field(
+        ..., description="Data e hora combinadas; null remove o agendamento"
+    )
 
 
 def _quotes_count(db: Session, request_id) -> int:
@@ -350,6 +357,39 @@ def get_order(
     ):
         raise HTTPException(status_code=403, detail="Sem acesso")
     return ServiceOrderOut.model_validate(order)
+
+
+@router.post("/service-orders/{order_id}/schedule", response_model=ServiceOrderOut)
+def schedule_order(
+    order_id: UUID,
+    payload: ScheduleOrderIn,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Combina (ou remove) a data e hora de execução do job pago."""
+    order = marketplace_service.get_order(db, order_id)
+    if current_user.role != UserRole.ADMIN and current_user.id not in (
+        order.contratante_id,
+        order.prestador_id,
+    ):
+        raise HTTPException(status_code=403, detail="Sem acesso")
+    if order.payment_status != ServiceOrderPaymentStatus.PAID.value:
+        raise HTTPException(
+            status_code=400,
+            detail="O pedido precisa estar pago para combinar data e hora.",
+        )
+
+    when = payload.scheduled_at
+    if when is not None:
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=timezone.utc)
+        if when < datetime.now(timezone.utc) - timedelta(minutes=5):
+            raise HTTPException(status_code=400, detail="Escolha uma data e hora futuras.")
+
+    order.scheduled_at = when
+    db.commit()
+    db.refresh(order)
+    return OrderOut.model_validate(order)
 
 
 @router.post("/service-orders/{order_id}/pay-manual", response_model=ServiceOrderOut)
@@ -695,6 +735,7 @@ def my_service_orders(
 
                 cat = db.get(ServiceCategory, req.category_id)
                 title = cat.name if cat else None
+        contratante = db.get(User, o.contratante_id) if o.contratante_id else None
         items.append(
             {
                 "id": str(o.id),
@@ -706,6 +747,12 @@ def my_service_orders(
                 "status": req.status if req else None,
                 "address_text": req.address_text if req else None,
                 "neighborhood": req.neighborhood if req else None,
+                "urgency": req.urgency if req else None,
+                "contratante_name": (contratante.full_name if contratante else None),
+                "requested_at": req.created_at.isoformat() if req and req.created_at else None,
+                "created_at": o.created_at.isoformat() if o.created_at else None,
+                "paid_at": o.paid_at.isoformat() if o.paid_at else None,
+                "scheduled_at": o.scheduled_at.isoformat() if o.scheduled_at else None,
             }
         )
     return {"items": items}

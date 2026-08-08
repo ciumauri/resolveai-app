@@ -28,6 +28,7 @@ class ServiceOrderOut(BaseModel):
     psp_provider: str | None = None
     created_at: datetime
     paid_at: datetime | None = None
+    scheduled_at: datetime | None = None
 
 
 class FeePreviewOut(BaseModel):

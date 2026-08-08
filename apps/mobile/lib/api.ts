@@ -1,4 +1,5 @@
 import Constants from "expo-constants";
+import { friendlyErrorMessage, httpErrorMessage } from "./errors";
 
 const hostUri =
   Constants.expoConfig?.hostUri ||
@@ -89,6 +90,8 @@ export type ServiceOrder = {
   payment_status: string;
   prestador_id?: string;
   contratante_id?: string;
+  scheduled_at?: string | null;
+  paid_at?: string | null;
 };
 
 let accessToken: string | null = null;
@@ -108,17 +111,27 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   };
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
-  const res = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
+  } catch (e) {
+    throw new Error(friendlyErrorMessage(e));
+  }
+
   if (!res.ok) {
-    let detail = "Erro na API";
+    let detail: string | undefined;
     try {
       const body = await res.json();
-      detail = body.detail || detail;
-      if (Array.isArray(detail)) detail = detail.map((d: { msg?: string }) => d.msg).join(", ");
+      const raw = body.detail;
+      if (Array.isArray(raw)) {
+        detail = raw.map((d: { msg?: string }) => d.msg).filter(Boolean).join(", ");
+      } else if (typeof raw === "string") {
+        detail = raw;
+      }
     } catch {
       /* ignore */
     }
-    throw new Error(typeof detail === "string" ? detail : "Erro na API");
+    throw new Error(httpErrorMessage(res.status, detail));
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
@@ -203,19 +216,24 @@ export async function uploadRequestPhoto(
   const headers: Record<string, string> = {};
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
-  const res = await fetch(
-    `${API_BASE_URL}/api/service-requests/${requestId}/photos?kind=${kind}`,
-    { method: "POST", headers, body: form }
-  );
+  let res: Response;
+  try {
+    res = await fetch(
+      `${API_BASE_URL}/api/service-requests/${requestId}/photos?kind=${kind}`,
+      { method: "POST", headers, body: form }
+    );
+  } catch (e) {
+    throw new Error(friendlyErrorMessage(e, "Não foi possível enviar a foto. Verifique a conexão."));
+  }
   if (!res.ok) {
-    let detail = "Falha no upload";
+    let detail: string | undefined;
     try {
       const body = await res.json();
-      detail = body.detail || detail;
+      detail = typeof body.detail === "string" ? body.detail : undefined;
     } catch {
       /* ignore */
     }
-    throw new Error(typeof detail === "string" ? detail : "Falha no upload");
+    throw new Error(httpErrorMessage(res.status, detail || "Falha no upload"));
   }
   return res.json() as Promise<ServiceMedia>;
 }
@@ -254,6 +272,13 @@ export const payManual = (orderId: string) =>
   api<ServiceOrder>(`/api/service-orders/${orderId}/pay-manual`, { method: "POST" });
 export const confirmPix = (orderId: string) =>
   api<ServiceOrder>(`/api/service-orders/${orderId}/confirm-pix`, { method: "POST" });
+
+/** Combina (ou remove, com null) a data e hora de execução do job. */
+export const scheduleOrder = (orderId: string, scheduledAt: string | null) =>
+  api<ServiceOrder>(`/api/service-orders/${orderId}/schedule`, {
+    method: "POST",
+    body: JSON.stringify({ scheduled_at: scheduledAt }),
+  });
 
 export const providerMarkComplete = (requestId: string) =>
   api<ServiceRequest>(`/api/service-requests/${requestId}/provider-complete`, { method: "POST" });
@@ -370,6 +395,12 @@ export const listMyJobs = () =>
       status?: string | null;
       address_text?: string | null;
       neighborhood?: string | null;
+      urgency?: string | null;
+      contratante_name?: string | null;
+      requested_at?: string | null;
+      created_at?: string | null;
+      paid_at?: string | null;
+      scheduled_at?: string | null;
     }>;
   }>("/api/me/service-orders");
 

@@ -15,6 +15,7 @@ import {
   type MapCoords,
 } from "@/components/radius-map";
 import {
+  BackHeader,
   Chip,
   Field,
   Label,
@@ -109,6 +110,7 @@ export default function OnboardingCategorias() {
 
   return (
     <Screen scroll>
+      <BackHeader />
       <ProgressSteps step={3} total={4} />
       <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted, letterSpacing: 1.2 }}>
         CADASTRO · 3 DE 4

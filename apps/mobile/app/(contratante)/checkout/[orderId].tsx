@@ -5,6 +5,7 @@ import { checkoutPix, confirmPix, getOrder, payManual, type ServiceOrder } from 
 import { getPaymentPrefs } from "@/lib/account";
 import {
   AlertPopup,
+  BackHeader,
   Field,
   Label,
   Loader,
@@ -121,17 +122,8 @@ export default function CheckoutScreen() {
 
   return (
     <Screen scroll>
-      <Text
-        style={{
-          fontFamily: fonts.displayBlack,
-          fontSize: 28,
-          letterSpacing: -0.8,
-          color: colors.ink,
-          marginBottom: spacing.md,
-        }}
-      >
-        Pagamento
-      </Text>
+      <BackHeader title="Pagamento" />
+
 
       <View
         style={{

@@ -12,10 +12,19 @@ import {
   Subtitle,
   Title,
 } from "@/components/ui";
+import { shortDateTimeLabel } from "@/lib/datetime";
+import { shortDisplayName } from "@/lib/names";
 import { useSafeBottomPad } from "@/lib/safe-area";
 import { brl, colors, fonts, paymentStatusLabel, paymentStatusTone, quoteStatusLabel } from "@/lib/theme";
 
 type Tab = "agendados" | "orcados" | "concluidos";
+
+const jobCardStyle = {
+  paddingVertical: 12,
+  paddingHorizontal: 14,
+  marginBottom: 8,
+  borderRadius: 14,
+};
 
 /** B11 — Meus jobs · agenda */
 export default function JobsScreen() {
@@ -90,40 +99,57 @@ export default function JobsScreen() {
                 key={q.id}
                 onPress={() => router.push(`/(prestador)/orcar/${q.request_id}`)}
               >
-                <Card>
-                  <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                <Card style={jobCardStyle}>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                    }}
+                  >
                     <StatusPill label={quoteStatusLabel(q.status)} tone="brand" />
-                    <Text style={{ fontFamily: fonts.body, fontSize: 12, color: colors.muted }}>
-                      Orçamento
+                    <Text style={{ fontFamily: fonts.body, fontSize: 11, color: colors.muted }}>
+                      {shortDateTimeLabel(q.created_at) || "Orçamento"}
                     </Text>
                   </View>
                   <Text
                     style={{
                       fontFamily: fonts.display,
-                      fontSize: 17,
+                      fontSize: 15,
                       color: colors.ink,
-                      marginTop: 8,
+                      marginTop: 6,
+                      lineHeight: 20,
                     }}
+                    numberOfLines={2}
                   >
                     {q.title || "Serviço"}
                   </Text>
-                  <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 4 }}>
+                  <Text
+                    style={{
+                      fontFamily: fonts.body,
+                      fontSize: 12,
+                      color: colors.muted,
+                      marginTop: 2,
+                    }}
+                    numberOfLines={1}
+                  >
                     {q.neighborhood || "—"}
                   </Text>
                   <View
                     style={{
                       flexDirection: "row",
                       justifyContent: "space-between",
-                      marginTop: 10,
-                      paddingTop: 10,
+                      alignItems: "center",
+                      marginTop: 8,
+                      paddingTop: 8,
                       borderTopWidth: 1,
                       borderTopColor: "#EFEAE1",
                     }}
                   >
-                    <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>
+                    <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12 }}>
                       Valor ofertado
                     </Text>
-                    <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.forest }}>
+                    <Text style={{ fontFamily: fonts.display, fontSize: 15, color: colors.forest }}>
                       {brl(q.amount)}
                     </Text>
                   </View>
@@ -135,8 +161,14 @@ export default function JobsScreen() {
                 key={j.id}
                 onPress={() => router.push(`/(prestador)/job/${j.request_id}`)}
               >
-                <Card>
-                  <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                <Card style={jobCardStyle}>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                    }}
+                  >
                     <StatusPill
                       label={
                         tab === "concluidos"
@@ -147,34 +179,62 @@ export default function JobsScreen() {
                         tab === "concluidos" ? "ok" : paymentStatusTone(j.payment_status)
                       }
                     />
-                    <Text style={{ fontFamily: fonts.body, fontSize: 12, color: colors.muted }}>
-                      {j.neighborhood || "—"}
+                    <Text
+                      style={{
+                        fontFamily: j.scheduled_at ? fonts.bodySemi : fonts.body,
+                        fontSize: 11,
+                        color: j.scheduled_at ? colors.ink : colors.muted,
+                      }}
+                    >
+                      {shortDateTimeLabel(j.scheduled_at) ||
+                        (tab === "concluidos"
+                          ? shortDateTimeLabel(j.paid_at || j.created_at) || "—"
+                          : "a combinar")}
                     </Text>
                   </View>
                   <Text
                     style={{
                       fontFamily: fonts.display,
-                      fontSize: 17,
+                      fontSize: 15,
                       color: colors.ink,
-                      marginTop: 8,
+                      marginTop: 6,
+                      lineHeight: 20,
                     }}
+                    numberOfLines={2}
                   >
                     {j.title || "Serviço"}
+                  </Text>
+                  <Text
+                    style={{
+                      fontFamily: fonts.body,
+                      fontSize: 12,
+                      color: colors.muted,
+                      marginTop: 2,
+                    }}
+                    numberOfLines={1}
+                  >
+                    {[
+                      j.contratante_name ? shortDisplayName(j.contratante_name, "") : "",
+                      j.neighborhood || "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ") || "—"}
                   </Text>
                   <View
                     style={{
                       flexDirection: "row",
                       justifyContent: "space-between",
-                      marginTop: 10,
-                      paddingTop: 10,
+                      alignItems: "center",
+                      marginTop: 8,
+                      paddingTop: 8,
                       borderTopWidth: 1,
                       borderTopColor: "#EFEAE1",
                     }}
                   >
-                    <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>
+                    <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12 }}>
                       Você recebe
                     </Text>
-                    <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.forest }}>
+                    <Text style={{ fontFamily: fonts.display, fontSize: 15, color: colors.forest }}>
                       {brl(j.provider_net)}
                     </Text>
                   </View>

@@ -40,22 +40,11 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.cream },
-          headerTintColor: colors.ink,
-          headerTitleStyle: { fontFamily: "InstrumentSans_600SemiBold" },
+          headerShown: false,
           contentStyle: { backgroundColor: colors.cream },
-          headerShadowVisible: false,
         }}
-      >
-        <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="login" options={{ headerShown: false }} />
-        <Stack.Screen name="cadastro" options={{ headerShown: false }} />
-        <Stack.Screen name="recuperar-senha" options={{ headerShown: false }} />
-        <Stack.Screen name="nova-senha" options={{ headerShown: false }} />
-        <Stack.Screen name="(contratante)" options={{ headerShown: false }} />
-        <Stack.Screen name="(prestador)" options={{ headerShown: false }} />
-        <Stack.Screen name="prestador-codigo" options={{ headerShown: false }} />
-      </Stack>
+      />
+
     </AuthProvider>
   );
 }
