@@ -308,6 +308,31 @@ export function StatusPill({
   );
 }
 
+/** Contador de mensagens não lidas. Não renderiza nada quando está zerado. */
+export function UnreadBadge({ count, style }: { count: number; style?: ViewStyle }) {
+  if (!count) return null;
+  return (
+    <View
+      style={[
+        {
+          minWidth: 18,
+          height: 18,
+          borderRadius: 9,
+          paddingHorizontal: 5,
+          backgroundColor: colors.brand,
+          alignItems: "center",
+          justifyContent: "center",
+        },
+        style,
+      ]}
+    >
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, color: colors.white }}>
+        {count > 9 ? "9+" : count}
+      </Text>
+    </View>
+  );
+}
+
 export function ProgressSteps({ step, total }: { step: number; total: number }) {
   return (
     <View style={styles.progressRow}>

@@ -18,6 +18,7 @@ from app.models.webhook_event import WebhookEvent
 from app.models.service_review import ServiceReview
 from app.models.service_dispute import ServiceDispute, DisputeStatus, DisputeResolution
 from app.models.service_media import ServiceMedia, ServiceMediaKind
+from app.models.service_message import ServiceMessage
 
 __all__ = [
     "Base",
@@ -53,4 +54,5 @@ __all__ = [
     "DisputeResolution",
     "ServiceMedia",
     "ServiceMediaKind",
+    "ServiceMessage",
 ]

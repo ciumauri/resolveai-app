@@ -13,6 +13,55 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, fonts, spacing } from "@/lib/theme";
 import { useSafeBottomPad } from "@/lib/safe-area";
+import { timeLabel } from "@/lib/datetime";
+import type { ChatMessage } from "@/lib/api";
+
+/** Bolha + horário e recibo de leitura, como no A10/B12. */
+export function ChatBubble({ message }: { message: ChatMessage }) {
+  const mine = message.mine;
+  const time = timeLabel(message.created_at);
+  return (
+    <View style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "78%" }}>
+      <View
+        style={{
+          backgroundColor: mine ? colors.ink : colors.white,
+          borderWidth: mine ? 0 : 1,
+          borderColor: colors.border,
+          borderRadius: 16,
+          borderBottomRightRadius: mine ? 5 : 16,
+          borderBottomLeftRadius: mine ? 16 : 5,
+          paddingHorizontal: 15,
+          paddingVertical: 13,
+        }}
+      >
+        <Text
+          style={{
+            fontFamily: fonts.body,
+            fontSize: 15,
+            lineHeight: 22,
+            color: mine ? colors.cream : colors.ink,
+          }}
+        >
+          {message.body}
+        </Text>
+      </View>
+      {time ? (
+        <Text
+          style={{
+            fontFamily: fonts.body,
+            fontSize: 11,
+            color: colors.muted,
+            marginTop: 4,
+            alignSelf: mine ? "flex-end" : "flex-start",
+            paddingHorizontal: 4,
+          }}
+        >
+          {mine && message.read_at ? `${time} · lida` : time}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
 
 /**
  * Layout de chat estilo WhatsApp: lista flexível + composer colado acima do teclado.

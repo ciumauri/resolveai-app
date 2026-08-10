@@ -26,6 +26,7 @@ import { ReviewForm } from "@/components/review-form";
 import { ScheduleSheet } from "@/components/schedule-sheet";
 import { longDateTimeLabel } from "@/lib/datetime";
 import { friendlyErrorMessage } from "@/lib/errors";
+import { useUnreadForRequest } from "@/lib/unread";
 import { brl, colors, fonts, paymentStatusLabel, paymentStatusTone, requestStatusLabel, spacing } from "@/lib/theme";
 
 /** B5 — Job em execução */
@@ -39,6 +40,7 @@ export default function JobDetailScreen() {
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [scheduling, setScheduling] = useState(false);
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
+  const unread = useUnreadForRequest(id);
 
   const reload = async () => {
     setReq(await getServiceRequest(id));
@@ -211,8 +213,8 @@ export default function JobDetailScreen() {
         </View>
         <View style={{ flex: 1 }}>
           <PrimaryButton
-            label="Chat"
-            variant="outline"
+            label={unread ? `Chat (${unread})` : "Chat"}
+            variant={unread ? "brand" : "outline"}
             onPress={() => router.push(`/(prestador)/job/${id}/chat`)}
           />
         </View>

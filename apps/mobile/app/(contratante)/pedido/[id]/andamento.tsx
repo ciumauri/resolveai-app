@@ -9,8 +9,16 @@ import {
   type ServiceOrder,
   type ServiceRequest,
 } from "@/lib/api";
-import { AlertPopup, Loader, PrimaryButton, Screen, StatusPill } from "@/components/ui";
+import {
+  AlertPopup,
+  Loader,
+  PrimaryButton,
+  Screen,
+  StatusPill,
+  UnreadBadge,
+} from "@/components/ui";
 import { longDateTimeLabel } from "@/lib/datetime";
+import { useUnreadForRequest } from "@/lib/unread";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 /** A8 — Em andamento (hi-fi) */
@@ -22,6 +30,7 @@ export default function AndamentoScreen() {
   const [prestadorInitials, setPrestadorInitials] = useState("??");
   const [busy, setBusy] = useState(false);
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
+  const unread = useUnreadForRequest(id);
 
   useFocusEffect(
     useCallback(() => {
@@ -160,8 +169,22 @@ export default function AndamentoScreen() {
                 : "Aguardando pagamento"}
           </Text>
         </View>
-        <Pressable onPress={() => router.push(`/(contratante)/pedido/${id}/chat`)}>
+        <Pressable
+          onPress={() =>
+            router.push(
+              order?.prestador_id
+                ? `/(contratante)/pedido/${id}/chat?prestador=${order.prestador_id}`
+                : `/(contratante)/pedido/${id}/chat`
+            )
+          }
+          hitSlop={10}
+          accessibilityLabel={unread ? `Chat, ${unread} não lidas` : "Chat"}
+        >
           <Text style={{ fontSize: 20 }}>💬</Text>
+          <UnreadBadge
+            count={unread}
+            style={{ position: "absolute", top: -6, right: -10 }}
+          />
         </Pressable>
       </View>
 

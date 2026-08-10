@@ -142,6 +142,24 @@ class ServiceQuoteOut(BaseModel):
     prestador_paid_jobs: int | None = None
 
 
+class ServiceMessageCreate(BaseModel):
+    body: str = Field(min_length=1, max_length=2000)
+
+
+class ServiceMessageOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    request_id: UUID
+    prestador_id: UUID
+    sender_id: UUID
+    body: str
+    created_at: datetime
+    read_at: datetime | None = None
+    mine: bool = False
+    sender_name: str | None = None
+
+
 class ReferralCodeOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

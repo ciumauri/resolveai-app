@@ -25,6 +25,8 @@ from app.schemas.services import (
     PrestadorProfileOut,
     ReferralCodeOut,
     ServiceCategoryOut,
+    ServiceMessageCreate,
+    ServiceMessageOut,
     ServiceOrderOut,
     ServiceQuoteCreate,
     ServiceQuoteOut,
@@ -206,6 +208,84 @@ def list_request_photos(
     if current_user.role not in (UserRole.ADMIN, UserRole.PRESTADOR, UserRole.GERENTE) and req.contratante_id != current_user.id:
         raise HTTPException(status_code=403, detail="Sem acesso")
     return {"items": service_media_service.media_dicts(db, request_id)}
+
+
+def _message_out(msg, current_user: User) -> ServiceMessageOut:
+    sender = msg.sender
+    name = None
+    if sender:
+        name = sender.full_name or (sender.email.split("@")[0] if sender.email else None)
+    return ServiceMessageOut(
+        id=msg.id,
+        request_id=msg.request_id,
+        prestador_id=msg.prestador_id,
+        sender_id=msg.sender_id,
+        body=msg.body,
+        created_at=msg.created_at,
+        read_at=msg.read_at,
+        mine=msg.sender_id == current_user.id,
+        sender_name=name,
+    )
+
+
+@router.get("/service-requests/{request_id}/messages", response_model=list[ServiceMessageOut])
+def list_request_messages(
+    request_id: UUID,
+    prestador_id: UUID | None = Query(None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.services import chat_service
+
+    items = chat_service.list_messages(db, request_id, current_user, prestador_id)
+    return [_message_out(m, current_user) for m in items]
+
+
+@router.post(
+    "/service-requests/{request_id}/messages",
+    response_model=ServiceMessageOut,
+    status_code=201,
+)
+def create_request_message(
+    request_id: UUID,
+    payload: ServiceMessageCreate,
+    prestador_id: UUID | None = Query(None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.services import chat_service
+
+    msg = chat_service.send_message(
+        db, request_id, current_user, payload.body, prestador_id
+    )
+    return _message_out(msg, current_user)
+
+
+@router.post("/service-requests/{request_id}/messages/read")
+def read_request_messages(
+    request_id: UUID,
+    prestador_id: UUID | None = Query(None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.services import chat_service
+
+    return {"read": chat_service.mark_read(db, request_id, current_user, prestador_id)}
+
+
+@router.get("/me/unread-messages")
+def my_unread_messages(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.services import chat_service
+
+    by_request, by_thread = chat_service.unread_counts(db, current_user)
+    return {
+        "total": sum(by_request.values()),
+        "by_request": by_request,
+        "by_thread": by_thread,
+    }
 
 
 @router.post("/service-requests/{request_id}/quotes", response_model=ServiceQuoteOut, status_code=201)

@@ -11,6 +11,7 @@ import {
   type User,
 } from "./api";
 import { bindPushUser, registerDeviceForPush } from "./push";
+import { resetUnread } from "./unread";
 
 const TOKEN_KEY = "resolveai_access_token";
 
@@ -118,6 +119,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async () => {
     setUser(null);
     setAccessToken(null);
+    resetUnread();
     await saveToken(null);
   }, []);
 

@@ -11,10 +11,12 @@ import {
   StatusPill,
   Subtitle,
   Title,
+  UnreadBadge,
 } from "@/components/ui";
 import { shortDateTimeLabel } from "@/lib/datetime";
 import { shortDisplayName } from "@/lib/names";
 import { useSafeBottomPad } from "@/lib/safe-area";
+import { useUnreadMessages } from "@/lib/unread";
 import { brl, colors, fonts, paymentStatusLabel, paymentStatusTone, quoteStatusLabel } from "@/lib/theme";
 
 type Tab = "agendados" | "orcados" | "concluidos";
@@ -33,6 +35,7 @@ export default function JobsScreen() {
   const [quotes, setQuotes] = useState<Awaited<ReturnType<typeof listMyQuotes>>["items"]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>("agendados");
+  const unread = useUnreadMessages();
 
   const load = () =>
     Promise.all([listMyJobs().catch(() => ({ items: [] })), listMyQuotes().catch(() => ({ items: [] }))])
@@ -179,18 +182,21 @@ export default function JobsScreen() {
                         tab === "concluidos" ? "ok" : paymentStatusTone(j.payment_status)
                       }
                     />
-                    <Text
-                      style={{
-                        fontFamily: j.scheduled_at ? fonts.bodySemi : fonts.body,
-                        fontSize: 11,
-                        color: j.scheduled_at ? colors.ink : colors.muted,
-                      }}
-                    >
-                      {shortDateTimeLabel(j.scheduled_at) ||
-                        (tab === "concluidos"
-                          ? shortDateTimeLabel(j.paid_at || j.created_at) || "—"
-                          : "a combinar")}
-                    </Text>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                      <UnreadBadge count={unread.by_request[j.request_id] ?? 0} />
+                      <Text
+                        style={{
+                          fontFamily: j.scheduled_at ? fonts.bodySemi : fonts.body,
+                          fontSize: 11,
+                          color: j.scheduled_at ? colors.ink : colors.muted,
+                        }}
+                      >
+                        {shortDateTimeLabel(j.scheduled_at) ||
+                          (tab === "concluidos"
+                            ? shortDateTimeLabel(j.paid_at || j.created_at) || "—"
+                            : "a combinar")}
+                      </Text>
+                    </View>
                   </View>
                   <Text
                     style={{

@@ -14,8 +14,10 @@ import {
   Loader,
   PrimaryButton,
   Screen,
+  UnreadBadge,
 } from "@/components/ui";
 import { brl, colors, fonts, spacing } from "@/lib/theme";
+import { useUnreadMessages } from "@/lib/unread";
 
 function initialsFrom(name?: string | null, email?: string | null) {
   const base = name || email?.split("@")[0] || "?";
@@ -35,6 +37,7 @@ export default function OrcamentosScreen() {
   const [order, setOrder] = useState<ServiceOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
+  const unread = useUnreadMessages();
 
   const load = async () => {
     setQuotes(await listQuotes(id));
@@ -173,18 +176,25 @@ export default function OrcamentosScreen() {
                   <Text style={{ fontFamily: fonts.bodySemi, color: colors.cream }}>Aceitar</Text>
                 </Pressable>
                 <Pressable
-                  onPress={() => router.push(`/(contratante)/pedido/${id}/chat`)}
+                  onPress={() =>
+                    router.push(
+                      `/(contratante)/pedido/${id}/chat?prestador=${q.prestador_id}`
+                    )
+                  }
                   style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 8,
                     paddingHorizontal: 18,
                     borderWidth: 1.5,
                     borderColor: colors.ink,
                     borderRadius: 12,
                     paddingVertical: 14,
-                    alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
                   <Text style={{ fontFamily: fonts.bodySemi, color: colors.ink }}>Chat</Text>
+                  <UnreadBadge count={unread.by_thread[`${id}:${q.prestador_id}`] ?? 0} />
                 </Pressable>
               </View>
             ) : null}

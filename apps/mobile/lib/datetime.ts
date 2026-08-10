@@ -74,6 +74,14 @@ export function longDateTimeLabel(iso?: string | null): string | null {
   ).padStart(2, "0")}h`;
 }
 
+/** "09:58" — hora da mensagem no chat. */
+export function timeLabel(iso?: string | null): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
+
 /** "12 mar" — para itens antigos onde a hora não importa. */
 export function shortDateLabel(iso?: string | null): string | null {
   if (!iso) return null;

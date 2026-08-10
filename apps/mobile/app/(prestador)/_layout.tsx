@@ -3,6 +3,7 @@ import { Text } from "react-native";
 import { AuthGate } from "@/components/auth-gate";
 import { TabBarIcon } from "@/components/tab-bar-icon";
 import { hiddenTabBar, useAppTabBarStyle } from "@/lib/tab-bar";
+import { useUnreadMessages } from "@/lib/unread";
 import { colors, fonts } from "@/lib/theme";
 
 function TabLabel({ label, focused }: { label: string; focused: boolean }) {
@@ -21,6 +22,7 @@ function TabLabel({ label, focused }: { label: string; focused: boolean }) {
 
 export default function PrestadorLayout() {
   const tabBarStyle = useAppTabBarStyle();
+  const { total: unread } = useUnreadMessages();
 
   return (
     <AuthGate allow={["PRESTADOR", "GERENTE", "ADMIN"]}>
@@ -46,6 +48,8 @@ export default function PrestadorLayout() {
             title: "Meus jobs",
             tabBarIcon: ({ focused }) => <TabBarIcon name="jobs" focused={focused} />,
             tabBarLabel: ({ focused }) => <TabLabel label="Meus jobs" focused={focused} />,
+            tabBarBadge: unread || undefined,
+            tabBarBadgeStyle: { backgroundColor: colors.brand, fontSize: 10 },
           }}
         />
         <Tabs.Screen

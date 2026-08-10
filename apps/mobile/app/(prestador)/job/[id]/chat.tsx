@@ -2,23 +2,22 @@ import { useCallback, useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { getOrderForRequest, getServiceRequest, type ServiceRequest } from "@/lib/api";
-import { appendChat, loadChat, type ChatMessage } from "@/lib/chat";
-import { ChatShell } from "@/components/chat-shell";
+import { useChat } from "@/lib/use-chat";
+import { ChatBubble, ChatShell } from "@/components/chat-shell";
 import { colors, fonts, spacing } from "@/lib/theme";
 
-const QUICK = ["Estou chegando", "Vou atrasar 15 min", "Cheguei"];
+const QUICK = ["Estou a caminho", "Estou chegando", "Vou atrasar 15 min", "Cheguei"];
 
 /** B12 — Chat com o cliente · a caminho */
 export default function PrestadorChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const { messages, error, send } = useChat(id);
   const [text, setText] = useState("");
   const [req, setReq] = useState<ServiceRequest | null>(null);
   const [paid, setPaid] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
-      loadChat(id).then(setMessages);
       getServiceRequest(id)
         .then(setReq)
         .catch(() => {});
@@ -28,21 +27,12 @@ export default function PrestadorChatScreen() {
     }, [id])
   );
 
-  const send = async (value?: string) => {
+  const onSend = async (value?: string) => {
     const t = (value ?? text).trim();
     if (!t) return;
-    setText("");
-    setMessages(await appendChat(id, { text: t, mine: true }));
-  };
-
-  const markOnTheWay = async () => {
-    setMessages(
-      await appendChat(id, {
-        text: 'Você marcou "a caminho" — o cliente foi avisado.',
-        mine: false,
-        system: true,
-      })
-    );
+    if (!value) setText("");
+    const ok = await send(t);
+    if (!ok && !value) setText(t);
   };
 
   const mapsUrl = req
@@ -129,31 +119,18 @@ export default function PrestadorChatScreen() {
       keyExtractor={(m) => m.id}
       value={text}
       onChangeText={setText}
-      onSend={() => send()}
+      onSend={() => onSend()}
       listEmpty={
         <Text style={{ fontFamily: fonts.body, color: colors.muted, textAlign: "center" }}>
-          Avise o cliente sobre o deslocamento.
+          {error || "Avise o cliente sobre o deslocamento."}
         </Text>
       }
       listFooter={
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
-          <Pressable
-            onPress={markOnTheWay}
-            style={{
-              backgroundColor: colors.white,
-              borderWidth: 1,
-              borderColor: colors.border,
-              borderRadius: 20,
-              paddingHorizontal: 14,
-              paddingVertical: 9,
-            }}
-          >
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13 }}>A caminho</Text>
-          </Pressable>
           {QUICK.map((q) => (
             <Pressable
               key={q}
-              onPress={() => send(q)}
+              onPress={() => onSend(q)}
               style={{
                 backgroundColor: colors.white,
                 borderWidth: 1,
@@ -168,62 +145,7 @@ export default function PrestadorChatScreen() {
           ))}
         </View>
       }
-      renderItem={({ item }) => {
-        if (item.system) {
-          return (
-            <View
-              style={{
-                alignSelf: "center",
-                backgroundColor: colors.forestBg,
-                borderColor: colors.forest,
-                borderWidth: 1,
-                borderRadius: 12,
-                paddingHorizontal: 14,
-                paddingVertical: 10,
-                maxWidth: "90%",
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: fonts.bodySemi,
-                  fontSize: 13,
-                  color: colors.forest,
-                  textAlign: "center",
-                }}
-              >
-                {item.text}
-              </Text>
-            </View>
-          );
-        }
-        return (
-          <View
-            style={{
-              alignSelf: item.mine ? "flex-end" : "flex-start",
-              maxWidth: "78%",
-              backgroundColor: item.mine ? colors.ink : colors.white,
-              borderWidth: item.mine ? 0 : 1,
-              borderColor: colors.border,
-              borderRadius: 16,
-              borderBottomRightRadius: item.mine ? 5 : 16,
-              borderBottomLeftRadius: item.mine ? 16 : 5,
-              paddingHorizontal: 15,
-              paddingVertical: 13,
-            }}
-          >
-            <Text
-              style={{
-                fontFamily: fonts.body,
-                fontSize: 15,
-                lineHeight: 22,
-                color: item.mine ? colors.cream : colors.ink,
-              }}
-            >
-              {item.text}
-            </Text>
-          </View>
-        );
-      }}
+      renderItem={({ item }) => <ChatBubble message={item} />}
     />
   );
 }

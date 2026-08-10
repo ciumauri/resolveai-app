@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 import httpx
@@ -56,6 +57,16 @@ def send_indie_push(
         return False
 
 
+def brl(value: Any) -> str:
+    """Formata valor em real brasileiro; string vazia se não for numérico."""
+    try:
+        n = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError):
+        return ""
+    inteiro, _, centavos = f"{n:,.2f}".partition(".")
+    return f"R$ {inteiro.replace(',', '.')},{centavos}"
+
+
 def notify_prestadores_nova_demanda(
     *,
     emails: list[str],
@@ -78,3 +89,77 @@ def notify_prestadores_nova_demanda(
         if ok:
             sent += 1
     return sent
+
+
+def notify_contratante_novo_orcamento(
+    *,
+    email: str,
+    request_id: str,
+    amount: Any = None,
+    prestador_name: str | None = None,
+    request_title: str | None = None,
+) -> bool:
+    """Contratante recebeu um orçamento novo."""
+    who = prestador_name or "Um prestador"
+    what = request_title or "seu pedido"
+    valor = brl(amount) if amount is not None else ""
+    message = f"{who} orçou {what}" + (f" em {valor}." if valor else ".")
+    return send_indie_push(
+        sub_id=email,
+        title="Novo orçamento recebido",
+        message=message,
+        push_data={"type": "new_quote", "requestId": str(request_id)},
+    )
+
+
+def notify_nova_mensagem(
+    *,
+    email: str,
+    request_id: str,
+    prestador_id: str | None = None,
+    sender_name: str | None = None,
+    preview: str | None = None,
+    request_title: str | None = None,
+) -> bool:
+    """Chat: a outra ponta respondeu."""
+    who = (sender_name or "Nova mensagem").strip()
+    texto = (preview or "").strip().replace("\n", " ")
+    if len(texto) > 120:
+        texto = texto[:117] + "…"
+    message = texto or f"Você recebeu uma mensagem sobre {request_title or 'o pedido'}."
+    data: dict[str, Any] = {"type": "new_message", "requestId": str(request_id)}
+    if prestador_id:
+        data["prestadorId"] = str(prestador_id)
+    return send_indie_push(sub_id=email, title=who, message=message, push_data=data)
+
+
+def notify_prestador_orcamento_respondido(
+    *,
+    email: str,
+    request_id: str,
+    accepted: bool,
+    request_title: str | None = None,
+    amount: Any = None,
+) -> bool:
+    """Prestador soube se o orçamento foi aceito ou não."""
+    what = request_title or "o pedido"
+    if accepted:
+        valor = brl(amount) if amount is not None else ""
+        title = "Orçamento aceito"
+        message = (
+            f"Seu orçamento para {what} foi aceito"
+            + (f" ({valor})." if valor else ".")
+            + " Aguarde a confirmação do pagamento."
+        )
+    else:
+        title = "Orçamento não escolhido"
+        message = f"O cliente escolheu outro orçamento para {what}."
+    return send_indie_push(
+        sub_id=email,
+        title=title,
+        message=message,
+        push_data={
+            "type": "quote_accepted" if accepted else "quote_rejected",
+            "requestId": str(request_id),
+        },
+    )

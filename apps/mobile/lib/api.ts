@@ -280,6 +280,59 @@ export const scheduleOrder = (orderId: string, scheduledAt: string | null) =>
     body: JSON.stringify({ scheduled_at: scheduledAt }),
   });
 
+export type ChatMessage = {
+  id: string;
+  request_id: string;
+  prestador_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+  read_at?: string | null;
+  mine: boolean;
+  sender_name?: string | null;
+};
+
+/**
+ * O prestador só é informado quando quem abre é o contratante e o pedido
+ * ainda não foi fechado (uma conversa por prestador que respondeu).
+ */
+function threadQuery(prestadorId?: string | null) {
+  return prestadorId ? `?prestador_id=${prestadorId}` : "";
+}
+
+/** Histórico do chat — abrir a lista também marca as recebidas como lidas. */
+export const listMessages = (requestId: string, prestadorId?: string | null) =>
+  api<ChatMessage[]>(
+    `/api/service-requests/${requestId}/messages${threadQuery(prestadorId)}`
+  );
+
+export const sendMessage = (
+  requestId: string,
+  body: string,
+  prestadorId?: string | null
+) =>
+  api<ChatMessage>(
+    `/api/service-requests/${requestId}/messages${threadQuery(prestadorId)}`,
+    {
+      method: "POST",
+      body: JSON.stringify({ body }),
+    }
+  );
+
+export const markMessagesRead = (requestId: string, prestadorId?: string | null) =>
+  api<{ read: number }>(
+    `/api/service-requests/${requestId}/messages/read${threadQuery(prestadorId)}`,
+    { method: "POST" }
+  );
+
+export type UnreadMessages = {
+  total: number;
+  by_request: Record<string, number>;
+  by_thread: Record<string, number>;
+};
+
+export const getUnreadMessages = () => api<UnreadMessages>("/api/me/unread-messages");
+
 export const providerMarkComplete = (requestId: string) =>
   api<ServiceRequest>(`/api/service-requests/${requestId}/provider-complete`, { method: "POST" });
 

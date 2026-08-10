@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from decimal import Decimal
 from uuid import UUID
 
@@ -17,6 +18,16 @@ from app.services.catalog_service import get_category, get_city
 from app.services import matching_service
 from app.services.ledger_settings_service import get_referral_split_percents
 from app.services.platform_fee import split_service_gross
+
+logger = logging.getLogger(__name__)
+
+
+def _safe_push(what: str, fn, **kwargs) -> None:
+    """Push é acessório: nunca deve derrubar o fluxo de negócio."""
+    try:
+        fn(**kwargs)
+    except Exception:
+        logger.exception("Falha ao enviar push (%s)", what)
 
 
 def create_request(db: Session, contratante: User, data) -> ServiceRequest:
@@ -153,8 +164,27 @@ def create_quote(db: Session, prestador: User, request_id: UUID, data) -> Servic
     db.add(quote)
     if req.status == ServiceRequestStatus.OPEN.value:
         req.status = ServiceRequestStatus.QUOTED.value
+
+    contratante = db.get(User, req.contratante_id)
+    contratante_email = contratante.email if contratante else None
+    request_title = req.title or (req.category.name if req.category else None)
+    prestador_name = prestador.full_name
+
     db.commit()
     db.refresh(quote)
+
+    if contratante_email:
+        from app.services import push_service
+
+        _safe_push(
+            "novo orçamento",
+            push_service.notify_contratante_novo_orcamento,
+            email=contratante_email,
+            request_id=str(request_id),
+            amount=quote.amount,
+            prestador_name=prestador_name,
+            request_title=request_title,
+        )
     return quote
 
 
@@ -213,6 +243,7 @@ def accept_quote(db: Session, contratante: User, request_id: UUID, quote_id: UUI
             ServiceQuote.status == ServiceQuoteStatus.PENDING.value,
         )
     ).all()
+    rejected_prestador_ids = [o.prestador_id for o in others]
     for o in others:
         o.status = ServiceQuoteStatus.REJECTED.value
 
@@ -250,8 +281,38 @@ def accept_quote(db: Session, contratante: User, request_id: UUID, quote_id: UUI
         payment_status=ServiceOrderPaymentStatus.PENDING.value,
     )
     db.add(order)
+
+    request_title = req.title or (req.category.name if req.category else None)
+    accepted_email = prestador.email
+    rejected_emails: list[str] = []
+    if rejected_prestador_ids:
+        rejected = db.scalars(select(User).where(User.id.in_(rejected_prestador_ids))).all()
+        rejected_emails = [u.email for u in rejected if u.email]
+
     db.commit()
     db.refresh(order)
+
+    from app.services import push_service
+
+    if accepted_email:
+        _safe_push(
+            "orçamento aceito",
+            push_service.notify_prestador_orcamento_respondido,
+            email=accepted_email,
+            request_id=str(request_id),
+            accepted=True,
+            request_title=request_title,
+            amount=gross,
+        )
+    for email in rejected_emails:
+        _safe_push(
+            "orçamento recusado",
+            push_service.notify_prestador_orcamento_respondido,
+            email=email,
+            request_id=str(request_id),
+            accepted=False,
+            request_title=request_title,
+        )
     return order
 
 

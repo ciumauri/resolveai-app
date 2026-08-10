@@ -2,8 +2,9 @@ import { useCallback, useMemo, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { listMyRequests, type ServiceRequest } from "@/lib/api";
-import { EmptyState, Loader, Screen } from "@/components/ui";
+import { EmptyState, Loader, Screen, UnreadBadge } from "@/components/ui";
 import { useSafeBottomPad } from "@/lib/safe-area";
+import { useUnreadMessages } from "@/lib/unread";
 import { colors, fonts, requestStatusLabel, urgencyLabel } from "@/lib/theme";
 
 type Tab = "todos" | "andamento" | "concluidos";
@@ -43,6 +44,7 @@ export default function PedidosScreen() {
   const [items, setItems] = useState<ServiceRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const unread = useUnreadMessages();
   const [tab, setTab] = useState<Tab>("todos");
 
   const load = async () => {
@@ -168,25 +170,28 @@ export default function PedidosScreen() {
                 >
                   #{short}
                 </Text>
-                <View
-                  style={{
-                    backgroundColor: tone.bg,
-                    borderRadius: 8,
-                    paddingHorizontal: 10,
-                    paddingVertical: 4,
-                  }}
-                >
-                  <Text
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <UnreadBadge count={unread.by_request[r.id] ?? 0} />
+                  <View
                     style={{
-                      fontFamily: fonts.bodySemi,
-                      fontSize: 11,
-                      color: tone.fg,
-                      textTransform: "uppercase",
-                      letterSpacing: 0.6,
+                      backgroundColor: tone.bg,
+                      borderRadius: 8,
+                      paddingHorizontal: 10,
+                      paddingVertical: 4,
                     }}
                   >
-                    {tone.label}
-                  </Text>
+                    <Text
+                      style={{
+                        fontFamily: fonts.bodySemi,
+                        fontSize: 11,
+                        color: tone.fg,
+                        textTransform: "uppercase",
+                        letterSpacing: 0.6,
+                      }}
+                    >
+                      {tone.label}
+                    </Text>
+                  </View>
                 </View>
               </View>
               <Text style={{ fontFamily: fonts.display, fontSize: 17, color: colors.ink }}>

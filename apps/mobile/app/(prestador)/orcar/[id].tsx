@@ -21,11 +21,13 @@ import {
   Title,
 } from "@/components/ui";
 import { colors, fonts, urgencyLabel } from "@/lib/theme";
+import { useUnreadForRequest } from "@/lib/unread";
 
 /** B4 — Enviar orçamento · split ao vivo */
 export default function OrcarScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
+  const unread = useUnreadForRequest(id);
   const [req, setReq] = useState<ServiceRequest | null>(null);
   const [amount, setAmount] = useState("");
   const [message, setMessage] = useState("");
@@ -179,8 +181,8 @@ export default function OrcarScreen() {
         disabled={busy || !gross || blocked}
       />
       <PrimaryButton
-        label="Chat com o cliente"
-        variant="outline"
+        label={unread ? `Chat com o cliente (${unread})` : "Chat com o cliente"}
+        variant={unread ? "brand" : "outline"}
         onPress={() => router.push(`/(prestador)/job/${id}/chat`)}
       />
 

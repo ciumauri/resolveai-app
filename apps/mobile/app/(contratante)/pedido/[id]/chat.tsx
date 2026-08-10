@@ -2,35 +2,43 @@ import { useCallback, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { getOrderForRequest, getServiceRequest } from "@/lib/api";
-import { appendChat, loadChat, type ChatMessage } from "@/lib/chat";
-import { ChatShell } from "@/components/chat-shell";
+import { useChat } from "@/lib/use-chat";
+import { ChatBubble, ChatShell } from "@/components/chat-shell";
 import { colors, fonts, spacing } from "@/lib/theme";
 
-/** A10 — Chat com o prestador (mensagens locais até Fase 4c). */
+/** A10 — Chat com o prestador. */
 export default function ContratanteChatScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const { id, prestador: prestadorParam } = useLocalSearchParams<{
+    id: string;
+    prestador?: string;
+  }>();
+  const [threadPrestador, setThreadPrestador] = useState<string | undefined>(prestadorParam);
+  const { messages, error, send } = useChat(id, threadPrestador);
   const [text, setText] = useState("");
   const [title, setTitle] = useState("Chat");
   const [paid, setPaid] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
-      loadChat(id).then(setMessages);
+      if (prestadorParam) setThreadPrestador(prestadorParam);
       getServiceRequest(id)
         .then((r) => setTitle(r.title || r.category_name || "Prestador"))
         .catch(() => {});
       getOrderForRequest(id)
-        .then((o) => setPaid(o.payment_status === "PAID"))
+        .then((o) => {
+          setPaid(o.payment_status === "PAID");
+          if (!prestadorParam && o.prestador_id) setThreadPrestador(o.prestador_id);
+        })
         .catch(() => setPaid(false));
-    }, [id])
+    }, [id, prestadorParam])
   );
 
-  const send = async () => {
+  const onSend = async () => {
     const t = text.trim();
     if (!t) return;
     setText("");
-    setMessages(await appendChat(id, { text: t, mine: true }));
+    const ok = await send(t);
+    if (!ok) setText(t);
   };
 
   return (
@@ -84,10 +92,10 @@ export default function ContratanteChatScreen() {
       keyExtractor={(m) => m.id}
       value={text}
       onChangeText={setText}
-      onSend={send}
+      onSend={onSend}
       listEmpty={
         <Text style={{ fontFamily: fonts.body, color: colors.muted, textAlign: "center" }}>
-          Nenhuma mensagem ainda. Avise horários e dúvidas por aqui.
+          {error || "Nenhuma mensagem ainda. Avise horários e dúvidas por aqui."}
         </Text>
       }
       listHeader={
@@ -106,61 +114,7 @@ export default function ContratanteChatScreen() {
           </Text>
         </View>
       }
-      renderItem={({ item }) => {
-        if (item.system) {
-          return (
-            <View
-              style={{
-                alignSelf: "center",
-                backgroundColor: colors.forestBg,
-                borderColor: colors.forest,
-                borderWidth: 1,
-                borderRadius: 12,
-                paddingHorizontal: 14,
-                paddingVertical: 10,
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: fonts.bodySemi,
-                  fontSize: 13,
-                  color: colors.forest,
-                  textAlign: "center",
-                }}
-              >
-                {item.text}
-              </Text>
-            </View>
-          );
-        }
-        return (
-          <View
-            style={{
-              alignSelf: item.mine ? "flex-end" : "flex-start",
-              maxWidth: "78%",
-              backgroundColor: item.mine ? colors.ink : colors.white,
-              borderWidth: item.mine ? 0 : 1,
-              borderColor: colors.border,
-              borderRadius: 16,
-              borderBottomRightRadius: item.mine ? 5 : 16,
-              borderBottomLeftRadius: item.mine ? 16 : 5,
-              paddingHorizontal: 15,
-              paddingVertical: 13,
-            }}
-          >
-            <Text
-              style={{
-                fontFamily: fonts.body,
-                fontSize: 15,
-                lineHeight: 22,
-                color: item.mine ? colors.cream : colors.ink,
-              }}
-            >
-              {item.text}
-            </Text>
-          </View>
-        );
-      }}
+      renderItem={({ item }) => <ChatBubble message={item} />}
     />
   );
 }
