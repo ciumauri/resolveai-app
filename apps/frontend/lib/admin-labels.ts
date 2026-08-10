@@ -49,6 +49,8 @@ export function withdrawalStatusLabel(status?: string | null) {
   switch ((status || "").toUpperCase()) {
     case "PENDING":
       return "Pendente"
+    case "APPROVED":
+      return "Aprovado"
     case "PAID":
       return "Pago"
     case "REJECTED":
@@ -108,7 +110,11 @@ export function walletReasonLabel(reason?: string | null) {
       return "Retenção por chamado"
     case "WITHDRAWAL":
     case "WITHDRAWAL_PIX":
-      return "Saque PIX"
+    case "WITHDRAWAL_PENDING":
+      return "Saque PIX (solicitado)"
+    case "WITHDRAWAL_PAID":
+      return "Saque PIX (pago)"
+    case "WITHDRAWAL_REJECTED":
     case "WITHDRAWAL_REVERSAL":
       return "Estorno de saque"
     default:

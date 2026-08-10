@@ -18,7 +18,7 @@ router = APIRouter(tags=["admin-finance"])
 
 
 class AdminWithdrawalPatch(BaseModel):
-    status: str = Field(..., pattern="^(PAID|REJECTED)$")
+    status: str = Field(..., pattern="^(APPROVED|PAID|REJECTED)$")
     admin_notes: str | None = Field(None, max_length=500)
 
 

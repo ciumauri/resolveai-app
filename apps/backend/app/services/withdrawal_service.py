@@ -6,12 +6,12 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from uuid import UUID
 
-from fastapi import HTTPException, status
+from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.user import User, UserRole
-from app.models.wallet import TransactionType, Wallet, WalletTransaction
+from app.models.wallet import TransactionType, WalletTransaction
 from app.models.withdrawal_request import WithdrawalRequest, WithdrawalRequestStatus
 from app.services.ledger_service import get_or_create_wallet
 
@@ -115,26 +115,55 @@ def admin_list_withdrawal_requests(
     return items, total
 
 
+def _release_pending_hold(db: Session, *, wallet, amount: Decimal) -> None:
+    pending = Decimal(str(wallet.balance_pending or 0))
+    wallet.balance_pending = max(Decimal("0"), pending - amount)
+
+
 def admin_set_withdrawal_status(
     db: Session,
     withdrawal_id: UUID,
     new_status: str,
     admin_notes: str | None = None,
 ) -> WithdrawalRequest:
+    """
+    Transições:
+      PENDING  → APPROVED | REJECTED
+      APPROVED → PAID | REJECTED
+    Aprovar só autoriza o PIX; PAID confirma o pagamento de fato.
+    """
     wr = db.get(WithdrawalRequest, withdrawal_id)
     if not wr:
         raise HTTPException(status_code=404, detail="Saque não encontrado")
-    if wr.status != WithdrawalRequestStatus.PENDING.value:
-        raise HTTPException(status_code=400, detail="Saque já processado")
-    if new_status not in (WithdrawalRequestStatus.PAID.value, WithdrawalRequestStatus.REJECTED.value):
-        raise HTTPException(status_code=400, detail="Status inválido")
+
+    new_status = (new_status or "").strip().upper()
+    current = (wr.status or "").upper()
+    allowed = {
+        WithdrawalRequestStatus.PENDING.value: {
+            WithdrawalRequestStatus.APPROVED.value,
+            WithdrawalRequestStatus.REJECTED.value,
+        },
+        WithdrawalRequestStatus.APPROVED.value: {
+            WithdrawalRequestStatus.PAID.value,
+            WithdrawalRequestStatus.REJECTED.value,
+        },
+    }
+    if current not in allowed or new_status not in allowed[current]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Não é possível mudar de {current} para {new_status}",
+        )
 
     wallet = get_or_create_wallet(db, wr.user_id)
     amount = Decimal(str(wr.amount_brl))
-    pending = Decimal(str(wallet.balance_pending or 0))
 
-    if new_status == WithdrawalRequestStatus.PAID.value:
-        wallet.balance_pending = max(Decimal("0"), pending - amount)
+    if new_status == WithdrawalRequestStatus.APPROVED.value:
+        # Valor continua retido em pending até o PIX ser enviado
+        if admin_notes and admin_notes.strip():
+            wr.admin_notes = admin_notes.strip()
+
+    elif new_status == WithdrawalRequestStatus.PAID.value:
+        _release_pending_hold(db, wallet=wallet, amount=amount)
         db.add(
             WalletTransaction(
                 wallet_id=wallet.id,
@@ -144,9 +173,12 @@ def admin_set_withdrawal_status(
                 reference_id=wr.id,
             )
         )
-    else:
-        # devolve ao disponível
-        wallet.balance_pending = max(Decimal("0"), pending - amount)
+        wr.processed_at = datetime.now(timezone.utc)
+        if admin_notes and admin_notes.strip():
+            wr.admin_notes = admin_notes.strip()
+
+    elif new_status == WithdrawalRequestStatus.REJECTED.value:
+        _release_pending_hold(db, wallet=wallet, amount=amount)
         wallet.balance_available = Decimal(str(wallet.balance_available or 0)) + amount
         db.add(
             WalletTransaction(
@@ -157,10 +189,10 @@ def admin_set_withdrawal_status(
                 reference_id=wr.id,
             )
         )
+        wr.admin_notes = (admin_notes or "").strip() or wr.admin_notes
+        wr.processed_at = datetime.now(timezone.utc)
 
     wr.status = new_status
-    wr.admin_notes = (admin_notes or "").strip() or None
-    wr.processed_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(wr)
     return wr

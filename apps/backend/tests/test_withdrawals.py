@@ -1,4 +1,4 @@
-"""Saques PIX — solicitar, listar, aprovar/recusar."""
+"""Saques PIX — solicitar, listar, aprovar, pagar e recusar."""
 
 from decimal import Decimal
 
@@ -41,7 +41,7 @@ def test_withdrawal_insufficient_balance(db, city, category, contratante, presta
 
 
 @pytest.mark.integration
-def test_withdrawal_flow_request_reject_and_approve(
+def test_withdrawal_flow_request_reject_approve_and_pay(
     client, db, city, category, contratante, prestador, admin_user
 ):
     wallet = _fund_prestador(db, contratante, prestador, city, category)
@@ -60,18 +60,35 @@ def test_withdrawal_flow_request_reject_and_approve(
     assert Decimal(str(wallet.balance_pending)) == Decimal("0.00")
 
     wr2 = withdrawal_service.request_withdrawal(db, prestador, Decimal("20.00"))
+    # Aprovar não baixa o pending — só autoriza
+    withdrawal_service.admin_set_withdrawal_status(db, wr2.id, "APPROVED")
+    db.refresh(wallet)
+    db.refresh(wr2)
+    assert wr2.status == "APPROVED"
+    assert Decimal(str(wallet.balance_available)) == Decimal("60.00")
+    assert Decimal(str(wallet.balance_pending)) == Decimal("20.00")
+
+    # Pagar confirma a transferência
     withdrawal_service.admin_set_withdrawal_status(db, wr2.id, "PAID")
     db.refresh(wallet)
     assert Decimal(str(wallet.balance_available)) == Decimal("60.00")
     assert Decimal(str(wallet.balance_pending)) == Decimal("0.00")
 
-    # API admin list
     res = client.get(
         "/api/admin/finance/withdrawals?status=PAID",
         headers=auth_header(admin_user),
     )
     assert res.status_code == 200
     assert res.json()["total"] >= 1
+
+
+@pytest.mark.integration
+def test_cannot_mark_pending_as_paid_directly(db, city, category, contratante, prestador):
+    _fund_prestador(db, contratante, prestador, city, category)
+    wr = withdrawal_service.request_withdrawal(db, prestador, Decimal("10.00"))
+    with pytest.raises(HTTPException) as exc:
+        withdrawal_service.admin_set_withdrawal_status(db, wr.id, "PAID")
+    assert exc.value.status_code == 400
 
 
 @pytest.mark.integration

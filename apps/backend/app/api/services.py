@@ -750,7 +750,7 @@ def my_wallet_transactions(
         if r == "WITHDRAWAL_PENDING":
             return "Saque PIX · em análise"
         if r == "WITHDRAWAL_PAID":
-            return "Saque PIX · aprovado"
+            return "Saque PIX · pago"
         if r == "WITHDRAWAL_REJECTED":
             return "Saque PIX · devolvido"
         if r == "MANAGER_COMMISSION":

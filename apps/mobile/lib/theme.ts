@@ -148,6 +148,8 @@ export function withdrawalStatusLabel(status?: string | null) {
   switch ((status || "").toUpperCase()) {
     case "PENDING":
       return "Pendente";
+    case "APPROVED":
+      return "Aprovado";
     case "PAID":
       return "Pago";
     case "REJECTED":

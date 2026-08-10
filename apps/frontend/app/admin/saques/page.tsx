@@ -25,20 +25,15 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 
-type Filter = "" | "PENDING" | "PAID" | "REJECTED"
+type Filter = "" | "PENDING" | "APPROVED" | "PAID" | "REJECTED"
+type WithdrawalItem = Awaited<ReturnType<typeof adminListWithdrawals>>["items"][number]
 
 export default function AdminSaquesPage() {
-  const [items, setItems] = useState<
-    Awaited<ReturnType<typeof adminListWithdrawals>>["items"]
-  >([])
+  const [items, setItems] = useState<WithdrawalItem[]>([])
   const [total, setTotal] = useState(0)
   const [filter, setFilter] = useState<Filter>("PENDING")
   const [busyId, setBusyId] = useState<string | null>(null)
-  const [rejectTarget, setRejectTarget] = useState<{
-    id: string
-    email?: string | null
-    amount?: string | number
-  } | null>(null)
+  const [rejectTarget, setRejectTarget] = useState<WithdrawalItem | null>(null)
   const [rejectNotes, setRejectNotes] = useState("")
 
   const load = useCallback(() => {
@@ -57,18 +52,21 @@ export default function AdminSaquesPage() {
     load()
   }, [load])
 
-  const confirmReject = async () => {
-    if (!rejectTarget) return
-    setBusyId(rejectTarget.id)
+  const patchStatus = async (
+    id: string,
+    status: "APPROVED" | "PAID" | "REJECTED",
+    notes?: string
+  ) => {
+    setBusyId(id)
     try {
-      await adminPatchWithdrawal(
-        rejectTarget.id,
-        "REJECTED",
-        rejectNotes.trim() || undefined
-      )
-      toast.success("Saque recusado")
-      setRejectTarget(null)
-      setRejectNotes("")
+      await adminPatchWithdrawal(id, status, notes)
+      const ok =
+        status === "APPROVED"
+          ? "Saque aprovado — aguardando pagamento PIX"
+          : status === "PAID"
+            ? "Saque marcado como pago"
+            : "Saque recusado"
+      toast.success(ok)
       await load()
     } catch (e) {
       toast.error("Erro", {
@@ -79,16 +77,24 @@ export default function AdminSaquesPage() {
     }
   }
 
+  const confirmReject = async () => {
+    if (!rejectTarget) return
+    await patchStatus(rejectTarget.id, "REJECTED", rejectNotes.trim() || undefined)
+    setRejectTarget(null)
+    setRejectNotes("")
+  }
+
   return (
     <>
       <PanelTopBar
         title="Solicitações de saque"
-        subtitle="Aprovação manual · transferência PIX pela conta da plataforma"
+        subtitle="Aprovar autoriza o PIX · marcar como pago confirma a transferência"
         actions={
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
                 ["PENDING", "Pendentes"],
+                ["APPROVED", "Aprovados"],
                 ["", "Todos"],
                 ["PAID", "Pagos"],
                 ["REJECTED", "Recusados"],
@@ -173,9 +179,10 @@ export default function AdminSaquesPage() {
                     className={cn(
                       "rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
                       w.status === "PENDING" && "bg-[#FFF4E5] text-[#B45309]",
+                      w.status === "APPROVED" && "bg-[#E8EEF8] text-[#1D4ED8]",
                       w.status === "PAID" && "bg-[#E8F5EF] text-forest",
                       w.status === "REJECTED" && "bg-[#FFEDE4] text-[#C2400F]",
-                      !["PENDING", "PAID", "REJECTED"].includes(w.status) &&
+                      !["PENDING", "APPROVED", "PAID", "REJECTED"].includes(w.status) &&
                         "bg-[#F2EEE7] text-[#8A827A]"
                     )}
                   >
@@ -192,20 +199,7 @@ export default function AdminSaquesPage() {
                         size="sm"
                         className="bg-forest hover:bg-forest/90"
                         disabled={busyId === w.id}
-                        onClick={async () => {
-                          setBusyId(w.id)
-                          try {
-                            await adminPatchWithdrawal(w.id, "PAID")
-                            toast.success("Saque aprovado")
-                            await load()
-                          } catch (e) {
-                            toast.error("Erro", {
-                              description: e instanceof Error ? e.message : "Falha",
-                            })
-                          } finally {
-                            setBusyId(null)
-                          }
-                        }}
+                        onClick={() => patchStatus(w.id, "APPROVED")}
                       >
                         Aprovar
                       </Button>
@@ -216,11 +210,30 @@ export default function AdminSaquesPage() {
                         disabled={busyId === w.id}
                         onClick={() => {
                           setRejectNotes("")
-                          setRejectTarget({
-                            id: w.id,
-                            email: w.user_email,
-                            amount: w.amount_brl,
-                          })
+                          setRejectTarget(w)
+                        }}
+                      >
+                        Recusar
+                      </Button>
+                    </div>
+                  ) : w.status === "APPROVED" ? (
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        size="sm"
+                        className="bg-ink text-cream hover:bg-ink/90"
+                        disabled={busyId === w.id}
+                        onClick={() => patchStatus(w.id, "PAID")}
+                      >
+                        Marcar pago
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-[#D4CDC2] bg-white"
+                        disabled={busyId === w.id}
+                        onClick={() => {
+                          setRejectNotes("")
+                          setRejectTarget(w)
                         }}
                       >
                         Recusar
@@ -255,7 +268,7 @@ export default function AdminSaquesPage() {
             <DialogTitle className="font-display text-xl text-ink">Recusar saque</DialogTitle>
             <DialogDescription className="text-[#57504A]">
               {rejectTarget
-                ? `${rejectTarget.email || "Solicitante"} · ${brl(rejectTarget.amount)}`
+                ? `${rejectTarget.user_email || "Solicitante"} · ${brl(rejectTarget.amount_brl)}`
                 : "Informe o motivo, se quiser."}
             </DialogDescription>
           </DialogHeader>

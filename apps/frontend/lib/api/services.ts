@@ -301,7 +301,11 @@ export const adminListWithdrawals = (params?: {
     total: number
   }>(`/api/admin/finance/withdrawals${qs ? `?${qs}` : ""}`)
 }
-export const adminPatchWithdrawal = (id: string, status: "PAID" | "REJECTED", admin_notes?: string) =>
+export const adminPatchWithdrawal = (
+  id: string,
+  status: "APPROVED" | "PAID" | "REJECTED",
+  admin_notes?: string
+) =>
   api(`/api/admin/finance/withdrawals/${id}`, {
     method: "PATCH",
     body: JSON.stringify({ status, admin_notes }),
