@@ -10,6 +10,7 @@ Produto e repositório **independentes** do Registraaê. A base técnica (auth, 
 - **[Produto — fonte de verdade](docs/PRODUTO.md)**
 - **[Telas e fluxos (47)](docs/TELAS_E_FLUXOS.md)**
 - **[Roadmap produto final](docs/ROADMAP_PRODUTO_FINAL.md)**
+- **[CI/CD e deploy no droplet](docs/CI_CD_SETUP.md)**
 - [Estudo Fase 0 (histórico)](docs/ESTUDO_PRODUTO.md)
 - [Painéis 3b (arquivado)](docs/PAINEIS_ROADMAP.md)
 - Aceite visual: `docs/MVP design completo e fluxos fechados/` (47 telas)

@@ -12,4 +12,7 @@ export interface User {
   payout_account_holder?: string | null
   created_at?: string
   must_change_password?: boolean
+  verification_status?: string
+  full_name?: string | null
+  verification_reject_reason?: string | null
 }

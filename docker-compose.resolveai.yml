@@ -1,0 +1,141 @@
+# Produção no droplet (sem Redis/Celery — upload síncrono).
+# Uso: docker compose -f docker-compose.resolveai.yml up -d --build
+#
+# Portas (até Cloudflare):
+#   API  http://HOST:8003
+#   Web  http://HOST:3003
+
+services:
+  resolveai-db:
+    image: postgres:15-alpine
+    container_name: resolveai-db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-resolveai_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required}
+      POSTGRES_DB: ${POSTGRES_DB:-resolveai}
+    expose:
+      - "5432"
+    volumes:
+      - resolveai_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-resolveai_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - resolveai-network
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 128M
+
+  resolveai-backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    container_name: resolveai-backend
+    restart: always
+    working_dir: /app
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-resolveai_user}:${POSTGRES_PASSWORD}@resolveai-db:5432/${POSTGRES_DB:-resolveai}
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY required}
+      - DEBUG=${DEBUG:-false}
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
+      - REFRESH_TOKEN_EXPIRE_DAYS=${REFRESH_TOKEN_EXPIRE_DAYS:-30}
+      - FRONTEND_URL=${FRONTEND_URL:-http://64.23.143.175:3003}
+      - API_PUBLIC_URL=${API_PUBLIC_URL:-http://64.23.143.175:8003}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://64.23.143.175:3003,http://localhost:3000,http://localhost:8081}
+      - TRUSTED_HOSTS=${TRUSTED_HOSTS:-64.23.143.175,localhost,127.0.0.1,resolveai-backend}
+      - TRUST_PROXY_HEADERS=${TRUST_PROXY_HEADERS:-true}
+      - PLATFORM_FEE_PERCENT=${PLATFORM_FEE_PERCENT:-10}
+      - REFERRAL_FEE_PERCENT=${REFERRAL_FEE_PERCENT:-10}
+      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-}
+      - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID:-}
+      - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY:-}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME:-}
+      - S3_REGION=${S3_REGION:-us-east-1}
+      - STORAGE_PROVIDER=${STORAGE_PROVIDER:-auto}
+      - STORAGE_PUBLIC_BASE_URL=${STORAGE_PUBLIC_BASE_URL:-}
+      - R2_ACCOUNT_ID=${R2_ACCOUNT_ID:-}
+      - R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID:-}
+      - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY:-}
+      - R2_BUCKET_NAME=${R2_BUCKET_NAME:-}
+      - MERCADO_PAGO_ACCESS_TOKEN=${MERCADO_PAGO_ACCESS_TOKEN:-}
+      - MERCADO_PAGO_PUBLIC_KEY=${MERCADO_PAGO_PUBLIC_KEY:-}
+      - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID:-}
+      - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      - GOOGLE_OAUTH_REDIRECT_URI=${GOOGLE_OAUTH_REDIRECT_URI:-}
+      - SENDGRID_API_KEY=${SENDGRID_API_KEY:-}
+      - SENDGRID_FROM_EMAIL=${SENDGRID_FROM_EMAIL:-noreply@resolveai.app}
+      - SENDGRID_FROM_NAME=${SENDGRID_FROM_NAME:-resolveai-app}
+      - NN_APP_ID=${NN_APP_ID:-0}
+      - NN_APP_TOKEN=${NN_APP_TOKEN:-}
+      - RATE_LIMIT_ENABLED=${RATE_LIMIT_ENABLED:-true}
+      - DB_POOL_SIZE=${DB_POOL_SIZE:-5}
+      - DB_MAX_OVERFLOW=${DB_MAX_OVERFLOW:-10}
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app
+    ports:
+      - "${BACKEND_PORT:-8003}:8000"
+    depends_on:
+      resolveai-db:
+        condition: service_healthy
+    command: ["/app/start.sh"]
+    networks:
+      - resolveai-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+
+  resolveai-frontend:
+    build:
+      context: .
+      dockerfile: ./apps/frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:-http://64.23.143.175:8003}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://64.23.143.175:3003}
+        NEXT_PUBLIC_STORAGE_CDN_HOST: ${NEXT_PUBLIC_STORAGE_CDN_HOST:-cdn.resolveai.app}
+    container_name: resolveai-frontend
+    restart: always
+    environment:
+      - NODE_ENV=production
+    ports:
+      - "${FRONTEND_PORT:-3003}:3000"
+    depends_on:
+      resolveai-backend:
+        condition: service_healthy
+    networks:
+      - resolveai-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:3000 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+        reservations:
+          memory: 128M
+
+volumes:
+  resolveai_postgres_data:
+    driver: local
+
+networks:
+  resolveai-network:
+    driver: bridge

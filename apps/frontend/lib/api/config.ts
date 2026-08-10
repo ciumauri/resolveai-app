@@ -1,10 +1,14 @@
 /**
  * Configuração da API — resolveai-app
+ *
+ * Next.js só embute `NEXT_PUBLIC_*` com acesso estático
+ * (`process.env.NEXT_PUBLIC_SERVER_URL`). Não passar `process.env` inteiro.
  */
 
-export function getApiBaseUrlFromEnv(env: NodeJS.ProcessEnv, win: Window | undefined): string {
-  const envUrl = env.NEXT_PUBLIC_SERVER_URL || env.NEXT_PUBLIC_API_URL
-
+export function getApiBaseUrlFromEnv(
+  envUrl: string | undefined,
+  win: Window | undefined
+): string {
   if (envUrl && envUrl.includes("backend:8000")) {
     return "http://localhost:8000"
   }
@@ -24,7 +28,10 @@ export function getApiBaseUrlFromEnv(env: NodeJS.ProcessEnv, win: Window | undef
 }
 
 export const getApiBaseUrl = () =>
-  getApiBaseUrlFromEnv(process.env, typeof window !== "undefined" ? window : undefined)
+  getApiBaseUrlFromEnv(
+    process.env.NEXT_PUBLIC_SERVER_URL || process.env.NEXT_PUBLIC_API_URL,
+    typeof window !== "undefined" ? window : undefined
+  )
 
 export const API_BASE_URL = getApiBaseUrl()
 

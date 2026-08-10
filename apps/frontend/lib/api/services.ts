@@ -583,7 +583,7 @@ export const adminCreateCategory = (body: {
 }) => api<Category>("/api/admin/categories", { method: "POST", body: JSON.stringify(body) })
 export const adminPatchCategory = (
   id: string,
-  body: { name?: string; description?: string; active?: boolean }
+  body: { name?: string; description?: string | null; active?: boolean }
 ) => api<Category>(`/api/admin/categories/${id}`, { method: "PATCH", body: JSON.stringify(body) })
 
 export const adminGetStripe = () =>
@@ -629,7 +629,14 @@ export const adminPutLedgerSettings = (body: {
   referrer_fee_percent?: number
   provider_net_percent?: number
   referral_fee_percent?: number
-}) => api("/api/admin/ledger-settings", { method: "PUT", body: JSON.stringify(body) })
+}) =>
+  api<{
+    platform_fee_percent: number | string
+    referral_fee_percent: number | string
+    manager_fee_percent: number | string
+    referrer_fee_percent: number | string
+    provider_net_percent: number | string
+  }>("/api/admin/ledger-settings", { method: "PUT", body: JSON.stringify(body) })
 
 export const adminGetPrestadorCategories = (userId: string) =>
   api<string[]>(`/api/admin/users/${userId}/categories`)

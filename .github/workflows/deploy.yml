@@ -1,0 +1,107 @@
+name: Deploy Resolveaí
+
+on:
+  push:
+    branches:
+      - test
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Adicionar servidor ao known_hosts
+        run: |
+          ssh-keyscan -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Enviar arquivos para o servidor
+        run: |
+          set -e
+          REMOTE="${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }}"
+          DEST="/opt/repositories/resolveai-app"
+
+          ssh "$REMOTE" "mkdir -p $DEST/apps/backend $DEST/apps/frontend $DEST/nginx/conf.d"
+
+          echo "Enviando compose e lockfiles..."
+          scp docker-compose.resolveai.yml \
+            package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json \
+            "$REMOTE:$DEST/"
+
+          echo "Enviando backend..."
+          rsync -az --delete \
+            --exclude '__pycache__' \
+            --exclude '.venv' \
+            --exclude '*.pyc' \
+            --exclude '.pytest_cache' \
+            --exclude 'htmlcov' \
+            apps/backend/ "$REMOTE:$DEST/apps/backend/"
+
+          echo "Enviando frontend..."
+          rsync -az --delete \
+            --exclude 'node_modules' \
+            --exclude '.next' \
+            --exclude 'coverage' \
+            apps/frontend/ "$REMOTE:$DEST/apps/frontend/"
+
+          echo "Enviando nginx..."
+          rsync -az nginx/ "$REMOTE:$DEST/nginx/"
+
+          echo "Arquivos enviados"
+
+      - name: Deploy no servidor
+        run: |
+          ssh ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} 'set -e
+            cd /opt/repositories/resolveai-app
+
+            if command -v docker-compose >/dev/null 2>&1; then
+              DCOMPOSE="docker-compose"
+            else
+              DCOMPOSE="docker compose"
+            fi
+            echo "Usando: $DCOMPOSE"
+
+            if [ ! -f "docker-compose.resolveai.yml" ]; then
+              echo "Erro: docker-compose.resolveai.yml não encontrado"
+              exit 1
+            fi
+
+            if [ ! -f ".env" ]; then
+              echo "Erro: .env ausente em /opt/repositories/resolveai-app"
+              echo "Crie o .env no servidor antes do primeiro deploy (ver docs/CI_CD_SETUP.md)"
+              exit 1
+            fi
+
+            echo "Build e up..."
+            $DCOMPOSE -f docker-compose.resolveai.yml up -d --build
+
+            echo "Limpando imagens antigas..."
+            docker image prune -f
+
+            echo "Aguardando containers..."
+            sleep 20
+
+            echo "Status:"
+            $DCOMPOSE -f docker-compose.resolveai.yml ps
+
+            echo "Deploy concluído"'
+
+      - name: Health Check
+        run: |
+          sleep 15
+          if curl -fsS -H "Host: api.resolveai.temp" "http://${{ secrets.SERVER_HOST }}/health"; then
+            echo ""
+            echo "Health check OK"
+          else
+            echo "Health check falhou — containers podem ainda estar subindo"
+            exit 1
+          fi
