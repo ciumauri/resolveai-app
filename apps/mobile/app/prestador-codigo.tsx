@@ -7,6 +7,7 @@ import {
   Card,
   Field,
   Label,
+  PasswordField,
   PrimaryButton,
   ProgressSteps,
   Screen,
@@ -129,7 +130,7 @@ export default function PrestadorCodigoScreen() {
         onChangeText={setEmail}
       />
       <Label>Senha</Label>
-      <Field secureTextEntry placeholder="Mín. 6 caracteres" value={password} onChangeText={setPassword} />
+      <PasswordField placeholder="Mín. 6 caracteres" value={password} onChangeText={setPassword} />
       <PrimaryButton label={busy ? "Cadastrando…" : "Continuar"} onPress={onSubmit} disabled={busy} />
       <PrimaryButton label="Já tenho conta" variant="outline" onPress={() => router.push("/login")} />
     </Screen>

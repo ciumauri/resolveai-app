@@ -2,7 +2,7 @@ import { useState } from "react";
 import { router } from "expo-router";
 import { changePassword } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { AlertPopup, Field, PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
+import { AlertPopup, PasswordField, PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
 
 /** Obrigatório após reset admin (senha temporária 123456). */
 export default function NovaSenhaScreen() {
@@ -60,20 +60,17 @@ export default function NovaSenhaScreen() {
     <Screen scroll>
       <Title>Criar nova senha</Title>
       <Subtitle>Sua senha foi resetada. Defina uma nova para continuar usando o app.</Subtitle>
-      <Field
-        secureTextEntry
+      <PasswordField
         placeholder="Senha temporária (123456)"
         value={currentPassword}
         onChangeText={setCurrentPassword}
       />
-      <Field
-        secureTextEntry
+      <PasswordField
         placeholder="Nova senha"
         value={password}
         onChangeText={setPassword}
       />
-      <Field
-        secureTextEntry
+      <PasswordField
         placeholder="Confirmar nova senha"
         value={confirm}
         onChangeText={setConfirm}

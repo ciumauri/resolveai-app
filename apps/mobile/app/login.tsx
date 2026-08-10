@@ -3,7 +3,7 @@ import { Linking, Pressable, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/lib/auth";
 import { friendlyErrorMessage } from "@/lib/errors";
-import { AlertPopup, Field, PrimaryButton, Screen } from "@/components/ui";
+import { AlertPopup, Field, PasswordField, PrimaryButton, Screen } from "@/components/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 /** A14 — Entrar (e-mail/senha; hi-fi sem SMS) */
@@ -122,8 +122,7 @@ export default function LoginScreen() {
       >
         Senha
       </Text>
-      <Field
-        secureTextEntry
+      <PasswordField
         placeholder="Sua senha"
         value={password}
         onChangeText={setPassword}

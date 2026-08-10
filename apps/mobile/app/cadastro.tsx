@@ -3,7 +3,7 @@ import { Linking, Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useAuth } from "@/lib/auth";
 import { listCities, type City } from "@/lib/api";
-import { AlertPopup, Field, PrimaryButton, Screen } from "@/components/ui";
+import { AlertPopup, Field, PasswordField, PrimaryButton, Screen } from "@/components/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 /** A16 — Completar cadastro (contratante; hi-fi sem SMS) */
@@ -171,8 +171,7 @@ export default function CadastroScreen() {
       >
         Senha
       </Text>
-      <Field
-        secureTextEntry
+      <PasswordField
         placeholder="Mínimo 6 caracteres"
         value={password}
         onChangeText={setPassword}

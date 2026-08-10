@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -14,6 +14,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
@@ -209,6 +210,41 @@ export function Field(props: TextInputProps) {
       {...props}
       style={[styles.input, multiline && styles.inputMultiline, props.style]}
     />
+  );
+}
+
+/** Campo de senha com botão para mostrar/ocultar. */
+export function PasswordField({ style, ...props }: Omit<TextInputProps, "secureTextEntry">) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <View style={{ position: "relative" }}>
+      <Field
+        {...props}
+        secureTextEntry={!visible}
+        autoCapitalize={props.autoCapitalize ?? "none"}
+        autoCorrect={false}
+        textContentType={props.textContentType ?? "password"}
+        style={[{ paddingRight: 48 }, style]}
+      />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={visible ? "Ocultar senha" : "Mostrar senha"}
+        hitSlop={8}
+        onPress={() => setVisible((v) => !v)}
+        style={{
+          position: "absolute",
+          right: 12,
+          top: 14,
+          padding: 2,
+        }}
+      >
+        <Ionicons
+          name={visible ? "eye-off-outline" : "eye-outline"}
+          size={22}
+          color={colors.muted}
+        />
+      </Pressable>
+    </View>
   );
 }
 
