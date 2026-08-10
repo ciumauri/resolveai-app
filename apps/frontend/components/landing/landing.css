@@ -21,6 +21,13 @@ html:has(.landing-root) {
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  overflow-x: clip;
+}
+
+.landing-root *,
+.landing-root *::before,
+.landing-root *::after {
+  box-sizing: border-box;
 }
 
 .landing-root a {
@@ -799,14 +806,90 @@ html:has(.landing-root) {
   color: var(--green);
 }
 
+@media (max-width: 1024px) {
+  .landing-root .hero {
+    gap: 40px;
+  }
+
+  .landing-root .steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .landing-root .cat-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .landing-root .provider-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .landing-root .modelo-grid {
+    gap: 36px;
+  }
+}
+
 @media (max-width: 880px) {
+  .landing-root .wrap {
+    padding: 0 18px;
+  }
+
+  .landing-root nav {
+    padding: 14px 0;
+    gap: 12px;
+  }
+
+  .landing-root .nav-links {
+    display: none;
+  }
+
+  .landing-root .nav-cta {
+    padding: 11px 16px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
   .landing-root .hero {
     grid-template-columns: 1fr;
-    padding-top: 44px;
+    padding: 40px 0 28px;
+    gap: 36px;
   }
 
   .landing-root .hero p {
     max-width: none;
+    font-size: 17px;
+  }
+
+  .landing-root .hero-ctas .btn {
+    flex: 1 1 180px;
+  }
+
+  .landing-root .phone {
+    max-width: 260px;
+  }
+
+  .landing-root .trust {
+    padding: 12px 0 48px;
+  }
+
+  .landing-root .trust-row {
+    padding: 18px;
+    gap: 18px;
+  }
+
+  .landing-root .trust-div {
+    display: none;
+  }
+
+  .landing-root .trust-item {
+    min-width: calc(50% - 12px);
+  }
+
+  .landing-root section.block {
+    padding: 56px 0;
+  }
+
+  .landing-root .section-head {
+    margin-bottom: 32px;
   }
 
   .landing-root .steps {
@@ -821,6 +904,11 @@ html:has(.landing-root) {
     grid-template-columns: 1fr;
   }
 
+  .landing-root .receipt {
+    max-width: none;
+    margin: 0 auto;
+  }
+
   .landing-root .provider-grid {
     grid-template-columns: 1fr;
   }
@@ -828,17 +916,132 @@ html:has(.landing-root) {
   .landing-root .lead-panel {
     grid-template-columns: 1fr;
     padding: 26px;
-  }
-
-  .landing-root .nav-links {
-    display: none;
+    gap: 28px;
   }
 
   .landing-root .field-row {
     grid-template-columns: 1fr;
   }
 
-  .landing-root .trust-div {
-    display: none;
+  .landing-root .foot-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .landing-root .wrap {
+    padding: 0 16px;
+  }
+
+  .landing-root .logo-word {
+    font-size: 17px;
+  }
+
+  .landing-root .logo-mark {
+    width: 30px;
+    height: 30px;
+    font-size: 17px;
+  }
+
+  .landing-root .nav-cta {
+    padding: 10px 14px;
+  }
+
+  .landing-root .hero {
+    padding: 28px 0 20px;
+    gap: 28px;
+  }
+
+  .landing-root .hero h1 {
+    font-size: clamp(34px, 11vw, 48px);
+  }
+
+  .landing-root .hero p {
+    font-size: 16px;
+    margin: 18px 0 24px;
+  }
+
+  .landing-root .hero-ctas {
+    flex-direction: column;
+  }
+
+  .landing-root .hero-ctas .btn {
+    width: 100%;
+    flex: none;
+  }
+
+  .landing-root .hero-note {
+    align-items: flex-start;
+    line-height: 1.45;
+  }
+
+  .landing-root .phone {
+    max-width: 220px;
+  }
+
+  .landing-root .trust-item {
+    min-width: 100%;
+  }
+
+  .landing-root .trust-item .n {
+    font-size: 22px;
+  }
+
+  .landing-root section.block {
+    padding: 48px 0;
+  }
+
+  .landing-root .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-root .cat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .landing-root .split-item {
+    padding: 14px;
+  }
+
+  .landing-root .split-pct {
+    min-width: 56px;
+    font-size: 18px;
+  }
+
+  .landing-root .lead-panel {
+    padding: 20px;
+    border-radius: 18px;
+  }
+
+  .landing-root .tab {
+    min-width: 0;
+    font-size: 13px;
+    padding: 12px 8px;
+  }
+
+  .landing-root .btn {
+    font-size: 15px;
+    padding: 15px 20px;
+  }
+
+  .landing-root .landing-footer {
+    padding: 28px 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .landing-root .nav-cta {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+
+  .landing-root .cat-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .landing-root .cat {
+    padding: 14px 10px;
   }
 }
