@@ -5,6 +5,16 @@ import { PanelSurface, PanelTopBar, brl } from "@/components/panel-shell"
 import { getMyNetwork } from "@/lib/api/services"
 import { toast } from "@/lib/utils/toast"
 
+function statusTone(status?: string): { bg: string; fg: string; label: string } {
+  if (status === "pendente") {
+    return { bg: "#FFF4E5", fg: "#B45309", label: "Pendente" }
+  }
+  if (status === "ajustado") {
+    return { bg: "#FFEDE4", fg: "#C2400F", label: "Ajustado" }
+  }
+  return { bg: "#E8F5EF", fg: "#0E6B4F", label: "Creditado" }
+}
+
 export default function GerenteComissoesPage() {
   const [network, setNetwork] = useState<Awaited<ReturnType<typeof getMyNetwork>> | null>(null)
 
@@ -20,16 +30,18 @@ export default function GerenteComissoesPage() {
     let fee = 0
     for (const c of commissions) {
       gross += Number(c.gross_amount) || 0
-      fee += Number(c.referral_fee) || 0
+      fee += Number(c.credited_fee ?? c.referral_fee) || 0
     }
     return { gross, fee, pct: gross > 0 ? (fee / gross) * 100 : 10 }
   }, [commissions])
+
+  const pending = Number(network?.total_pending_brl || 0)
 
   return (
     <>
       <PanelTopBar
         title="Comissões"
-        subtitle="Extrato da fatia de indicação (10% direto ou 5% quando o prestador indica)"
+        subtitle="Extrato alinhado à carteira — disputa pode ajustar a fatia (mesmo destino do prestador)"
       />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
@@ -41,9 +53,11 @@ export default function GerenteComissoesPage() {
         </PanelSurface>
         <PanelSurface className="p-4">
           <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
-            Sua fatia
+            {pending > 0 ? "Pendente" : "Sua fatia"}
           </p>
-          <p className="font-display mt-1 text-2xl font-black">{totals.pct.toFixed(0)}%</p>
+          <p className="font-display mt-1 text-2xl font-black">
+            {pending > 0 ? brl(pending) : `${totals.pct.toFixed(0)}%`}
+          </p>
         </PanelSurface>
         <PanelSurface className="p-4">
           <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
@@ -67,23 +81,44 @@ export default function GerenteComissoesPage() {
             </tr>
           </thead>
           <tbody>
-            {commissions.map((c) => (
-              <tr key={c.order_id} className="border-t border-[#E0D9CD]">
-                <td className="px-5 py-4 font-medium">{c.prestador_email || c.order_id}</td>
-                <td className="px-5 py-4 tabular-nums">{brl(c.gross_amount)}</td>
-                <td className="px-5 py-4 font-semibold tabular-nums text-forest">
-                  {brl(c.referral_fee)}
-                </td>
-                <td className="px-5 py-4">
-                  <span className="rounded-md bg-[#E8F5EF] px-2 py-0.5 text-[10px] font-bold uppercase text-forest">
-                    {c.status || "creditado"}
-                  </span>
-                </td>
-                <td className="px-5 py-4 text-[#8A827A]">
-                  {c.paid_at ? new Date(c.paid_at).toLocaleDateString("pt-BR") : "—"}
-                </td>
-              </tr>
-            ))}
+            {commissions.map((c) => {
+              const tone = statusTone(c.status)
+              const expected = Number(c.expected_fee ?? c.referral_fee) || 0
+              const shown = Number(c.referral_fee) || 0
+              return (
+                <tr key={c.order_id} className="border-t border-[#E0D9CD]">
+                  <td className="px-5 py-4 font-medium">{c.prestador_email || c.order_id}</td>
+                  <td className="px-5 py-4 tabular-nums">
+                    {brl(c.gross_amount)}
+                    {c.status === "ajustado" &&
+                    Number(c.expected_gross || 0) > Number(c.gross_amount || 0) ? (
+                      <span className="mt-0.5 block text-[11px] font-normal text-[#8A827A] line-through">
+                        {brl(c.expected_gross)}
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="px-5 py-4 font-semibold tabular-nums text-forest">
+                    {brl(shown)}
+                    {c.status === "ajustado" && expected > shown ? (
+                      <span className="mt-0.5 block text-[11px] font-normal text-[#8A827A] line-through">
+                        {brl(expected)}
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="px-5 py-4">
+                    <span
+                      className="rounded-md px-2 py-0.5 text-[10px] font-bold uppercase"
+                      style={{ backgroundColor: tone.bg, color: tone.fg }}
+                    >
+                      {tone.label}
+                    </span>
+                  </td>
+                  <td className="px-5 py-4 text-[#8A827A]">
+                    {c.paid_at ? new Date(c.paid_at).toLocaleDateString("pt-BR") : "—"}
+                  </td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
         {!commissions.length && (

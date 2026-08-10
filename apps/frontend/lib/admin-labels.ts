@@ -37,6 +37,25 @@ export function paymentStatusLabel(status?: string | null) {
       return "Estornado"
     case "FAILED":
       return "Falhou"
+    case "REJECTED":
+      return "Recusado"
+    default:
+      return status || "—"
+  }
+}
+
+/** Status de solicitação de saque PIX. */
+export function withdrawalStatusLabel(status?: string | null) {
+  switch ((status || "").toUpperCase()) {
+    case "PENDING":
+      return "Pendente"
+    case "PAID":
+      return "Pago"
+    case "REJECTED":
+      return "Recusado"
+    case "CANCELED":
+    case "CANCELLED":
+      return "Cancelado"
     default:
       return status || "—"
   }

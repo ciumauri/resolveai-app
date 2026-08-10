@@ -147,7 +147,7 @@ export function quoteStatusLabel(status?: string | null) {
 export function withdrawalStatusLabel(status?: string | null) {
   switch ((status || "").toUpperCase()) {
     case "PENDING":
-      return "Em análise";
+      return "Pendente";
     case "PAID":
       return "Pago";
     case "REJECTED":

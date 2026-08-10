@@ -53,14 +53,55 @@ def test_finance_summary_after_paid_order(
 
 @pytest.mark.integration
 def test_gerente_network(db, city, category, contratante, gerente, prestador):
-    _, _, order = quote_and_accept(
+    req, _, order = quote_and_accept(
         db, contratante=contratante, provider=prestador, city=city, category=category, amount="100.00"
     )
     pay_order(db, order)
     net = admin_finance_service.gerente_network(db, gerente)
     assert net["prestadores_count"] >= 1
-    assert Decimal(net["total_commission_brl"]) == Decimal("10.00")
-    assert len(net["commission_series"]) == 6
+    # Pago mas ainda em escrow → previsto pendente, creditado 0
+    assert Decimal(net["total_commission_brl"]) == Decimal("0.00")
+    assert Decimal(net["total_pending_brl"]) == Decimal("10.00")
+    assert net["commissions"][0]["status"] == "pendente"
+
+    from tests.helpers_flow import confirm_complete
+
+    confirm_complete(db, contratante, req.id)
+    net2 = admin_finance_service.gerente_network(db, gerente)
+    assert Decimal(net2["total_commission_brl"]) == Decimal("10.00")
+    assert Decimal(net2["total_pending_brl"]) == Decimal("0.00")
+    assert net2["commissions"][0]["status"] == "creditado"
+    assert len(net2["commission_series"]) == 6
+
+
+@pytest.mark.integration
+def test_gerente_network_respeita_disputa_split(
+    db, city, category, contratante, gerente, prestador
+):
+    """SPLIT pela metade: creditado = 5 de 10 previstos (carteira alinhada)."""
+    from app.services import dispute_service
+
+    _, _, order = quote_and_accept(
+        db, contratante=contratante, provider=prestador, city=city, category=category, amount="100.00"
+    )
+    pay_order(db, order)
+    dispute = dispute_service.open_dispute(
+        db,
+        user=contratante,
+        order_id=order.id,
+        reason="Problema no serviço",
+        client_message="não ficou bom",
+    )
+    dispute_service.resolve_dispute(db, dispute_id=dispute.id, resolution="SPLIT")
+
+    net = admin_finance_service.gerente_network(db, gerente)
+    assert Decimal(net["total_commission_brl"]) == Decimal("5.00")
+    row = net["commissions"][0]
+    assert Decimal(row["credited_fee"]) == Decimal("5.00")
+    assert Decimal(row["expected_fee"]) == Decimal("10.00")
+    assert Decimal(row["gross_amount"]) == Decimal("50.00")
+    assert Decimal(row["expected_gross"]) == Decimal("100.00")
+    assert row["status"] == "ajustado"
 
 
 @pytest.mark.integration

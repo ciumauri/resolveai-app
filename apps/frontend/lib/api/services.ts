@@ -185,13 +185,18 @@ export const getMyNetwork = () =>
       prestador_id?: string
       prestador_email?: string | null
       referral_fee: string
+      expected_fee?: string
+      credited_fee?: string
+      pending_fee?: string
       manager_fee?: string
       referrer_fee?: string
       gross_amount: string
+      expected_gross?: string
       paid_at?: string | null
       status?: string
     }>
     total_commission_brl: string
+    total_pending_brl?: string
     prestadores_count: number
     ativos_count?: number
     commission_series?: Array<{

@@ -18,8 +18,9 @@ import {
   updatePayout,
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { AlertPopup, Chip, Loader, PrimaryButton } from "@/components/ui";
+import { AlertPopup, Chip, Loader, MoneyField, PrimaryButton } from "@/components/ui";
 import { useSafeBottomPad } from "@/lib/safe-area";
+import { parseBrlInput } from "@/lib/money";
 import { brl, colors, fonts, spacing } from "@/lib/theme";
 
 type Tx = {
@@ -31,17 +32,6 @@ type Tx = {
 };
 
 type PixType = "CPF" | "PHONE" | "EMAIL" | "RANDOM";
-
-function parseAmount(raw: string): number {
-  const cleaned = String(raw || "")
-    .trim()
-    .replace(/\s/g, "")
-    .replace(/R\$\s?/i, "")
-    .replace(/\./g, "")
-    .replace(",", ".");
-  const n = Number(cleaned);
-  return Number.isFinite(n) ? n : NaN;
-}
 
 function formatMoneyParts(value: string | number) {
   const n = Number(value) || 0;
@@ -180,7 +170,7 @@ export default function CarteiraScreen() {
   };
 
   const confirmWithdraw = async () => {
-    const n = parseAmount(amount);
+    const n = parseBrlInput(amount);
     if (!n || n <= 0) {
       setAlert({ title: "Valor inválido", message: "Informe um valor maior que zero." });
       return;
@@ -612,22 +602,12 @@ export default function CarteiraScreen() {
                 >
                   Valor do saque
                 </Text>
-                <TextInput
+                <MoneyField
                   value={amount}
-                  onChangeText={(t) => setAmount(t.replace(/[^\d.,]/g, ""))}
-                  keyboardType={Platform.OS === "web" ? "default" : "decimal-pad"}
-                  placeholder="0,00"
-                  placeholderTextColor={colors.muted}
+                  onChangeValue={(masked) => setAmount(masked)}
                   style={{
-                    backgroundColor: colors.white,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                    borderRadius: 14,
-                    paddingHorizontal: 16,
-                    paddingVertical: 14,
                     fontFamily: fonts.display,
                     fontSize: 22,
-                    color: colors.ink,
                     marginBottom: spacing.md,
                   }}
                 />

@@ -370,6 +370,91 @@ def list_service_requests(
     return items, total
 
 
+def _gerente_expected_cut(order: ServiceOrder, gerente: User) -> tuple[Decimal, Decimal, Decimal]:
+    """Fatia prevista no pedido (antes de disputa/liberação)."""
+    manager_fee = Decimal(str(getattr(order, "manager_fee", 0) or 0))
+    referrer_fee = Decimal(str(getattr(order, "referrer_fee", 0) or 0))
+    my_cut = Decimal("0")
+    if manager_fee > 0 or referrer_fee > 0:
+        if order.city_manager_user_id == gerente.id:
+            my_cut += manager_fee
+        if (
+            order.referred_by_user_id == gerente.id
+            and order.referred_by_user_id != order.city_manager_user_id
+        ):
+            my_cut += referrer_fee
+    elif order.referred_by_user_id == gerente.id:
+        my_cut = Decimal(str(order.referral_fee or 0))
+    return my_cut, manager_fee, referrer_fee
+
+
+def _gerente_ledger_for_order(db: Session, gerente: User, order_id) -> tuple[Decimal, Decimal]:
+    """
+    Retorna (creditado_available, ainda_pendente) deste pedido na carteira do gerente.
+    Creditado = liberações (MANAGER/REFERRAL_COMMISSION). Pendente = holds restantes.
+    """
+    from app.models.wallet import WalletTransaction
+    from app.services.ledger_service import get_or_create_wallet
+
+    wallet = get_or_create_wallet(db, gerente.id)
+    credited = Decimal(
+        str(
+            db.scalar(
+                select(func.coalesce(func.sum(WalletTransaction.amount), 0)).where(
+                    WalletTransaction.wallet_id == wallet.id,
+                    WalletTransaction.service_order_id == order_id,
+                    WalletTransaction.reason.in_(
+                        ("MANAGER_COMMISSION", "REFERRAL_COMMISSION")
+                    ),
+                )
+            )
+            or 0
+        )
+    )
+    held = Decimal(
+        str(
+            db.scalar(
+                select(func.coalesce(func.sum(WalletTransaction.amount), 0)).where(
+                    WalletTransaction.wallet_id == wallet.id,
+                    WalletTransaction.service_order_id == order_id,
+                    WalletTransaction.reason.in_(
+                        ("MANAGER_COMMISSION_HOLD", "REFERRAL_COMMISSION_HOLD")
+                    ),
+                )
+            )
+            or 0
+        )
+    )
+    voided = Decimal(
+        str(
+            db.scalar(
+                select(func.coalesce(func.sum(WalletTransaction.amount), 0)).where(
+                    WalletTransaction.wallet_id == wallet.id,
+                    WalletTransaction.service_order_id == order_id,
+                    WalletTransaction.reason.in_(
+                        ("DISPUTE_SPLIT_VOID", "DISPUTE_REFUND_VOID")
+                    ),
+                )
+            )
+            or 0
+        )
+    )
+    pending = max(Decimal("0"), held - credited - voided)
+    return credited.quantize(Decimal("0.01")), pending.quantize(Decimal("0.01"))
+
+
+def _commission_status(*, expected: Decimal, credited: Decimal, pending: Decimal) -> str:
+    if pending > 0 and credited <= 0:
+        return "pendente"
+    if credited > 0 and credited + Decimal("0.005") < expected:
+        return "ajustado"
+    if credited > 0:
+        return "creditado"
+    if expected > 0:
+        return "pendente"
+    return "creditado"
+
+
 def gerente_network(db: Session, gerente: User) -> dict:
     prestadores = list(
         db.scalars(
@@ -382,6 +467,7 @@ def gerente_network(db: Session, gerente: User) -> dict:
     )
     commissions = []
     total_commission = Decimal("0")
+    total_pending = Decimal("0")
     stats_by_prestador: dict[str, dict] = {
         str(p.id): {"jobs": 0, "commission": Decimal("0"), "gross": Decimal("0")} for p in prestadores
     }
@@ -397,41 +483,54 @@ def gerente_network(db: Session, gerente: User) -> dict:
         )
     ).all()
     for o in orders:
-        manager_fee = Decimal(str(getattr(o, "manager_fee", 0) or 0))
-        referrer_fee = Decimal(str(getattr(o, "referrer_fee", 0) or 0))
-        my_cut = Decimal("0")
-        if manager_fee > 0 or referrer_fee > 0:
-            if o.city_manager_user_id == gerente.id:
-                my_cut += manager_fee
-            if (
-                o.referred_by_user_id == gerente.id
-                and o.referred_by_user_id != o.city_manager_user_id
-            ):
-                my_cut += referrer_fee
-        elif o.referred_by_user_id == gerente.id:
-            my_cut = Decimal(str(o.referral_fee or 0))
+        my_cut, manager_fee, referrer_fee = _gerente_expected_cut(o, gerente)
 
         if my_cut <= 0 and o.city_manager_user_id != gerente.id and o.referred_by_user_id != gerente.id:
             continue
 
-        total_commission += my_cut
+        credited, pending = _gerente_ledger_for_order(db, gerente, o.id)
+        # Exibe o que já foi à carteira; se ainda retido, mostra o previsto
+        if credited > 0:
+            shown = credited
+        elif pending > 0:
+            shown = my_cut
+        else:
+            shown = Decimal("0")
+
+        order_gross = Decimal(str(o.gross_amount or 0))
+        # Bruto acompanha a mesma fração liberada (SPLIT 50% → bruto metade)
+        if my_cut > 0 and credited > 0:
+            shown_gross = (order_gross * credited / my_cut).quantize(Decimal("0.01"))
+        elif pending > 0:
+            shown_gross = order_gross
+        else:
+            shown_gross = Decimal("0.00")
+
+        status = _commission_status(expected=my_cut, credited=credited, pending=pending)
+        total_commission += credited
+        total_pending += pending
+
         prestador = db.get(User, o.prestador_id)
         pid = str(o.prestador_id)
         if pid in stats_by_prestador:
             stats_by_prestador[pid]["jobs"] += 1
-            stats_by_prestador[pid]["commission"] += my_cut
-            stats_by_prestador[pid]["gross"] += Decimal(str(o.gross_amount))
+            stats_by_prestador[pid]["commission"] += credited if credited > 0 else pending
+            stats_by_prestador[pid]["gross"] += shown_gross
         commissions.append(
             {
                 "order_id": str(o.id),
                 "prestador_id": pid,
                 "prestador_email": prestador.email if prestador else None,
-                "referral_fee": str(my_cut.quantize(Decimal("0.01"))),
+                "referral_fee": str(shown.quantize(Decimal("0.01"))),
+                "expected_fee": str(my_cut.quantize(Decimal("0.01"))),
+                "credited_fee": str(credited.quantize(Decimal("0.01"))),
+                "pending_fee": str(pending.quantize(Decimal("0.01"))),
                 "manager_fee": str(manager_fee.quantize(Decimal("0.01"))),
                 "referrer_fee": str(referrer_fee.quantize(Decimal("0.01"))),
-                "gross_amount": str(o.gross_amount),
+                "gross_amount": str(shown_gross),
+                "expected_gross": str(order_gross.quantize(Decimal("0.01"))),
                 "paid_at": o.paid_at.isoformat() if o.paid_at else None,
-                "status": "creditado",
+                "status": status,
             }
         )
 
@@ -455,7 +554,7 @@ def gerente_network(db: Session, gerente: User) -> dict:
             if paid.tzinfo is None:
                 paid = paid.replace(tzinfo=timezone.utc)
             if s <= paid < e:
-                total_m += Decimal(c["referral_fee"])
+                total_m += Decimal(c["credited_fee"])
         series.append(
             {
                 "year": yy,
@@ -487,6 +586,7 @@ def gerente_network(db: Session, gerente: User) -> dict:
         ],
         "commissions": commissions,
         "total_commission_brl": str(total_commission.quantize(Decimal("0.01"))),
+        "total_pending_brl": str(total_pending.quantize(Decimal("0.01"))),
         "prestadores_count": len(prestadores),
         "ativos_count": ativos,
         "commission_series": series,

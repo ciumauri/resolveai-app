@@ -18,6 +18,7 @@ import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 import { useSafeBottomPad } from "@/lib/safe-area";
+import { formatBrlInput, parseBrlInput } from "@/lib/money";
 
 export function Screen({
   children,
@@ -207,6 +208,33 @@ export function Field(props: TextInputProps) {
       textAlignVertical={multiline ? "top" : "center"}
       {...props}
       style={[styles.input, multiline && styles.inputMultiline, props.style]}
+    />
+  );
+}
+
+/** Input de valor no padrão brasileiro: R$ 1.234,56 */
+export function MoneyField({
+  value,
+  onChangeValue,
+  style,
+  ...props
+}: Omit<TextInputProps, "value" | "onChangeText" | "keyboardType"> & {
+  value: string;
+  onChangeValue: (masked: string, amount: number) => void;
+}) {
+  return (
+    <Field
+      {...props}
+      value={value}
+      placeholder={props.placeholder ?? "R$ 0,00"}
+      keyboardType="number-pad"
+      inputMode="numeric"
+      autoCorrect={false}
+      onChangeText={(t) => {
+        const masked = formatBrlInput(t);
+        onChangeValue(masked, parseBrlInput(masked));
+      }}
+      style={[{ fontVariant: ["tabular-nums"] }, style]}
     />
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Platform, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { createQuote, getServiceRequest, previewFee, type ServiceRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -13,6 +13,7 @@ import {
   Field,
   Label,
   Loader,
+  MoneyField,
   PrimaryButton,
   Screen,
   SplitLivePanel,
@@ -20,6 +21,7 @@ import {
   Subtitle,
   Title,
 } from "@/components/ui";
+import { formatBrlInput, parseBrlInput } from "@/lib/money";
 import { colors, fonts, urgencyLabel } from "@/lib/theme";
 import { useUnreadForRequest } from "@/lib/unread";
 
@@ -47,8 +49,8 @@ export default function OrcarScreen() {
   }, [id]);
 
   useEffect(() => {
-    const n = Number(String(amount).replace(",", "."));
-    if (!n || n <= 0) {
+    const n = parseBrlInput(amount);
+    if (!Number.isFinite(n) || n <= 0) {
       setSplit(null);
       return;
     }
@@ -74,8 +76,8 @@ export default function OrcarScreen() {
       });
       return;
     }
-    const n = Number(String(amount).replace(",", "."));
-    if (!n || n <= 0) {
+    const n = parseBrlInput(amount);
+    if (!Number.isFinite(n) || n <= 0) {
       setAlert({ title: "Valor inválido", message: "Informe o valor do orçamento." });
       return;
     }
@@ -95,7 +97,8 @@ export default function OrcarScreen() {
 
   if (!req) return <Loader />;
 
-  const gross = Number(String(amount).replace(",", ".")) || 0;
+  const gross = parseBrlInput(amount);
+  const grossSafe = Number.isFinite(gross) && gross > 0 ? gross : 0;
 
   return (
     <Screen scroll>
@@ -131,24 +134,20 @@ export default function OrcarScreen() {
         />
       </Card>
 
-      <Label>Valor ao cliente (R$)</Label>
-      <Field
-        placeholder="180"
-        keyboardType={Platform.OS === "web" ? "default" : "decimal-pad"}
-        inputMode="decimal"
+      <Label>Valor ao cliente</Label>
+      <MoneyField
         value={amount}
-        onChangeText={(t) => setAmount(t.replace(/[^\d.,]/g, ""))}
-        autoCorrect={false}
+        onChangeValue={(masked) => setAmount(masked)}
         editable={!blocked}
       />
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-        {["150", "180", "240", "320"].map((v) => (
+        {[150, 180, 240, 320].map((v) => (
           <Chip
             key={v}
-            label={`R$ ${v}`}
-            active={amount === v}
+            label={formatBrlInput(v)}
+            active={parseBrlInput(amount) === v}
             onPress={() => {
-              if (!blocked) setAmount(v);
+              if (!blocked) setAmount(formatBrlInput(v));
             }}
           />
         ))}
@@ -168,7 +167,7 @@ export default function OrcarScreen() {
 
       {split ? (
         <SplitLivePanel
-          gross={gross}
+          gross={grossSafe}
           provider={Number(split.provider_net)}
           platform={Number(split.platform_fee)}
           referral={Number(split.referral_fee)}
@@ -178,7 +177,7 @@ export default function OrcarScreen() {
       <PrimaryButton
         label={busy ? "…" : blocked ? "Orçamento bloqueado" : "Enviar orçamento"}
         onPress={onSubmit}
-        disabled={busy || !gross || blocked}
+        disabled={busy || !grossSafe || blocked}
       />
       <PrimaryButton
         label={unread ? `Chat com o cliente (${unread})` : "Chat com o cliente"}

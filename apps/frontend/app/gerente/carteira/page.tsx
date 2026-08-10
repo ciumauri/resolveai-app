@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from "react"
 import { PanelSurface, PanelTopBar, brl } from "@/components/panel-shell"
+import { CurrencyInput } from "@/components/currency-input"
 import { createWithdrawal, getMyWallet, listMyWithdrawals } from "@/lib/api/services"
 import { updatePayoutProfile } from "@/lib/api/auth"
 import { useAuth } from "@/lib/contexts/auth-context"
+import { parseBrlInput } from "@/lib/money"
+import { withdrawalStatusLabel } from "@/lib/admin-labels"
 import { toast } from "@/lib/utils/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -32,6 +35,8 @@ export default function GerenteCarteiraPage() {
     load().catch((e) => toast.error("Erro", { description: e.message }))
   }, [user])
 
+  const amountNumber = parseBrlInput(amount)
+
   return (
     <>
       <PanelTopBar title="Carteira" subtitle="Saldo e saques PIX" />
@@ -43,20 +48,17 @@ export default function GerenteCarteiraPage() {
           <p className="text-sm text-[#8A827A]">Pendente em saque: {brl(pending)}</p>
           <div className="space-y-2 pt-2">
             <Label>Valor do saque</Label>
-            <Input
-              type="number"
-              step="0.01"
-              min="1"
+            <CurrencyInput
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={(masked) => setAmount(masked)}
               className="border-[#D4CDC2] bg-white"
             />
             <Button
               className="bg-forest"
-              disabled={!amount}
+              disabled={!Number.isFinite(amountNumber) || amountNumber <= 0}
               onClick={async () => {
                 try {
-                  await createWithdrawal(Number(amount))
+                  await createWithdrawal(amountNumber)
                   toast.success("Saque solicitado")
                   setAmount("")
                   await load()
@@ -105,7 +107,7 @@ export default function GerenteCarteiraPage() {
               className="flex justify-between border-b border-[#E0D9CD] py-2.5 text-sm last:border-0"
             >
               <span>{brl(w.amount_brl)}</span>
-              <span className="text-[#8A827A]">{w.status}</span>
+              <span className="text-[#8A827A]">{withdrawalStatusLabel(w.status)}</span>
             </div>
           ))}
           {withdrawals.length === 0 && (

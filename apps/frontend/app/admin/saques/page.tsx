@@ -9,9 +9,20 @@ import {
   initialsFromEmail,
 } from "@/components/panel-shell"
 import { adminListWithdrawals, adminPatchWithdrawal } from "@/lib/api/services"
+import { withdrawalStatusLabel } from "@/lib/admin-labels"
 import { downloadCsv } from "@/lib/csv"
 import { toast } from "@/lib/utils/toast"
 import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 
 type Filter = "" | "PENDING" | "PAID" | "REJECTED"
@@ -23,6 +34,12 @@ export default function AdminSaquesPage() {
   const [total, setTotal] = useState(0)
   const [filter, setFilter] = useState<Filter>("PENDING")
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [rejectTarget, setRejectTarget] = useState<{
+    id: string
+    email?: string | null
+    amount?: string | number
+  } | null>(null)
+  const [rejectNotes, setRejectNotes] = useState("")
 
   const load = useCallback(() => {
     adminListWithdrawals({
@@ -39,6 +56,28 @@ export default function AdminSaquesPage() {
   useEffect(() => {
     load()
   }, [load])
+
+  const confirmReject = async () => {
+    if (!rejectTarget) return
+    setBusyId(rejectTarget.id)
+    try {
+      await adminPatchWithdrawal(
+        rejectTarget.id,
+        "REJECTED",
+        rejectNotes.trim() || undefined
+      )
+      toast.success("Saque recusado")
+      setRejectTarget(null)
+      setRejectNotes("")
+      await load()
+    } catch (e) {
+      toast.error("Erro", {
+        description: e instanceof Error ? e.message : "Falha",
+      })
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   return (
     <>
@@ -86,7 +125,7 @@ export default function AdminSaquesPage() {
                     w.pix_key_snapshot,
                     w.amount_brl,
                     w.ref || "",
-                    w.status,
+                    withdrawalStatusLabel(w.status),
                     w.admin_notes || "",
                     w.created_at,
                   ])
@@ -130,8 +169,17 @@ export default function AdminSaquesPage() {
                 <td className="px-5 py-4 font-semibold tabular-nums">{brl(w.amount_brl)}</td>
                 <td className="px-5 py-4 text-xs text-[#8A827A]">{w.ref || "—"}</td>
                 <td className="px-5 py-4">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-[#8A827A]">
-                    {w.status}
+                  <span
+                    className={cn(
+                      "rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+                      w.status === "PENDING" && "bg-[#FFF4E5] text-[#B45309]",
+                      w.status === "PAID" && "bg-[#E8F5EF] text-forest",
+                      w.status === "REJECTED" && "bg-[#FFEDE4] text-[#C2400F]",
+                      !["PENDING", "PAID", "REJECTED"].includes(w.status) &&
+                        "bg-[#F2EEE7] text-[#8A827A]"
+                    )}
+                  >
+                    {withdrawalStatusLabel(w.status)}
                   </span>
                   {w.admin_notes ? (
                     <span className="mt-0.5 block text-[11px] text-[#8A827A]">{w.admin_notes}</span>
@@ -166,25 +214,13 @@ export default function AdminSaquesPage() {
                         variant="outline"
                         className="border-[#D4CDC2] bg-white"
                         disabled={busyId === w.id}
-                        onClick={async () => {
-                          const notes = window.prompt("Motivo da recusa (opcional):")
-                          if (notes === null) return
-                          setBusyId(w.id)
-                          try {
-                            await adminPatchWithdrawal(
-                              w.id,
-                              "REJECTED",
-                              notes.trim() || undefined
-                            )
-                            toast.success("Saque recusado")
-                            await load()
-                          } catch (e) {
-                            toast.error("Erro", {
-                              description: e instanceof Error ? e.message : "Falha",
-                            })
-                          } finally {
-                            setBusyId(null)
-                          }
+                        onClick={() => {
+                          setRejectNotes("")
+                          setRejectTarget({
+                            id: w.id,
+                            email: w.user_email,
+                            amount: w.amount_brl,
+                          })
                         }}
                       >
                         Recusar
@@ -204,6 +240,58 @@ export default function AdminSaquesPage() {
           </p>
         )}
       </PanelSurface>
+
+      <Dialog
+        open={!!rejectTarget}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRejectTarget(null)
+            setRejectNotes("")
+          }
+        }}
+      >
+        <DialogContent className="border-[#E0D9CD] bg-[#F7F3EC] sm:max-w-md" showClose>
+          <DialogHeader>
+            <DialogTitle className="font-display text-xl text-ink">Recusar saque</DialogTitle>
+            <DialogDescription className="text-[#57504A]">
+              {rejectTarget
+                ? `${rejectTarget.email || "Solicitante"} · ${brl(rejectTarget.amount)}`
+                : "Informe o motivo, se quiser."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="reject-notes">Motivo da recusa (opcional)</Label>
+            <Input
+              id="reject-notes"
+              value={rejectNotes}
+              onChange={(e) => setRejectNotes(e.target.value)}
+              placeholder="Ex.: chave PIX inválida"
+              className="border-[#D4CDC2] bg-white"
+              autoFocus
+            />
+          </div>
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              className="border-[#D4CDC2] bg-white"
+              onClick={() => {
+                setRejectTarget(null)
+                setRejectNotes("")
+              }}
+              disabled={busyId === rejectTarget?.id}
+            >
+              Cancelar
+            </Button>
+            <Button
+              className="bg-ink text-cream hover:bg-ink/90"
+              onClick={confirmReject}
+              disabled={busyId === rejectTarget?.id}
+            >
+              {busyId === rejectTarget?.id ? "Recusando…" : "Confirmar recusa"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   )
 }
