@@ -40,7 +40,7 @@ export default function AdminPedidoDetailPage() {
     return (
       <>
         <PanelTopBar title="Pedido" subtitle="Carregando…" />
-        <PanelSurface className="p-8 text-sm text-[#8A827A]">Buscando ledger…</PanelSurface>
+        <PanelSurface className="p-8 text-sm text-[#7A8C7C]">Buscando ledger…</PanelSurface>
       </>
     )
   }
@@ -61,7 +61,7 @@ export default function AdminPedidoDetailPage() {
                 Chamado aberto
               </span>
             ) : null}
-            <Button asChild variant="outline" className="border-[#D4CDC2] bg-white">
+            <Button asChild variant="outline" className="border-[#C5D4BE] bg-white">
               <Link href="/admin/pedidos">← Lista</Link>
             </Button>
           </div>
@@ -70,17 +70,17 @@ export default function AdminPedidoDetailPage() {
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <PanelSurface className="p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">Bruto</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">Bruto</p>
           <p className="font-display mt-1 text-xl font-black">{brl(order.gross_amount)}</p>
         </PanelSurface>
         <PanelSurface className="p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             Plataforma
           </p>
           <p className="font-display mt-1 text-xl font-black">{brl(order.platform_fee)}</p>
         </PanelSurface>
         <PanelSurface className="p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             Gerente / Indicador
           </p>
           <p className="font-display mt-1 text-lg font-black">
@@ -89,7 +89,7 @@ export default function AdminPedidoDetailPage() {
           </p>
         </PanelSurface>
         <PanelSurface className="p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             Prestador
           </p>
           <p className="font-display mt-1 text-xl font-black text-forest">
@@ -103,32 +103,32 @@ export default function AdminPedidoDetailPage() {
           <h2 className="font-display text-lg font-extrabold">Partes</h2>
           <dl className="mt-3 space-y-2 text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="text-[#8A827A]">Contratante</dt>
+              <dt className="text-[#7A8C7C]">Contratante</dt>
               <dd className="font-medium">{parties.contratante?.email || "—"}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-[#8A827A]">Prestador</dt>
+              <dt className="text-[#7A8C7C]">Prestador</dt>
               <dd className="font-medium">{parties.prestador?.email || "—"}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-[#8A827A]">Gerente da cidade</dt>
+              <dt className="text-[#7A8C7C]">Gerente da cidade</dt>
               <dd className="font-medium">{parties.city_manager?.email || "—"}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-[#8A827A]">Indicador (código)</dt>
+              <dt className="text-[#7A8C7C]">Indicador (código)</dt>
               <dd className="font-medium">{parties.referrer?.email || "—"}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-[#8A827A]">Pagamento</dt>
+              <dt className="text-[#7A8C7C]">Pagamento</dt>
               <dd className="font-medium">
                 {paymentStatusDisplay(order.payment_status, order.psp_provider)}
               </dd>
             </div>
           </dl>
           {request ? (
-            <div className="mt-4 border-t border-[#E0D9CD] pt-4 text-sm">
+            <div className="mt-4 border-t border-[#D0DCC8] pt-4 text-sm">
               <p className="font-semibold">{request.title || "Solicitação"}</p>
-              <p className="mt-1 text-[#8A827A]">{requestStatusLabel(request.status)}</p>
+              <p className="mt-1 text-[#7A8C7C]">{requestStatusLabel(request.status)}</p>
               <p className="mt-2 text-ink/80">{request.address_text}</p>
             </div>
           ) : null}
@@ -150,7 +150,7 @@ export default function AdminPedidoDetailPage() {
                     <p className={`font-medium ${isChamado ? "text-red-700" : ""}`}>
                       {EVENT_LABEL[t.event] || t.event}
                     </p>
-                    <p className="text-xs text-[#8A827A]">
+                    <p className="text-xs text-[#7A8C7C]">
                       {[timelineStatusLabel(t.status), t.detail]
                         .filter(Boolean)
                         .join(" · ")}
@@ -161,14 +161,14 @@ export default function AdminPedidoDetailPage() {
               )
             })}
             {order.timeline.length === 0 && (
-              <li className="text-sm text-[#8A827A]">Sem eventos registrados.</li>
+              <li className="text-sm text-[#7A8C7C]">Sem eventos registrados.</li>
             )}
           </ol>
         </PanelSurface>
       </div>
 
       <PanelSurface className="overflow-hidden">
-        <div className="border-b border-[#E0D9CD] px-5 py-3">
+        <div className="border-b border-[#D0DCC8] px-5 py-3">
           <h2 className="font-display text-base font-extrabold">Lançamentos da carteira</h2>
           {openDispute ? (
             <p className="mt-1 text-xs text-red-700">
@@ -178,7 +178,7 @@ export default function AdminPedidoDetailPage() {
           ) : null}
         </div>
         <table className="w-full text-sm">
-          <thead className="bg-[#F7F3EC]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+          <thead className="bg-[#EFF4EA]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             <tr>
               <th className="px-5 py-3">Motivo</th>
               <th className="px-5 py-3">Tipo</th>
@@ -194,7 +194,7 @@ export default function AdminPedidoDetailPage() {
                   t.reason === "PROVIDER_EARNING_HOLD" ||
                   t.reason === "MANAGER_COMMISSION_HOLD")
               return (
-                <tr key={t.id} className="border-t border-[#E0D9CD]">
+                <tr key={t.id} className="border-t border-[#D0DCC8]">
                   <td className="px-5 py-3 text-sm">
                     {walletReasonLabel(t.reason)}
                     {held ? (
@@ -205,7 +205,7 @@ export default function AdminPedidoDetailPage() {
                   </td>
                   <td className="px-5 py-3">{walletTypeLabel(t.type)}</td>
                   <td className="px-5 py-3 font-semibold tabular-nums">{brl(t.amount)}</td>
-                  <td className="px-5 py-3 text-[#8A827A]">
+                  <td className="px-5 py-3 text-[#7A8C7C]">
                     {t.created_at ? new Date(t.created_at).toLocaleString("pt-BR") : "—"}
                   </td>
                 </tr>
@@ -214,7 +214,7 @@ export default function AdminPedidoDetailPage() {
           </tbody>
         </table>
         {order.ledger_transactions.length === 0 && (
-          <p className="px-5 py-8 text-center text-sm text-[#8A827A]">Sem lançamentos ainda.</p>
+          <p className="px-5 py-8 text-center text-sm text-[#7A8C7C]">Sem lançamentos ainda.</p>
         )}
       </PanelSurface>
 

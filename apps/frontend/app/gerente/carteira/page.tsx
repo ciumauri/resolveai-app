@@ -43,15 +43,15 @@ export default function GerenteCarteiraPage() {
 
       <div className="grid gap-4 md:grid-cols-2">
         <PanelSurface className="space-y-3 p-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">Saldo</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A8C7C]">Saldo</p>
           <p className="font-display text-3xl font-black">{brl(available)}</p>
-          <p className="text-sm text-[#8A827A]">Pendente em saque: {brl(pending)}</p>
+          <p className="text-sm text-[#7A8C7C]">Pendente em saque: {brl(pending)}</p>
           <div className="space-y-2 pt-2">
             <Label>Valor do saque</Label>
             <CurrencyInput
               value={amount}
               onChange={(masked) => setAmount(masked)}
-              className="border-[#D4CDC2] bg-white"
+              className="border-[#C5D4BE] bg-white"
             />
             <Button
               className="bg-forest"
@@ -73,14 +73,14 @@ export default function GerenteCarteiraPage() {
         </PanelSurface>
 
         <PanelSurface className="space-y-3 p-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A8C7C]">
             Chave PIX
           </p>
           <Input
             value={pixKey}
             onChange={(e) => setPixKey(e.target.value)}
             placeholder="sua-chave"
-            className="border-[#D4CDC2] bg-white"
+            className="border-[#C5D4BE] bg-white"
           />
           <Button
             variant="outline"
@@ -104,14 +104,14 @@ export default function GerenteCarteiraPage() {
           {withdrawals.map((w) => (
             <div
               key={w.id}
-              className="flex justify-between border-b border-[#E0D9CD] py-2.5 text-sm last:border-0"
+              className="flex justify-between border-b border-[#D0DCC8] py-2.5 text-sm last:border-0"
             >
               <span>{brl(w.amount_brl)}</span>
-              <span className="text-[#8A827A]">{withdrawalStatusLabel(w.status)}</span>
+              <span className="text-[#7A8C7C]">{withdrawalStatusLabel(w.status)}</span>
             </div>
           ))}
           {withdrawals.length === 0 && (
-            <p className="text-sm text-[#8A827A]">Nenhum saque ainda.</p>
+            <p className="text-sm text-[#7A8C7C]">Nenhum saque ainda.</p>
           )}
         </PanelSurface>
       </div>

@@ -80,7 +80,7 @@ export default function NovaSenhaPage() {
 
   if (authLoading || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-cream text-[#8A827A]">
+      <div className="flex min-h-screen items-center justify-center bg-cream text-[#7A8C7C]">
         Carregando…
       </div>
     )
@@ -135,7 +135,7 @@ export default function NovaSenhaPage() {
             />
             <button
               type="button"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A827A]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7A8C7C]"
               onClick={() => setShowPassword((p) => !p)}
               aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
             >
@@ -148,7 +148,7 @@ export default function NovaSenhaPage() {
               <div
                 key={i}
                 className={`h-[5px] flex-1 rounded-[3px] ${
-                  i < strength.score ? "bg-forest" : "bg-[#DCD5C8]"
+                  i < strength.score ? "bg-forest" : "bg-[#D0DCC8]"
                 }`}
               />
             ))}
@@ -181,7 +181,7 @@ export default function NovaSenhaPage() {
               ) : (
                 <button
                   type="button"
-                  className="text-[#8A827A]"
+                  className="text-[#7A8C7C]"
                   onClick={() => setShowConfirm((p) => !p)}
                   aria-label={showConfirm ? "Ocultar senha" : "Mostrar senha"}
                 >
@@ -195,7 +195,7 @@ export default function NovaSenhaPage() {
         <button
           type="submit"
           disabled={busy}
-          className="flex w-full items-center justify-center rounded-[13px] bg-brand py-[17px] text-base font-bold text-white transition hover:bg-brand-hover disabled:opacity-60"
+          className="flex w-full items-center justify-center rounded-[13px] bg-brand py-[17px] text-base font-bold text-ink transition hover:bg-brand-hover disabled:opacity-60"
         >
           {busy ? (
             <>
@@ -223,7 +223,7 @@ function Rule({
   return (
     <li
       className={`flex items-center gap-2.5 font-semibold ${
-        ok ? "text-forest" : soft ? "text-[#8A827A]" : "text-[#8A827A]"
+        ok ? "text-forest" : soft ? "text-[#7A8C7C]" : "text-[#7A8C7C]"
       }`}
     >
       <span>{ok ? "✓" : "○"}</span>

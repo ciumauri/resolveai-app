@@ -12,7 +12,7 @@ function statusTone(status?: string): { bg: string; fg: string; label: string } 
   if (status === "ajustado") {
     return { bg: "#FFEDE4", fg: "#C2400F", label: "Ajustado" }
   }
-  return { bg: "#E8F5EF", fg: "#0E6B4F", label: "Creditado" }
+  return { bg: "#E8F5EF", fg: "#146B3F", label: "Creditado" }
 }
 
 export default function GerenteComissoesPage() {
@@ -46,13 +46,13 @@ export default function GerenteComissoesPage() {
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <PanelSurface className="p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             Bruto gerado
           </p>
           <p className="font-display mt-1 text-2xl font-black">{brl(totals.gross)}</p>
         </PanelSurface>
         <PanelSurface className="p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             {pending > 0 ? "Pendente" : "Sua fatia"}
           </p>
           <p className="font-display mt-1 text-2xl font-black">
@@ -60,7 +60,7 @@ export default function GerenteComissoesPage() {
           </p>
         </PanelSurface>
         <PanelSurface className="p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             Creditado
           </p>
           <p className="font-display mt-1 text-2xl font-black text-forest">
@@ -71,7 +71,7 @@ export default function GerenteComissoesPage() {
 
       <PanelSurface className="overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-[#F7F3EC]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+          <thead className="bg-[#EFF4EA]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             <tr>
               <th className="px-5 py-3.5">Prestador</th>
               <th className="px-5 py-3.5">Bruto</th>
@@ -86,13 +86,13 @@ export default function GerenteComissoesPage() {
               const expected = Number(c.expected_fee ?? c.referral_fee) || 0
               const shown = Number(c.referral_fee) || 0
               return (
-                <tr key={c.order_id} className="border-t border-[#E0D9CD]">
+                <tr key={c.order_id} className="border-t border-[#D0DCC8]">
                   <td className="px-5 py-4 font-medium">{c.prestador_email || c.order_id}</td>
                   <td className="px-5 py-4 tabular-nums">
                     {brl(c.gross_amount)}
                     {c.status === "ajustado" &&
                     Number(c.expected_gross || 0) > Number(c.gross_amount || 0) ? (
-                      <span className="mt-0.5 block text-[11px] font-normal text-[#8A827A] line-through">
+                      <span className="mt-0.5 block text-[11px] font-normal text-[#7A8C7C] line-through">
                         {brl(c.expected_gross)}
                       </span>
                     ) : null}
@@ -100,7 +100,7 @@ export default function GerenteComissoesPage() {
                   <td className="px-5 py-4 font-semibold tabular-nums text-forest">
                     {brl(shown)}
                     {c.status === "ajustado" && expected > shown ? (
-                      <span className="mt-0.5 block text-[11px] font-normal text-[#8A827A] line-through">
+                      <span className="mt-0.5 block text-[11px] font-normal text-[#7A8C7C] line-through">
                         {brl(expected)}
                       </span>
                     ) : null}
@@ -113,7 +113,7 @@ export default function GerenteComissoesPage() {
                       {tone.label}
                     </span>
                   </td>
-                  <td className="px-5 py-4 text-[#8A827A]">
+                  <td className="px-5 py-4 text-[#7A8C7C]">
                     {c.paid_at ? new Date(c.paid_at).toLocaleDateString("pt-BR") : "—"}
                   </td>
                 </tr>
@@ -122,7 +122,7 @@ export default function GerenteComissoesPage() {
           </tbody>
         </table>
         {!commissions.length && (
-          <p className="px-5 py-10 text-center text-sm text-[#8A827A]">Nenhuma comissão ainda.</p>
+          <p className="px-5 py-10 text-center text-sm text-[#7A8C7C]">Nenhuma comissão ainda.</p>
         )}
       </PanelSurface>
     </>

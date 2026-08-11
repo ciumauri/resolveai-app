@@ -114,7 +114,7 @@ export default function ResetPasswordPage() {
             />
             <button
               type="button"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A827A]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7A8C7C]"
               onClick={() => setShowPassword((prev) => !prev)}
               disabled={isLoading || !token}
               aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
@@ -128,7 +128,7 @@ export default function ResetPasswordPage() {
               <div
                 key={i}
                 className={`h-[5px] flex-1 rounded-[3px] ${
-                  i < strength.score ? "bg-forest" : "bg-[#DCD5C8]"
+                  i < strength.score ? "bg-forest" : "bg-[#D0DCC8]"
                 }`}
               />
             ))}
@@ -136,7 +136,7 @@ export default function ResetPasswordPage() {
           <ul className="mt-3.5 space-y-2 text-sm">
             <li
               className={`flex items-center gap-2.5 font-semibold ${
-                strength.len8 ? "text-forest" : "text-[#8A827A]"
+                strength.len8 ? "text-forest" : "text-[#7A8C7C]"
               }`}
             >
               <span>{strength.len8 ? "✓" : "○"}</span>
@@ -144,7 +144,7 @@ export default function ResetPasswordPage() {
             </li>
             <li
               className={`flex items-center gap-2.5 font-semibold ${
-                strength.upperNum ? "text-forest" : "text-[#8A827A]"
+                strength.upperNum ? "text-forest" : "text-[#7A8C7C]"
               }`}
             >
               <span>{strength.upperNum ? "✓" : "○"}</span>
@@ -152,7 +152,7 @@ export default function ResetPasswordPage() {
             </li>
             <li
               className={`flex items-center gap-2.5 font-semibold ${
-                strength.symbol ? "text-forest" : "text-[#8A827A]"
+                strength.symbol ? "text-forest" : "text-[#7A8C7C]"
               }`}
             >
               <span>{strength.symbol ? "✓" : "○"}</span>
@@ -181,7 +181,7 @@ export default function ResetPasswordPage() {
               ) : (
                 <button
                   type="button"
-                  className="text-[#8A827A]"
+                  className="text-[#7A8C7C]"
                   onClick={() => setShowConfirmPassword((prev) => !prev)}
                   disabled={isLoading || !token}
                   aria-label={showConfirmPassword ? "Ocultar senha" : "Mostrar senha"}
@@ -196,7 +196,7 @@ export default function ResetPasswordPage() {
         <button
           type="submit"
           disabled={isLoading || !token}
-          className="flex w-full items-center justify-center rounded-[13px] bg-brand py-[17px] text-base font-bold text-white transition hover:bg-brand-hover disabled:opacity-60"
+          className="flex w-full items-center justify-center rounded-[13px] bg-brand py-[17px] text-base font-bold text-ink transition hover:bg-brand-hover disabled:opacity-60"
         >
           {isLoading ? (
             <>
@@ -208,7 +208,7 @@ export default function ResetPasswordPage() {
           )}
         </button>
 
-        <p className="text-center text-sm text-[#8A827A]">
+        <p className="text-center text-sm text-[#7A8C7C]">
           <Link href="/recuperar-senha" className="font-semibold text-brand-hover hover:underline">
             Solicitar novo link
           </Link>

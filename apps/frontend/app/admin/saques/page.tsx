@@ -108,7 +108,7 @@ export default function AdminSaquesPage() {
                   "rounded-full px-3 py-1.5 text-xs font-bold transition",
                   filter === value
                     ? "bg-ink text-cream"
-                    : "border border-[#D4CDC2] bg-white text-[#8A827A] hover:text-ink"
+                    : "border border-[#C5D4BE] bg-white text-[#7A8C7C] hover:text-ink"
                 )}
               >
                 {label}
@@ -118,7 +118,7 @@ export default function AdminSaquesPage() {
             <Button
               variant="outline"
               size="sm"
-              className="ml-1 border-[#D4CDC2] bg-white"
+              className="ml-1 border-[#C5D4BE] bg-white"
               disabled={items.length === 0}
               onClick={() =>
                 downloadCsv(
@@ -146,7 +146,7 @@ export default function AdminSaquesPage() {
 
       <PanelSurface className="overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-[#F7F3EC]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+          <thead className="bg-[#EFF4EA]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             <tr>
               <th className="px-5 py-3.5">Solicitante</th>
               <th className="px-5 py-3.5">Papel</th>
@@ -159,10 +159,10 @@ export default function AdminSaquesPage() {
           </thead>
           <tbody>
             {items.map((w) => (
-              <tr key={w.id} className="border-t border-[#E0D9CD]">
+              <tr key={w.id} className="border-t border-[#D0DCC8]">
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E7E2D9] text-xs font-bold text-ink">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#DBE6D2] text-xs font-bold text-ink">
                       {initialsFromEmail(w.user_email)}
                     </span>
                     <span className="font-medium">{w.user_email}</span>
@@ -171,9 +171,9 @@ export default function AdminSaquesPage() {
                 <td className="px-5 py-4">
                   <RoleBadge role={w.user_role} />
                 </td>
-                <td className="px-5 py-4 text-[#8A827A]">{w.pix_key_snapshot || "—"}</td>
+                <td className="px-5 py-4 text-[#7A8C7C]">{w.pix_key_snapshot || "—"}</td>
                 <td className="px-5 py-4 font-semibold tabular-nums">{brl(w.amount_brl)}</td>
-                <td className="px-5 py-4 text-xs text-[#8A827A]">{w.ref || "—"}</td>
+                <td className="px-5 py-4 text-xs text-[#7A8C7C]">{w.ref || "—"}</td>
                 <td className="px-5 py-4">
                   <span
                     className={cn(
@@ -183,13 +183,13 @@ export default function AdminSaquesPage() {
                       w.status === "PAID" && "bg-[#E8F5EF] text-forest",
                       w.status === "REJECTED" && "bg-[#FFEDE4] text-[#C2400F]",
                       !["PENDING", "APPROVED", "PAID", "REJECTED"].includes(w.status) &&
-                        "bg-[#F2EEE7] text-[#8A827A]"
+                        "bg-[#F5F8F1] text-[#7A8C7C]"
                     )}
                   >
                     {withdrawalStatusLabel(w.status)}
                   </span>
                   {w.admin_notes ? (
-                    <span className="mt-0.5 block text-[11px] text-[#8A827A]">{w.admin_notes}</span>
+                    <span className="mt-0.5 block text-[11px] text-[#7A8C7C]">{w.admin_notes}</span>
                   ) : null}
                 </td>
                 <td className="px-5 py-4">
@@ -206,7 +206,7 @@ export default function AdminSaquesPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="border-[#D4CDC2] bg-white"
+                        className="border-[#C5D4BE] bg-white"
                         disabled={busyId === w.id}
                         onClick={() => {
                           setRejectNotes("")
@@ -229,7 +229,7 @@ export default function AdminSaquesPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="border-[#D4CDC2] bg-white"
+                        className="border-[#C5D4BE] bg-white"
                         disabled={busyId === w.id}
                         onClick={() => {
                           setRejectNotes("")
@@ -240,7 +240,7 @@ export default function AdminSaquesPage() {
                       </Button>
                     </div>
                   ) : (
-                    <span className="text-xs text-[#8A827A]">—</span>
+                    <span className="text-xs text-[#7A8C7C]">—</span>
                   )}
                 </td>
               </tr>
@@ -248,7 +248,7 @@ export default function AdminSaquesPage() {
           </tbody>
         </table>
         {items.length === 0 && (
-          <p className="px-5 py-10 text-center text-sm text-[#8A827A]">
+          <p className="px-5 py-10 text-center text-sm text-[#7A8C7C]">
             Nenhuma solicitação neste filtro.
           </p>
         )}
@@ -263,7 +263,7 @@ export default function AdminSaquesPage() {
           }
         }}
       >
-        <DialogContent className="border-[#E0D9CD] bg-[#F7F3EC] sm:max-w-md" showClose>
+        <DialogContent className="border-[#D0DCC8] bg-[#EFF4EA] sm:max-w-md" showClose>
           <DialogHeader>
             <DialogTitle className="font-display text-xl text-ink">Recusar saque</DialogTitle>
             <DialogDescription className="text-[#57504A]">
@@ -279,14 +279,14 @@ export default function AdminSaquesPage() {
               value={rejectNotes}
               onChange={(e) => setRejectNotes(e.target.value)}
               placeholder="Ex.: chave PIX inválida"
-              className="border-[#D4CDC2] bg-white"
+              className="border-[#C5D4BE] bg-white"
               autoFocus
             />
           </div>
           <DialogFooter className="gap-2">
             <Button
               variant="outline"
-              className="border-[#D4CDC2] bg-white"
+              className="border-[#C5D4BE] bg-white"
               onClick={() => {
                 setRejectTarget(null)
                 setRejectNotes("")

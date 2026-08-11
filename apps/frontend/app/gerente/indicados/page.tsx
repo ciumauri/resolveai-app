@@ -42,11 +42,11 @@ export default function GerenteIndicadosPage() {
               placeholder="Buscar prestador…"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              className="w-48 border-[#D4CDC2] bg-white"
+              className="w-48 border-[#C5D4BE] bg-white"
             />
             <Link
               href="/gerente/convidar"
-              className="rounded-[10px] bg-brand px-4 py-2.5 text-sm font-bold text-white"
+              className="rounded-[10px] bg-brand px-4 py-2.5 text-sm font-bold text-ink"
             >
               Convidar
             </Link>
@@ -56,7 +56,7 @@ export default function GerenteIndicadosPage() {
 
       <PanelSurface className="overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-[#F7F3EC]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+          <thead className="bg-[#EFF4EA]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             <tr>
               <th className="px-5 py-3.5">Prestador</th>
               <th className="px-5 py-3.5">Status</th>
@@ -67,10 +67,10 @@ export default function GerenteIndicadosPage() {
           </thead>
           <tbody>
             {filtered.map((p) => (
-              <tr key={p.id} className="border-t border-[#E0D9CD] hover:bg-[#F7F3EC]/50">
+              <tr key={p.id} className="border-t border-[#D0DCC8] hover:bg-[#EFF4EA]/50">
                 <td className="px-5 py-4">
                   <Link href={`/gerente/indicados/${p.id}`} className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E7E2D9] text-xs font-bold">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#DBE6D2] text-xs font-bold">
                       {initialsFromEmail(p.email)}
                     </span>
                     <span className="font-medium hover:underline">{p.email}</span>
@@ -82,7 +82,7 @@ export default function GerenteIndicadosPage() {
                       "rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
                       p.status === "ativo"
                         ? "bg-[#E8F5EF] text-forest"
-                        : "bg-[#EDE8E0] text-[#8A827A]"
+                        : "bg-[#EDE8E0] text-[#7A8C7C]"
                     )}
                   >
                     {p.status === "ativo" ? "Ativo" : "Indicado"}
@@ -92,7 +92,7 @@ export default function GerenteIndicadosPage() {
                 <td className="px-5 py-4 font-semibold tabular-nums text-forest">
                   {brl(p.commission_brl)}
                 </td>
-                <td className="px-5 py-4 text-[#8A827A]">
+                <td className="px-5 py-4 text-[#7A8C7C]">
                   {p.created_at ? new Date(p.created_at).toLocaleDateString("pt-BR") : "—"}
                 </td>
               </tr>
@@ -100,7 +100,7 @@ export default function GerenteIndicadosPage() {
           </tbody>
         </table>
         {filtered.length === 0 && (
-          <p className="px-5 py-10 text-center text-sm text-[#8A827A]">
+          <p className="px-5 py-10 text-center text-sm text-[#7A8C7C]">
             Nenhum indicado encontrado.
           </p>
         )}

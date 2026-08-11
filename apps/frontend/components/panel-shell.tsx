@@ -41,7 +41,7 @@ export function RoleBadge({ role }: { role?: string | null }) {
   }
   if (r === "PRESTADOR") {
     return (
-      <span className="inline-flex rounded-md bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+      <span className="inline-flex rounded-md bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink">
         Prestador
       </span>
     )
@@ -80,7 +80,7 @@ export function StatusPill({
         "inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em]",
         tone === "ok" && "bg-[#E8F5EF] text-forest",
         tone === "warn" && "bg-[#FFF0E8] text-brand",
-        tone === "off" && "bg-[#EDE8E0] text-[#8A827A]"
+        tone === "off" && "bg-[#EDE8E0] text-[#7A8C7C]"
       )}
     >
       {label}
@@ -103,7 +103,7 @@ export function PanelTopBar({
         <h1 className="font-display text-[28px] font-black tracking-tight text-ink lg:text-[32px]">
           {title}
         </h1>
-        {subtitle ? <p className="mt-1 text-sm text-[#8A827A]">{subtitle}</p> : null}
+        {subtitle ? <p className="mt-1 text-sm text-[#7A8C7C]">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
@@ -120,7 +120,7 @@ export function PanelSurface({
   return (
     <section
       className={cn(
-        "rounded-[16px] border border-[#E0D9CD] bg-[#FBF8F3] shadow-[0_1px_0_rgba(22,19,15,0.04)]",
+        "rounded-[16px] border border-[#D0DCC8] bg-[#FFFFFF] shadow-[0_1px_0_rgba(22,19,15,0.04)]",
         className
       )}
     >
@@ -177,7 +177,7 @@ export function PanelShell({ children, role, nav }: PanelShellProps) {
           href={role === "ADMIN" ? "/admin" : "/gerente"}
           className="flex items-center gap-2.5 px-2"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-brand font-display text-lg font-black text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-brand font-display text-lg font-black text-ink">
             R
           </span>
           <span className="font-display text-lg font-extrabold tracking-tight">Resolveaí</span>
@@ -263,7 +263,7 @@ export function PanelShell({ children, role, nav }: PanelShellProps) {
           backgroundImage:
             "radial-gradient(circle at 1px 1px, rgba(22,19,15,0.06) 1px, transparent 0)",
           backgroundSize: "18px 18px",
-          backgroundColor: "#F2EEE7",
+          backgroundColor: "#F5F8F1",
         }}
       >
         {children}

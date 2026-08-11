@@ -99,7 +99,7 @@ export default function LoginPage() {
           </>
         }
       >
-        <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#8A827A]">
+        <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#7A8C7C]">
           Painel Resolveaí
         </div>
         <h2 className="font-display mb-8 text-[34px] font-black tracking-tight text-ink">Entrar</h2>
@@ -147,7 +147,7 @@ export default function LoginPage() {
               />
               <button
                 type="button"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A827A] hover:text-ink"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7A8C7C] hover:text-ink"
                 onClick={() => setShowPassword((p) => !p)}
                 aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
               >
@@ -163,7 +163,7 @@ export default function LoginPage() {
           >
             <span
               className={`flex h-5 w-5 items-center justify-center rounded-md text-xs text-white ${
-                remember ? "bg-ink" : "border border-[#DCD5C8] bg-white"
+                remember ? "bg-ink" : "border border-[#D0DCC8] bg-white"
               }`}
             >
               {remember ? "✓" : ""}
@@ -174,7 +174,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="mt-2 flex w-full items-center justify-center rounded-[13px] bg-brand py-[17px] text-base font-bold text-white transition hover:bg-brand-hover disabled:opacity-60"
+            className="mt-2 flex w-full items-center justify-center rounded-[13px] bg-brand py-[17px] text-base font-bold text-ink transition hover:bg-brand-hover disabled:opacity-60"
           >
             {isLoading ? (
               <>
@@ -187,7 +187,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-5 rounded-[13px] border border-[#E0D9CD] bg-white p-4 text-[13px] leading-relaxed text-[#57504A]">
+        <div className="mt-5 rounded-[13px] border border-[#D0DCC8] bg-white p-4 text-[13px] leading-relaxed text-[#57504A]">
           Quer ser gerente na sua cidade? O convite sai do time da Resolveaí —{" "}
           <Link href="/suporte" className="font-semibold text-brand-hover hover:underline">
             fale com a gente

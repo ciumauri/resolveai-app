@@ -45,7 +45,7 @@ export default function AdminCidadesPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <select
-              className="h-9 rounded-md border border-[#D4CDC2] bg-white px-2 text-sm capitalize"
+              className="h-9 rounded-md border border-[#C5D4BE] bg-white px-2 text-sm capitalize"
               value={periodKey}
               onChange={(e) => {
                 const [y, m] = e.target.value.split("-").map(Number)
@@ -90,7 +90,7 @@ export default function AdminCidadesPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
-            className="max-w-xs border-[#D4CDC2] bg-white"
+            className="max-w-xs border-[#C5D4BE] bg-white"
             autoFocus
           />
           <Button type="submit" className="bg-brand hover:bg-brand-hover">
@@ -99,7 +99,7 @@ export default function AdminCidadesPage() {
           <Button
             type="button"
             variant="outline"
-            className="border-[#D4CDC2] bg-white"
+            className="border-[#C5D4BE] bg-white"
             onClick={() => {
               setCreating(false)
               setName("")
@@ -114,12 +114,12 @@ export default function AdminCidadesPage() {
         {items.map((c) => (
           <div
             key={c.id}
-            className="flex flex-wrap items-center gap-4 rounded-[12px] border border-[#E0D9CD] bg-white px-4 py-3.5"
+            className="flex flex-wrap items-center gap-4 rounded-[12px] border border-[#D0DCC8] bg-white px-4 py-3.5"
           >
             <span
               className={cn(
                 "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                c.active ? "bg-ink text-cream" : "bg-[#E7E2D9] text-ink/70"
+                c.active ? "bg-ink text-cream" : "bg-[#DBE6D2] text-ink/70"
               )}
             >
               {cityAbbr(c)}
@@ -133,13 +133,13 @@ export default function AdminCidadesPage() {
                     "rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
                     c.active
                       ? "border-forest/40 text-forest"
-                      : "border-transparent bg-[#EDE8E0] text-[#8A827A]"
+                      : "border-transparent bg-[#EDE8E0] text-[#7A8C7C]"
                   )}
                 >
                   {c.active ? "Ativa" : "Inativa"}
                 </span>
               </div>
-              <p className="text-xs text-[#8A827A]">{c.slug}</p>
+              <p className="text-xs text-[#7A8C7C]">{c.slug}</p>
               <p className="mt-1 text-xs text-ink/70">
                 Gerente: {c.manager_email || "— não vinculado —"}
               </p>
@@ -147,19 +147,19 @@ export default function AdminCidadesPage() {
 
             <div className="grid grid-cols-3 gap-6 text-center">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
                   Prestadores
                 </p>
                 <p className="mt-0.5 font-semibold tabular-nums">{c.prestadores_count ?? 0}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
                   Gerentes
                 </p>
                 <p className="mt-0.5 font-semibold tabular-nums">{c.gerentes_count ?? 0}</p>
               </div>
               <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
                     GMV mês
                   </p>
                   <p className="mt-0.5 font-semibold tabular-nums">
@@ -184,7 +184,7 @@ export default function AdminCidadesPage() {
               }}
               className={cn(
                 "relative ml-auto h-7 w-12 shrink-0 rounded-full transition",
-                c.active ? "bg-forest" : "bg-[#D4CDC2]"
+                c.active ? "bg-forest" : "bg-[#C5D4BE]"
               )}
             >
               <span
@@ -198,10 +198,10 @@ export default function AdminCidadesPage() {
         ))}
 
         {items.length === 0 && (
-          <p className="py-8 text-center text-sm text-[#8A827A]">Nenhuma cidade cadastrada.</p>
+          <p className="py-8 text-center text-sm text-[#7A8C7C]">Nenhuma cidade cadastrada.</p>
         )}
 
-        <div className="rounded-[12px] border border-dashed border-[#D4CDC2] px-4 py-3 text-sm text-[#8A827A]">
+        <div className="rounded-[12px] border border-dashed border-[#C5D4BE] px-4 py-3 text-sm text-[#7A8C7C]">
           <span className="font-semibold text-ink">Fase 5 · multi-cidade</span>
           {" — "}
           Ativar a segunda praça não exige redeploy de schema.

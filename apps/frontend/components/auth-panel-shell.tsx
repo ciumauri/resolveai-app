@@ -19,7 +19,7 @@ export function AuthPanelShell({
     <div className={cn("flex min-h-dvh w-full bg-cream", className)}>
       <aside className="relative hidden w-[min(42vw,520px)] shrink-0 flex-col bg-ink p-11 text-cream lg:flex">
         <Link href="/" className="mb-auto inline-flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-brand font-display text-xl font-black text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-brand font-display text-xl font-black text-ink">
             R
           </span>
           <span className="font-display text-xl font-extrabold tracking-tight">Resolveaí</span>
@@ -58,7 +58,7 @@ export function AuthFieldLabel({
     <div className="mb-2 flex items-baseline justify-between gap-3">
       <label
         htmlFor={htmlFor}
-        className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8A827A]"
+        className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A8C7C]"
       >
         {children}
       </label>
@@ -74,7 +74,7 @@ export function AuthInput({
   return (
     <input
       className={cn(
-        "w-full rounded-[13px] border border-ink bg-white px-4 py-4 text-base text-ink outline-none transition placeholder:text-[#8A827A] focus:border-ink focus:ring-2 focus:ring-ink/10 disabled:opacity-60",
+        "w-full rounded-[13px] border border-ink bg-white px-4 py-4 text-base text-ink outline-none transition placeholder:text-[#7A8C7C] focus:border-ink focus:ring-2 focus:ring-ink/10 disabled:opacity-60",
         className
       )}
       {...props}

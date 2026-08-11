@@ -119,7 +119,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={isLoading || cooldown > 0}
-            className="flex w-full items-center justify-center rounded-[13px] border border-ink bg-white py-[17px] text-base font-bold text-ink transition hover:bg-[#F7F3EC] disabled:opacity-60"
+            className="flex w-full items-center justify-center rounded-[13px] border border-ink bg-white py-[17px] text-base font-bold text-ink transition hover:bg-[#EFF4EA] disabled:opacity-60"
           >
             {isLoading ? (
               <>
@@ -136,7 +136,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="flex w-full items-center justify-center rounded-[13px] bg-brand py-[17px] text-base font-bold text-white transition hover:bg-brand-hover disabled:opacity-60"
+            className="flex w-full items-center justify-center rounded-[13px] bg-brand py-[17px] text-base font-bold text-ink transition hover:bg-brand-hover disabled:opacity-60"
           >
             {isLoading ? (
               <>
@@ -150,7 +150,7 @@ export default function ForgotPasswordPage() {
         )}
       </form>
 
-      <p className="mt-4 text-center text-[13px] leading-relaxed text-[#8A827A]">
+      <p className="mt-4 text-center text-[13px] leading-relaxed text-[#7A8C7C]">
         Não é mais o seu e-mail?{" "}
         <Link href="/suporte" className="font-semibold text-brand-hover hover:underline">
           Fale com o suporte

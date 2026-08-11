@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/contexts/auth-context"
 import { panelHomeForRole } from "@/lib/panel-routes"
 import { Button } from "@/components/ui/button"
 import { SiteLogo } from "@/components/site-logo"
-import { LandingPage } from "@/components/landing/landing-page"
+import { LandingPage } from "@/components/landing"
 
 export default function HomePage() {
   const { user, isLoading } = useAuth()
@@ -35,8 +35,8 @@ export default function HomePage() {
 
   if (isLoading || (user && panelHomeForRole(user.role))) {
     return (
-      <div className="flex min-h-screen items-center justify-center" style={{ background: "#DBE6D2" }}>
-        <p className="font-display text-sm font-semibold tracking-wide text-[#146B3F]">Resolveaí</p>
+      <div className="flex min-h-screen items-center justify-center bg-cream">
+        <p className="font-display text-sm font-semibold tracking-wide text-forest">Resolveaí</p>
       </div>
     )
   }

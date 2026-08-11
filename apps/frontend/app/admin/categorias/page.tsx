@@ -67,14 +67,14 @@ export default function AdminCategoriasPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
-            className="max-w-xs border-[#D4CDC2] bg-white"
+            className="max-w-xs border-[#C5D4BE] bg-white"
             autoFocus
           />
           <Input
             placeholder="Descrição (opcional)"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="max-w-sm border-[#D4CDC2] bg-white"
+            className="max-w-sm border-[#C5D4BE] bg-white"
           />
           <Button type="submit" className="bg-brand hover:bg-brand-hover">
             Criar
@@ -82,7 +82,7 @@ export default function AdminCategoriasPage() {
           <Button
             type="button"
             variant="outline"
-            className="border-[#D4CDC2] bg-white"
+            className="border-[#C5D4BE] bg-white"
             onClick={() => setCreating(false)}
           >
             Cancelar
@@ -94,10 +94,10 @@ export default function AdminCategoriasPage() {
         {items.map((c) => (
           <div
             key={c.id}
-            className="flex flex-col gap-3 rounded-[12px] border border-[#E0D9CD] bg-white p-4"
+            className="flex flex-col gap-3 rounded-[12px] border border-[#D0DCC8] bg-white p-4"
           >
             <div className="flex items-start justify-between gap-2">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E7E2D9] text-xs font-bold uppercase">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#DBE6D2] text-xs font-bold uppercase">
                 {c.name.slice(0, 2)}
               </span>
               <button
@@ -116,7 +116,7 @@ export default function AdminCategoriasPage() {
                 }}
                 className={cn(
                   "relative h-7 w-12 shrink-0 rounded-full transition",
-                  c.active ? "bg-forest" : "bg-[#D4CDC2]"
+                  c.active ? "bg-forest" : "bg-[#C5D4BE]"
                 )}
               >
                 <span
@@ -152,13 +152,13 @@ export default function AdminCategoriasPage() {
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
                   required
-                  className="border-[#D4CDC2] bg-white"
+                  className="border-[#C5D4BE] bg-white"
                 />
                 <Input
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
                   placeholder="Descrição"
-                  className="border-[#D4CDC2] bg-white"
+                  className="border-[#C5D4BE] bg-white"
                 />
                 <div className="flex gap-2">
                   <Button type="submit" size="sm" className="bg-brand hover:bg-brand-hover">
@@ -168,7 +168,7 @@ export default function AdminCategoriasPage() {
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="border-[#D4CDC2] bg-white"
+                    className="border-[#C5D4BE] bg-white"
                     onClick={() => setEditingId(null)}
                   >
                     Cancelar
@@ -185,20 +185,20 @@ export default function AdminCategoriasPage() {
                         "rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
                         c.active
                           ? "border-forest/40 text-forest"
-                          : "border-transparent bg-[#EDE8E0] text-[#8A827A]"
+                          : "border-transparent bg-[#EDE8E0] text-[#7A8C7C]"
                       )}
                     >
                       {c.active ? "Ativa" : "Inativa"}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#8A827A]">
+                  <p className="mt-1 text-xs text-[#7A8C7C]">
                     {c.slug}
                     {c.description ? ` · ${c.description}` : ""}
                   </p>
                 </div>
                 <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#EFEAE1] pt-3">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
                       Prestadores
                     </p>
                     <p className="font-semibold tabular-nums">{c.prestadores_count ?? 0}</p>
@@ -206,7 +206,7 @@ export default function AdminCategoriasPage() {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="border-[#D4CDC2] bg-white"
+                    className="border-[#C5D4BE] bg-white"
                     onClick={() => {
                       setEditingId(c.id)
                       setEditName(c.name)
@@ -221,7 +221,7 @@ export default function AdminCategoriasPage() {
           </div>
         ))}
         {items.length === 0 && (
-          <p className="col-span-full py-8 text-center text-sm text-[#8A827A]">
+          <p className="col-span-full py-8 text-center text-sm text-[#7A8C7C]">
             Nenhuma categoria.
           </p>
         )}

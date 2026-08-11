@@ -80,7 +80,7 @@ export default function AdminUsuariosPage() {
           <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
-              className="border-[#D4CDC2] bg-white"
+              className="border-[#C5D4BE] bg-white"
               disabled={items.length === 0}
               onClick={() =>
                 downloadCsv(
@@ -131,25 +131,25 @@ export default function AdminUsuariosPage() {
           }}
         >
           <div className="space-y-1">
-            <label className="text-xs font-medium text-[#8A827A]">E-mail</label>
+            <label className="text-xs font-medium text-[#7A8C7C]">E-mail</label>
             <Input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-56 border-[#D4CDC2] bg-white"
+              className="w-56 border-[#C5D4BE] bg-white"
               autoFocus
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-medium text-[#8A827A]">Senha</label>
+            <label className="text-xs font-medium text-[#7A8C7C]">Senha</label>
             <Input
               type="password"
               required
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-44 border-[#D4CDC2] bg-white"
+              className="w-44 border-[#C5D4BE] bg-white"
             />
           </div>
           <Button type="submit" className="bg-brand hover:bg-brand-hover" disabled={busy}>
@@ -158,7 +158,7 @@ export default function AdminUsuariosPage() {
           <Button
             type="button"
             variant="outline"
-            className="border-[#D4CDC2] bg-white"
+            className="border-[#C5D4BE] bg-white"
             onClick={() => {
               setCreating(false)
               setEmail("")
@@ -175,14 +175,14 @@ export default function AdminUsuariosPage() {
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="font-display text-lg font-extrabold">Categorias · {catUser.email}</h2>
-              <p className="text-xs text-[#8A827A]">
+              <p className="text-xs text-[#7A8C7C]">
                 Define em quais demandas o prestador entra no matching
               </p>
             </div>
             <Button
               variant="outline"
               size="sm"
-              className="border-[#D4CDC2] bg-white"
+              className="border-[#C5D4BE] bg-white"
               onClick={() => setCatUser(null)}
             >
               Fechar
@@ -196,7 +196,7 @@ export default function AdminUsuariosPage() {
                 return (
                   <label
                     key={c.id}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#E0D9CD] bg-white px-3 py-2 text-sm"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#D0DCC8] bg-white px-3 py-2 text-sm"
                   >
                     <input
                       type="checkbox"
@@ -213,7 +213,7 @@ export default function AdminUsuariosPage() {
               })}
           </div>
           {allCategories.filter((c) => c.active !== false).length === 0 && (
-            <p className="text-sm text-[#8A827A]">Nenhuma categoria ativa.</p>
+            <p className="text-sm text-[#7A8C7C]">Nenhuma categoria ativa.</p>
           )}
           <Button
             className="bg-brand hover:bg-brand-hover"
@@ -247,10 +247,10 @@ export default function AdminUsuariosPage() {
           placeholder="Buscar e-mail"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="max-w-xs border-[#D4CDC2] bg-white"
+          className="max-w-xs border-[#C5D4BE] bg-white"
         />
         <select
-          className="flex h-10 rounded-md border border-[#D4CDC2] bg-white px-3 text-sm"
+          className="flex h-10 rounded-md border border-[#C5D4BE] bg-white px-3 text-sm"
           value={role}
           onChange={(e) => setRole(e.target.value)}
         >
@@ -260,14 +260,14 @@ export default function AdminUsuariosPage() {
             </option>
           ))}
         </select>
-        <Button type="submit" variant="outline" className="border-[#D4CDC2] bg-white">
+        <Button type="submit" variant="outline" className="border-[#C5D4BE] bg-white">
           Filtrar
         </Button>
       </form>
 
       <PanelSurface className="overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-[#F7F3EC]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+          <thead className="bg-[#EFF4EA]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             <tr>
               <th className="px-5 py-3.5">Usuário</th>
               <th className="px-5 py-3.5">Papel</th>
@@ -279,15 +279,15 @@ export default function AdminUsuariosPage() {
           </thead>
           <tbody>
             {items.map((u) => (
-              <tr key={u.id} className="border-t border-[#E0D9CD]">
+              <tr key={u.id} className="border-t border-[#D0DCC8]">
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E7E2D9] text-xs font-bold">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#DBE6D2] text-xs font-bold">
                       {initialsFromEmail(u.email)}
                     </span>
                     <div>
                       <p className="font-medium">{u.email}</p>
-                      {u.slug ? <p className="text-xs text-[#8A827A]">@{u.slug}</p> : null}
+                      {u.slug ? <p className="text-xs text-[#7A8C7C]">@{u.slug}</p> : null}
                     </div>
                   </div>
                 </td>
@@ -300,7 +300,7 @@ export default function AdminUsuariosPage() {
                       {u.referral_code}
                     </span>
                   ) : (
-                    <span className="text-[#8A827A]">—</span>
+                    <span className="text-[#7A8C7C]">—</span>
                   )}
                 </td>
                 <td className="px-5 py-4">
@@ -310,7 +310,7 @@ export default function AdminUsuariosPage() {
                     <span className="text-sm font-semibold text-forest">Ativo</span>
                   )}
                 </td>
-                <td className="px-5 py-4 text-[#8A827A]">
+                <td className="px-5 py-4 text-[#7A8C7C]">
                   {u.created_at ? new Date(u.created_at).toLocaleDateString("pt-BR") : "—"}
                 </td>
                 <td className="px-5 py-4">
@@ -318,7 +318,7 @@ export default function AdminUsuariosPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="border-[#D4CDC2] bg-white"
+                      className="border-[#C5D4BE] bg-white"
                       onClick={async () => {
                         if (
                           !confirm(
@@ -345,7 +345,7 @@ export default function AdminUsuariosPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="border-[#D4CDC2] bg-white"
+                        className="border-[#C5D4BE] bg-white"
                         onClick={() => openCategories(u)}
                       >
                         Categorias
@@ -384,7 +384,7 @@ export default function AdminUsuariosPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="border-[#D4CDC2] bg-white"
+                        className="border-[#C5D4BE] bg-white"
                         onClick={async () => {
                           if (
                             !confirm(
@@ -413,7 +413,7 @@ export default function AdminUsuariosPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="border-[#D4CDC2] bg-white"
+                        className="border-[#C5D4BE] bg-white"
                         onClick={async () => {
                           try {
                             await adminPatchUser(u.id, {
@@ -439,7 +439,7 @@ export default function AdminUsuariosPage() {
           </tbody>
         </table>
         {items.length === 0 && (
-          <p className="px-5 py-10 text-center text-sm text-[#8A827A]">Nenhum usuário encontrado.</p>
+          <p className="px-5 py-10 text-center text-sm text-[#7A8C7C]">Nenhum usuário encontrado.</p>
         )}
       </PanelSurface>
     </>

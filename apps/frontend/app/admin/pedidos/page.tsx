@@ -30,7 +30,7 @@ export default function AdminPedidosPage() {
         actions={
           <Button
             variant="outline"
-            className="border-[#D4CDC2] bg-white"
+            className="border-[#C5D4BE] bg-white"
             disabled={items.length === 0}
             onClick={() =>
               downloadCsv(
@@ -73,7 +73,7 @@ export default function AdminPedidosPage() {
 
       <PanelSurface className="overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-[#F7F3EC]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+          <thead className="bg-[#EFF4EA]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             <tr>
               <th className="px-5 py-3.5">Contratante</th>
               <th className="px-5 py-3.5">Prestador</th>
@@ -86,7 +86,7 @@ export default function AdminPedidosPage() {
           </thead>
           <tbody>
             {items.map((o) => (
-              <tr key={o.id} className="border-t border-[#E0D9CD] hover:bg-[#F7F3EC]/50">
+              <tr key={o.id} className="border-t border-[#D0DCC8] hover:bg-[#EFF4EA]/50">
                 <td className="px-5 py-4 font-medium">
                   <Link href={`/admin/pedidos/${o.id}`} className="text-ink hover:underline">
                     {o.contratante_email || "—"}
@@ -94,16 +94,16 @@ export default function AdminPedidosPage() {
                 </td>
                 <td className="px-5 py-4">{o.prestador_email || "—"}</td>
                 <td className="px-5 py-4 font-semibold tabular-nums">{brl(o.gross_amount)}</td>
-                <td className="px-5 py-4 tabular-nums text-[#8A827A]">
+                <td className="px-5 py-4 tabular-nums text-[#7A8C7C]">
                   {brl(o.manager_fee || 0)}
                 </td>
-                <td className="px-5 py-4 tabular-nums text-[#8A827A]">
+                <td className="px-5 py-4 tabular-nums text-[#7A8C7C]">
                   {brl(o.referrer_fee || 0)}
                 </td>
                 <td className="px-5 py-4 font-semibold tabular-nums text-forest">
                   {brl(o.provider_net)}
                 </td>
-                <td className="px-5 py-4 text-[#8A827A]">
+                <td className="px-5 py-4 text-[#7A8C7C]">
                   {o.paid_at ? new Date(o.paid_at).toLocaleString("pt-BR") : "—"}
                   {o.psp_provider ? (
                     <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-wide">
@@ -116,7 +116,7 @@ export default function AdminPedidosPage() {
           </tbody>
         </table>
         {items.length === 0 && (
-          <p className="px-5 py-10 text-center text-sm text-[#8A827A]">Nenhum pedido pago.</p>
+          <p className="px-5 py-10 text-center text-sm text-[#7A8C7C]">Nenhum pedido pago.</p>
         )}
       </PanelSurface>
     </>

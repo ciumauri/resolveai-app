@@ -109,7 +109,7 @@ export default function AdminChamadosPage() {
                 "rounded-[10px] px-4 py-2.5 text-sm font-bold transition",
                 tab === "OPEN"
                   ? "bg-ink text-cream"
-                  : "border border-[#D4CDC2] bg-white text-[#8A827A]"
+                  : "border border-[#C5D4BE] bg-white text-[#7A8C7C]"
               )}
             >
               Abertos {openCount}
@@ -121,7 +121,7 @@ export default function AdminChamadosPage() {
                 "rounded-[10px] px-4 py-2.5 text-sm font-bold transition",
                 tab === "RESOLVED"
                   ? "bg-ink text-cream"
-                  : "border border-[#D4CDC2] bg-white text-[#8A827A]"
+                  : "border border-[#C5D4BE] bg-white text-[#7A8C7C]"
               )}
             >
               Resolvidos
@@ -133,7 +133,7 @@ export default function AdminChamadosPage() {
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <PanelSurface className="overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-[#F7F3EC]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+            <thead className="bg-[#EFF4EA]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
               <tr>
                 <th className="px-5 py-3.5">Pedido</th>
                 <th className="px-5 py-3.5">Motivo</th>
@@ -150,8 +150,8 @@ export default function AdminChamadosPage() {
                     key={d.id}
                     onClick={() => setSelectedId(d.id)}
                     className={cn(
-                      "cursor-pointer border-t border-[#E0D9CD] align-top transition",
-                      active ? "bg-[#F2EEE7]" : "hover:bg-[#F7F3EC]/60"
+                      "cursor-pointer border-t border-[#D0DCC8] align-top transition",
+                      active ? "bg-[#F5F8F1]" : "hover:bg-[#EFF4EA]/60"
                     )}
                   >
                     <td className="px-5 py-4 font-semibold tabular-nums">
@@ -168,7 +168,7 @@ export default function AdminChamadosPage() {
                           {deadlineLabel(d.deadline_at)}
                         </span>
                       ) : (
-                        <span className="text-xs text-[#8A827A]">
+                        <span className="text-xs text-[#7A8C7C]">
                           {d.resolution || "resolvido"}
                         </span>
                       )}
@@ -179,7 +179,7 @@ export default function AdminChamadosPage() {
             </tbody>
           </table>
           {filtered.length === 0 && (
-            <p className="px-5 py-10 text-center text-sm text-[#8A827A]">
+            <p className="px-5 py-10 text-center text-sm text-[#7A8C7C]">
               Nenhum chamado nesta aba.
             </p>
           )}
@@ -187,7 +187,7 @@ export default function AdminChamadosPage() {
 
         <PanelSurface className="p-5">
           {!selected ? (
-            <p className="text-sm text-[#8A827A]">Selecione um chamado.</p>
+            <p className="text-sm text-[#7A8C7C]">Selecione um chamado.</p>
           ) : (
             <>
               <div className="flex items-start justify-between gap-3">
@@ -205,15 +205,15 @@ export default function AdminChamadosPage() {
                     Retido
                   </span>
                 ) : (
-                  <span className="shrink-0 rounded-md bg-[#F2EEE7] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink">
+                  <span className="shrink-0 rounded-md bg-[#F5F8F1] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink">
                     {selected.resolution || "Resolvido"}
                   </span>
                 )}
               </div>
 
               <div className="mt-4 space-y-3">
-                <div className="rounded-[12px] bg-[#F7F3EC] px-3.5 py-3 text-sm text-ink">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+                <div className="rounded-[12px] bg-[#EFF4EA] px-3.5 py-3 text-sm text-ink">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
                     Cliente
                   </p>
                   <p className="mt-1">
@@ -221,8 +221,8 @@ export default function AdminChamadosPage() {
                   </p>
                 </div>
                 {selected.provider_message ? (
-                  <div className="rounded-[12px] border border-[#E0D9CD] bg-white px-3.5 py-3 text-sm text-ink">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+                  <div className="rounded-[12px] border border-[#D0DCC8] bg-white px-3.5 py-3 text-sm text-ink">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
                       Prestador
                     </p>
                     <p className="mt-1">{selected.provider_message}</p>
@@ -230,7 +230,7 @@ export default function AdminChamadosPage() {
                 ) : null}
               </div>
 
-              <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A827A]">
+              <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
                 Decisão
               </p>
               {selected.status === "OPEN" ? (
@@ -247,7 +247,7 @@ export default function AdminChamadosPage() {
                     type="button"
                     disabled={busy}
                     onClick={() => decide("SPLIT")}
-                    className="w-full rounded-[12px] border border-ink bg-white px-4 py-3 text-sm font-bold text-ink transition hover:bg-[#F7F3EC] disabled:opacity-60"
+                    className="w-full rounded-[12px] border border-ink bg-white px-4 py-3 text-sm font-bold text-ink transition hover:bg-[#EFF4EA] disabled:opacity-60"
                   >
                     Dividir – reembolsar parte
                   </button>
@@ -269,7 +269,7 @@ export default function AdminChamadosPage() {
                 </p>
               )}
 
-              <p className="mt-4 text-xs leading-relaxed text-[#8A827A]">
+              <p className="mt-4 text-xs leading-relaxed text-[#7A8C7C]">
                 A comissão do gerente segue o mesmo destino do repasse do prestador.
               </p>
 

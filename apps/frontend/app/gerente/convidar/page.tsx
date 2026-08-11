@@ -45,7 +45,7 @@ export default function GerenteConvidarPage() {
         </PanelSurface>
 
         <PanelSurface className="space-y-3 p-6">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A8C7C]">
             Mensagem
           </p>
           <p className="text-sm leading-relaxed text-ink/80">{message || "…"}</p>

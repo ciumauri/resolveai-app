@@ -196,7 +196,7 @@ export default function AdminVerificacaoPage() {
                 "rounded-[9px] border px-3.5 py-2 text-[13px] font-semibold transition",
                 filter === "PENDING"
                   ? "border-ink bg-ink text-cream"
-                  : "border-[#E0D9CD] bg-[#F2EEE7] text-ink"
+                  : "border-[#D0DCC8] bg-[#F5F8F1] text-ink"
               )}
             >
               Na fila {pendingCount ? `(${pendingCount})` : ""}
@@ -208,7 +208,7 @@ export default function AdminVerificacaoPage() {
                 "rounded-[9px] border px-3.5 py-2 text-[13px] font-semibold transition",
                 filter === "REJECTED"
                   ? "border-ink bg-ink text-cream"
-                  : "border-[#E0D9CD] bg-[#F2EEE7] text-ink"
+                  : "border-[#D0DCC8] bg-[#F5F8F1] text-ink"
               )}
             >
               Reenvio
@@ -220,7 +220,7 @@ export default function AdminVerificacaoPage() {
                 "rounded-[9px] border px-3.5 py-2 text-[13px] font-semibold transition",
                 filter === "APPROVED"
                   ? "border-ink bg-ink text-cream"
-                  : "border-[#E0D9CD] bg-[#F2EEE7] text-ink"
+                  : "border-[#D0DCC8] bg-[#F5F8F1] text-ink"
               )}
             >
               Aprovados
@@ -228,7 +228,7 @@ export default function AdminVerificacaoPage() {
             <button
               type="button"
               onClick={() => setOldestFirst((v) => !v)}
-              className="rounded-[9px] border border-[#E0D9CD] bg-[#F2EEE7] px-3.5 py-2 text-[13px] font-semibold text-ink"
+              className="rounded-[9px] border border-[#D0DCC8] bg-[#F5F8F1] px-3.5 py-2 text-[13px] font-semibold text-ink"
             >
               {oldestFirst ? "Mais antigos" : "Mais recentes"}
             </button>
@@ -236,11 +236,11 @@ export default function AdminVerificacaoPage() {
         }
       />
 
-      <div className="flex min-h-[calc(100vh-11rem)] overflow-hidden rounded-2xl border border-[#E0D9CD] bg-white">
+      <div className="flex min-h-[calc(100vh-11rem)] overflow-hidden rounded-2xl border border-[#D0DCC8] bg-white">
         {/* Lista — coluna esquerda hi-fi */}
-        <div className="flex w-full max-w-[400px] flex-col border-r border-[#E0D9CD]">
+        <div className="flex w-full max-w-[400px] flex-col border-r border-[#D0DCC8]">
           {items.length === 0 ? (
-            <p className="p-8 text-center text-sm text-[#8A827A]">
+            <p className="p-8 text-center text-sm text-[#7A8C7C]">
               {filter === "APPROVED"
                 ? "Nenhum aprovado ainda."
                 : filter === "REJECTED"
@@ -258,26 +258,26 @@ export default function AdminVerificacaoPage() {
                       type="button"
                       onClick={() => setSelectedId(item.id)}
                       className={cn(
-                        "flex w-full items-center gap-3 border-b border-[#E0D9CD] px-4 py-3.5 text-left transition",
+                        "flex w-full items-center gap-3 border-b border-[#D0DCC8] px-4 py-3.5 text-left transition",
                         sel
                           ? "border-l-[3px] border-l-brand bg-[#FFF8F0]"
                           : "border-l-[3px] border-l-transparent hover:bg-[#FAF7F2]"
                       )}
                     >
-                      <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border border-[#E0D9CD] bg-[#DCD5C8] font-display text-sm font-extrabold text-ink">
+                      <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border border-[#D0DCC8] bg-[#D0DCC8] font-display text-sm font-extrabold text-ink">
                         {initials(item.full_name, item.email)}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-[15px] font-bold text-ink">
                           {item.full_name || item.email.split("@")[0]}
                         </div>
-                        <div className="truncate text-xs text-[#8A827A]">
+                        <div className="truncate text-xs text-[#7A8C7C]">
                           {[item.city_name, item.referral_code].filter(Boolean).join(" · ") ||
                             item.email}
                         </div>
                       </div>
                       <div className="shrink-0 text-right">
-                        <div className="mb-1 text-xs text-[#8A827A]">
+                        <div className="mb-1 text-xs text-[#7A8C7C]">
                           {agoLabel(item.verification_submitted_at)}
                         </div>
                         <span
@@ -285,7 +285,7 @@ export default function AdminVerificacaoPage() {
                             "inline-block rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
                             flag.tone === "bad" && "border-[#B3261E] text-[#B3261E]",
                             flag.tone === "review" && "border-brand text-brand",
-                            flag.tone === "new" && "border-[#C9C1B4] text-[#8A827A]",
+                            flag.tone === "new" && "border-[#C9C1B4] text-[#7A8C7C]",
                             flag.tone === "ok" && "border-forest text-forest"
                           )}
                         >
@@ -303,7 +303,7 @@ export default function AdminVerificacaoPage() {
         {/* Detalhe */}
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-6 lg:p-7">
           {!selected ? (
-            <p className="text-sm text-[#8A827A]">Selecione um prestador na fila.</p>
+            <p className="text-sm text-[#7A8C7C]">Selecione um prestador na fila.</p>
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-4">
@@ -314,7 +314,7 @@ export default function AdminVerificacaoPage() {
                   <h2 className="font-display text-2xl font-black tracking-tight text-ink">
                     {selected.full_name || "Sem nome"}
                   </h2>
-                  <p className="text-[13px] text-[#8A827A]">
+                  <p className="text-[13px] text-[#7A8C7C]">
                     CPF {formatCpf(selected.cpf)}
                     {formatBirth(selected.birth_date) ? ` · nasc. ${formatBirth(selected.birth_date)}` : ""}
                     {selected.city_name ? ` · ${selected.city_name}` : ""}
@@ -322,8 +322,8 @@ export default function AdminVerificacaoPage() {
                   <p className="mt-0.5 text-xs text-[#A89F93]">{selected.email}</p>
                 </div>
                 {(selected.referred_by_name || selected.referral_code) && (
-                  <div className="rounded-[11px] border border-[#E0D9CD] bg-[#F2EEE7] px-4 py-2.5 text-[13px]">
-                    <div className="mb-0.5 text-[10px] font-bold uppercase tracking-wider text-[#8A827A]">
+                  <div className="rounded-[11px] border border-[#D0DCC8] bg-[#F5F8F1] px-4 py-2.5 text-[13px]">
+                    <div className="mb-0.5 text-[10px] font-bold uppercase tracking-wider text-[#7A8C7C]">
                       Indicada por
                     </div>
                     <div className="font-bold text-ink">
@@ -343,8 +343,8 @@ export default function AdminVerificacaoPage() {
               </div>
 
               <div className="grid gap-3 md:grid-cols-2">
-                <div className="rounded-[13px] border border-[#E0D9CD] bg-white p-[18px]">
-                  <div className="mb-3 text-[10px] font-bold uppercase tracking-wider text-[#8A827A]">
+                <div className="rounded-[13px] border border-[#D0DCC8] bg-white p-[18px]">
+                  <div className="mb-3 text-[10px] font-bold uppercase tracking-wider text-[#7A8C7C]">
                     Checagens automáticas
                   </div>
                   <CheckRow
@@ -385,8 +385,8 @@ export default function AdminVerificacaoPage() {
                   />
                 </div>
 
-                <div className="rounded-[13px] border border-[#E0D9CD] bg-white p-[18px]">
-                  <div className="mb-3 text-[10px] font-bold uppercase tracking-wider text-[#8A827A]">
+                <div className="rounded-[13px] border border-[#D0DCC8] bg-white p-[18px]">
+                  <div className="mb-3 text-[10px] font-bold uppercase tracking-wider text-[#7A8C7C]">
                     Nota interna
                   </div>
                   <textarea
@@ -405,12 +405,12 @@ export default function AdminVerificacaoPage() {
               </div>
 
               {canAct ? (
-                <div className="mt-auto space-y-3 border-t border-[#E0D9CD] pt-4">
+                <div className="mt-auto space-y-3 border-t border-[#D0DCC8] pt-4">
                   <input
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
                     placeholder="Motivo (obrigatório para recusar / opcional p/ novo doc)"
-                    className="w-full rounded-xl border border-[#E0D9CD] bg-[#F2EEE7] px-3 py-2.5 text-sm outline-none focus:border-ink"
+                    className="w-full rounded-xl border border-[#D0DCC8] bg-[#F5F8F1] px-3 py-2.5 text-sm outline-none focus:border-ink"
                   />
                   <div className="flex flex-wrap items-center gap-2.5">
                     <button
@@ -425,7 +425,7 @@ export default function AdminVerificacaoPage() {
                       type="button"
                       disabled={busy}
                       onClick={requestNewDoc}
-                      className="rounded-xl border border-ink bg-white px-5 py-3.5 text-[15px] font-bold text-ink transition hover:bg-[#F2EEE7] disabled:opacity-60"
+                      className="rounded-xl border border-ink bg-white px-5 py-3.5 text-[15px] font-bold text-ink transition hover:bg-[#F5F8F1] disabled:opacity-60"
                     >
                       Pedir novo documento
                     </button>
@@ -437,13 +437,13 @@ export default function AdminVerificacaoPage() {
                     >
                       Recusar
                     </button>
-                    <span className="ml-auto text-[13px] text-[#8A827A]">
+                    <span className="ml-auto text-[13px] text-[#7A8C7C]">
                       Aprovar libera envio de orçamento na hora.
                     </span>
                   </div>
                 </div>
               ) : selected.verification_status === "REJECTED" ? (
-                <div className="mt-auto border-t border-[#E0D9CD] pt-4">
+                <div className="mt-auto border-t border-[#D0DCC8] pt-4">
                   <button
                     type="button"
                     disabled={busy}
@@ -454,7 +454,7 @@ export default function AdminVerificacaoPage() {
                   </button>
                 </div>
               ) : (
-                <p className="mt-auto text-sm text-[#8A827A]">Este prestador já está aprovado.</p>
+                <p className="mt-auto text-sm text-[#7A8C7C]">Este prestador já está aprovado.</p>
               )}
             </>
           )}
@@ -466,17 +466,17 @@ export default function AdminVerificacaoPage() {
 
 function DocCard({ label, ok }: { label: string; ok: boolean }) {
   return (
-    <div className="overflow-hidden rounded-[13px] border border-[#E0D9CD] bg-white">
+    <div className="overflow-hidden rounded-[13px] border border-[#D0DCC8] bg-white">
       <div
         className={cn(
           "flex h-[150px] items-center justify-center",
-          ok ? "bg-[#E3F1EA]" : "bg-[#DCD5C8]"
+          ok ? "bg-[#E3F1EA]" : "bg-[#D0DCC8]"
         )}
       >
         <span
           className={cn(
             "text-sm font-semibold",
-            ok ? "text-forest" : "text-[#8A827A]"
+            ok ? "text-forest" : "text-[#7A8C7C]"
           )}
         >
           {ok ? "Enviado ✓" : "Aguardando"}
@@ -506,7 +506,7 @@ function CheckRow({
           "font-bold",
           ok && "text-forest",
           warn && !ok && "text-[#C2400F]",
-          !ok && !warn && "text-[#8A827A]"
+          !ok && !warn && "text-[#7A8C7C]"
         )}
       >
         {value}

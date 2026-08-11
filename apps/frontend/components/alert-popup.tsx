@@ -28,7 +28,7 @@ export function AlertPopup({
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent
         showClose={false}
-        className="max-w-[360px] gap-3 border-[#D4CDC2] bg-card p-6 sm:rounded-2xl"
+        className="max-w-[360px] gap-3 border-[#C5D4BE] bg-card p-6 sm:rounded-2xl"
       >
         <DialogHeader className="space-y-2 text-left">
           <DialogTitle className="font-display text-xl font-extrabold tracking-tight text-ink">
