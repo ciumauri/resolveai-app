@@ -1,7 +1,6 @@
-"""Chat do pedido — uma conversa por par contratante ↔ prestador.
+"""Chat do pedido — liberado só após pagamento (PAID).
 
-O prestador pode falar com o cliente já na tela de orçamento; depois do
-orçamento aceito, só o prestador escolhido continua com acesso.
+Uma conversa por par contratante ↔ prestador escolhido no pedido pago.
 """
 
 from __future__ import annotations
@@ -15,8 +14,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.service_message import ServiceMessage
-from app.models.service_order import ServiceOrder
-from app.models.service_quote import ServiceQuote
+from app.models.service_order import ServiceOrder, ServiceOrderPaymentStatus
 from app.models.service_request import ServiceRequest
 from app.models.user import User, UserRole
 
@@ -24,6 +22,7 @@ logger = logging.getLogger(__name__)
 
 MAX_BODY = 2000
 PROVIDER_ROLES = (UserRole.PRESTADOR, UserRole.GERENTE, UserRole.ADMIN)
+CHAT_LOCKED_DETAIL = "O chat é liberado após o pagamento do pedido."
 
 
 def _request(db: Session, request_id: UUID) -> ServiceRequest:
@@ -41,6 +40,15 @@ def _order(db: Session, request_id: UUID) -> ServiceOrder | None:
     )
 
 
+def _assert_chat_unlocked(order: ServiceOrder | None) -> ServiceOrder:
+    """Chat só depois do pagamento confirmado."""
+    if not order:
+        raise HTTPException(status_code=403, detail=CHAT_LOCKED_DETAIL)
+    if order.payment_status != ServiceOrderPaymentStatus.PAID.value:
+        raise HTTPException(status_code=403, detail=CHAT_LOCKED_DETAIL)
+    return order
+
+
 def resolve_thread(
     db: Session,
     request_id: UUID,
@@ -49,25 +57,20 @@ def resolve_thread(
 ) -> UUID:
     """Prestador da conversa que este usuário pode abrir neste pedido."""
     req = _request(db, request_id)
-    order = _order(db, request_id)
+    order = _assert_chat_unlocked(_order(db, request_id))
     is_contratante = req.contratante_id == user.id
 
     if is_contratante:
-        chosen = prestador_id or (order.prestador_id if order else None)
+        chosen = prestador_id or order.prestador_id
         if not chosen:
             raise HTTPException(
                 status_code=400,
                 detail="Escolha o prestador para conversar.",
             )
-        if order and chosen != order.prestador_id:
+        if chosen != order.prestador_id:
             raise HTTPException(
                 status_code=403,
                 detail="Este pedido já foi fechado com outro prestador.",
-            )
-        if not order and not _thread_exists(db, request_id, chosen):
-            raise HTTPException(
-                status_code=400,
-                detail="O prestador ainda não respondeu este pedido.",
             )
         return chosen
 
@@ -78,35 +81,12 @@ def resolve_thread(
         raise HTTPException(status_code=403, detail="Sem acesso a este chat")
 
     thread_owner = prestador_id or user.id
-    if order and order.prestador_id != thread_owner:
+    if order.prestador_id != thread_owner:
         raise HTTPException(
             status_code=403,
             detail="Este pedido já foi fechado com outro prestador.",
         )
     return thread_owner
-
-
-def _thread_exists(db: Session, request_id: UUID, prestador_id: UUID) -> bool:
-    """O prestador já orçou ou já falou com o cliente neste pedido."""
-    quotes = db.scalar(
-        select(func.count())
-        .select_from(ServiceQuote)
-        .where(
-            ServiceQuote.request_id == request_id,
-            ServiceQuote.prestador_id == prestador_id,
-        )
-    )
-    if quotes:
-        return True
-    messages = db.scalar(
-        select(func.count())
-        .select_from(ServiceMessage)
-        .where(
-            ServiceMessage.request_id == request_id,
-            ServiceMessage.prestador_id == prestador_id,
-        )
-    )
-    return bool(messages)
 
 
 def list_messages(

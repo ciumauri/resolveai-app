@@ -213,9 +213,24 @@ export default function JobDetailScreen() {
         </View>
         <View style={{ flex: 1 }}>
           <PrimaryButton
-            label={unread ? `Chat (${unread})` : "Chat"}
-            variant={unread ? "brand" : "outline"}
-            onPress={() => router.push(`/(prestador)/job/${id}/chat`)}
+            label={
+              !paid
+                ? "Chat após pagamento"
+                : unread
+                  ? `Chat (${unread})`
+                  : "Chat"
+            }
+            variant={paid && unread ? "brand" : "outline"}
+            onPress={() => {
+              if (!paid) {
+                setAlert({
+                  title: "Chat bloqueado",
+                  message: "O chat é liberado após o pagamento do pedido.",
+                });
+                return;
+              }
+              router.push(`/(prestador)/job/${id}/chat`);
+            }}
           />
         </View>
       </View>

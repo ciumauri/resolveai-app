@@ -169,6 +169,7 @@ export default function AndamentoScreen() {
                 : "Aguardando pagamento"}
           </Text>
         </View>
+        {paid ? (
         <Pressable
           onPress={() =>
             router.push(
@@ -186,6 +187,7 @@ export default function AndamentoScreen() {
             style={{ position: "absolute", top: -6, right: -10 }}
           />
         </Pressable>
+        ) : null}
       </View>
 
       {paid && !done ? (

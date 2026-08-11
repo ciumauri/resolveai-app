@@ -299,6 +299,21 @@ def post_quote(
     return ServiceQuoteOut.model_validate(quote)
 
 
+@router.patch(
+    "/service-requests/{request_id}/quotes/{quote_id}",
+    response_model=ServiceQuoteOut,
+)
+def patch_quote(
+    request_id: UUID,
+    quote_id: UUID,
+    data: ServiceQuoteCreate,
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE"])),
+    db: Session = Depends(get_db),
+):
+    quote = marketplace_service.update_quote(db, current_user, request_id, quote_id, data)
+    return ServiceQuoteOut.model_validate(quote)
+
+
 @router.get("/service-requests/{request_id}/quotes", response_model=list[ServiceQuoteOut])
 def get_quotes(
     request_id: UUID,

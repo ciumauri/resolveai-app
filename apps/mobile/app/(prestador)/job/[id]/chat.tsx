@@ -120,12 +120,18 @@ export default function PrestadorChatScreen() {
       value={text}
       onChangeText={setText}
       onSend={() => onSend()}
+      composerLocked={!paid}
+      lockedHint="O chat é liberado após o pagamento do pedido."
       listEmpty={
         <Text style={{ fontFamily: fonts.body, color: colors.muted, textAlign: "center" }}>
-          {error || "Avise o cliente sobre o deslocamento."}
+          {error ||
+            (paid
+              ? "Avise o cliente sobre o deslocamento."
+              : "Aguarde o pagamento do cliente para liberar o chat.")}
         </Text>
       }
       listFooter={
+        paid ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
           {QUICK.map((q) => (
             <Pressable
@@ -144,6 +150,7 @@ export default function PrestadorChatScreen() {
             </Pressable>
           ))}
         </View>
+        ) : null
       }
       renderItem={({ item }) => <ChatBubble message={item} />}
     />

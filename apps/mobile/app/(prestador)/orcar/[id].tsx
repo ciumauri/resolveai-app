@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { createQuote, getServiceRequest, previewFee, type ServiceRequest } from "@/lib/api";
+import {
+  createQuote,
+  getServiceRequest,
+  listQuotes,
+  previewFee,
+  updateQuote,
+  type ServiceQuote,
+  type ServiceRequest,
+} from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { isQuoteBlockedByVerification } from "@/lib/onboarding";
 import { PhotoGallery } from "@/components/photos";
@@ -23,14 +31,15 @@ import {
 } from "@/components/ui";
 import { formatBrlInput, parseBrlInput } from "@/lib/money";
 import { colors, fonts, urgencyLabel } from "@/lib/theme";
-import { useUnreadForRequest } from "@/lib/unread";
 
-/** B4 — Enviar orçamento · split ao vivo */
+/** B4 — Enviar / editar orçamento pendente · split ao vivo */
 export default function OrcarScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
-  const unread = useUnreadForRequest(id);
   const [req, setReq] = useState<ServiceRequest | null>(null);
+  const [existingQuote, setExistingQuote] = useState<ServiceQuote | null>(null);
+  const [lockedAccepted, setLockedAccepted] = useState(false);
+  const [ready, setReady] = useState(false);
   const [amount, setAmount] = useState("");
   const [message, setMessage] = useState("");
   const blocked = isQuoteBlockedByVerification(user?.verification_status, user?.role);
@@ -42,10 +51,40 @@ export default function OrcarScreen() {
   const [busy, setBusy] = useState(false);
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
 
+  const editing = !!existingQuote && existingQuote.status === "PENDING";
+  const formLocked = blocked || lockedAccepted;
+
   useEffect(() => {
-    getServiceRequest(id)
-      .then(setReq)
-      .catch((e) => setAlert({ title: "Erro", message: e.message }));
+    let cancelled = false;
+    Promise.all([getServiceRequest(id), listQuotes(id)])
+      .then(([request, quotes]) => {
+        if (cancelled) return;
+        setReq(request);
+        const mine = quotes[0] ?? null;
+        if (mine?.status === "PENDING") {
+          setExistingQuote(mine);
+          setAmount(formatBrlInput(Number(mine.amount)));
+          setMessage(mine.message || "");
+          setLockedAccepted(false);
+        } else if (mine?.status === "ACCEPTED") {
+          setExistingQuote(mine);
+          setAmount(formatBrlInput(Number(mine.amount)));
+          setMessage(mine.message || "");
+          setLockedAccepted(true);
+        } else {
+          setExistingQuote(null);
+          setLockedAccepted(false);
+        }
+      })
+      .catch((e) => {
+        if (!cancelled) setAlert({ title: "Erro", message: e.message });
+      })
+      .finally(() => {
+        if (!cancelled) setReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
   useEffect(() => {
@@ -69,6 +108,13 @@ export default function OrcarScreen() {
   }, [amount]);
 
   const onSubmit = async () => {
+    if (lockedAccepted) {
+      setAlert({
+        title: "Orçamento aceito",
+        message: "O cliente já aprovou este orçamento. Não é possível alterar.",
+      });
+      return;
+    }
     if (blocked) {
       setAlert({
         title: "Cadastro em análise",
@@ -83,19 +129,26 @@ export default function OrcarScreen() {
     }
     setBusy(true);
     try {
-      await createQuote(id, { amount: n, message: message.trim() || undefined });
-      setAlert({ title: "Enviado", message: "Orçamento enviado ao contratante." });
+      const body = { amount: n, message: message.trim() || undefined };
+      if (editing && existingQuote) {
+        await updateQuote(id, existingQuote.id, body);
+        setAlert({ title: "Atualizado", message: "Orçamento atualizado e enviado ao contratante." });
+      } else {
+        const created = await createQuote(id, body);
+        setExistingQuote(created);
+        setAlert({ title: "Enviado", message: "Orçamento enviado ao contratante." });
+      }
     } catch (e) {
       setAlert({
         title: "Erro",
-        message: e instanceof Error ? e.message : "Falha ao enviar orçamento.",
+        message: e instanceof Error ? e.message : "Falha ao salvar orçamento.",
       });
     } finally {
       setBusy(false);
     }
   };
 
-  if (!req) return <Loader />;
+  if (!ready || !req) return <Loader />;
 
   const gross = parseBrlInput(amount);
   const grossSafe = Number.isFinite(gross) && gross > 0 ? gross : 0;
@@ -120,6 +173,26 @@ export default function OrcarScreen() {
         </Card>
       ) : null}
 
+      {editing ? (
+        <Card style={{ borderColor: colors.forest, borderWidth: 1.5, backgroundColor: colors.forestBg }}>
+          <StatusPill label="Editando orçamento" tone="ok" />
+          <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 10, lineHeight: 20 }}>
+            Você já enviou um orçamento pendente. Pode alterar valor e mensagem até o cliente aprovar —
+            não é possível enviar outro.
+          </Text>
+        </Card>
+      ) : null}
+
+      {lockedAccepted ? (
+        <Card style={{ borderColor: colors.ink, borderWidth: 1.5 }}>
+          <StatusPill label="Aceito pelo cliente" tone="brand" />
+          <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 10, lineHeight: 20 }}>
+            Este orçamento já foi aprovado. Acompanhe o pedido em Andamento; o chat libera após o
+            pagamento.
+          </Text>
+        </Card>
+      ) : null}
+
       <Card>
         <StatusPill label={urgencyLabel(req.urgency)} tone="hot" />
         <Text style={{ fontFamily: fonts.body, color: colors.ink, marginTop: 10 }}>
@@ -138,7 +211,7 @@ export default function OrcarScreen() {
       <MoneyField
         value={amount}
         onChangeValue={(masked) => setAmount(masked)}
-        editable={!blocked}
+        editable={!formLocked}
       />
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
         {[150, 180, 240, 320].map((v) => (
@@ -147,7 +220,7 @@ export default function OrcarScreen() {
             label={formatBrlInput(v)}
             active={parseBrlInput(amount) === v}
             onPress={() => {
-              if (!blocked) setAmount(formatBrlInput(v));
+              if (!formLocked) setAmount(formatBrlInput(v));
             }}
           />
         ))}
@@ -162,7 +235,7 @@ export default function OrcarScreen() {
         numberOfLines={5}
         scrollEnabled={false}
         style={{ minHeight: 120 }}
-        editable={!blocked}
+        editable={!formLocked}
       />
 
       {split ? (
@@ -175,14 +248,9 @@ export default function OrcarScreen() {
       ) : null}
 
       <PrimaryButton
-        label={busy ? "…" : blocked ? "Orçamento bloqueado" : "Enviar orçamento"}
+        label={busy ? "…" : blocked ? "Orçamento bloqueado" : lockedAccepted ? "Orçamento já aceito" : editing ? "Salvar alterações" : "Enviar orçamento"}
         onPress={onSubmit}
-        disabled={busy || !grossSafe || blocked}
-      />
-      <PrimaryButton
-        label={unread ? `Chat com o cliente (${unread})` : "Chat com o cliente"}
-        variant={unread ? "brand" : "outline"}
-        onPress={() => router.push(`/(prestador)/job/${id}/chat`)}
+        disabled={busy || !grossSafe || formLocked}
       />
 
       <AlertPopup
@@ -190,10 +258,10 @@ export default function OrcarScreen() {
         title={alert?.title ?? ""}
         message={alert?.message ?? ""}
         onClose={() => {
-          const go = alert?.title === "Enviado";
+          const goHome = alert?.title === "Enviado" || alert?.title === "Atualizado";
           const toOnboarding = alert?.title === "Cadastro em análise";
           setAlert(null);
-          if (go) router.replace("/(prestador)");
+          if (goHome) router.replace("/(prestador)");
           if (toOnboarding) router.push("/onboarding/analise");
         }}
       />

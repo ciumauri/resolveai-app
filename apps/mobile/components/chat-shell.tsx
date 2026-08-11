@@ -79,6 +79,8 @@ export function ChatShell({
   onChangeText,
   onSend,
   placeholder = "Mensagem",
+  composerLocked = false,
+  lockedHint,
 }: {
   header: ReactNode;
   banner?: ReactNode;
@@ -92,6 +94,8 @@ export function ChatShell({
   onChangeText: (t: string) => void;
   onSend: () => void;
   placeholder?: string;
+  composerLocked?: boolean;
+  lockedHint?: string;
 }) {
   const insets = useSafeAreaInsets();
   const safeBottom = useSafeBottomPad(8);
@@ -135,10 +139,26 @@ export function ChatShell({
         }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
-        ListHeaderComponent={listHeader ? <>{listHeader}</> : null}
-        ListFooterComponent={listFooter ? <>{listFooter}</> : null}
-        ListEmptyComponent={listEmpty ? <>{listEmpty}</> : null}
+        ListHeaderComponent={listHeader ?? null}
+        ListFooterComponent={listFooter ?? null}
+        ListEmptyComponent={listEmpty ?? null}
       />
+      {composerLocked ? (
+        <View
+          style={{
+            paddingHorizontal: 16,
+            paddingTop: 12,
+            paddingBottom: bottomPad,
+            backgroundColor: colors.white,
+            borderTopWidth: 1,
+            borderTopColor: colors.border,
+          }}
+        >
+          <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.mutedDark, textAlign: "center" }}>
+            {lockedHint || "O chat é liberado após o pagamento do pedido."}
+          </Text>
+        </View>
+      ) : (
       <View
         style={{
           flexDirection: "row",
@@ -184,9 +204,10 @@ export function ChatShell({
             marginBottom: 2,
           }}
         >
-          <Text style={{ color: colors.white, fontSize: 17, fontFamily: fonts.bodySemi }}>↑</Text>
+          <Text style={{ color: colors.ink, fontSize: 17, fontFamily: fonts.bodySemi }}>↑</Text>
         </Pressable>
       </View>
+      )}
     </KeyboardAvoidingView>
   );
 }

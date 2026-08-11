@@ -93,9 +93,14 @@ export default function ContratanteChatScreen() {
       value={text}
       onChangeText={setText}
       onSend={onSend}
+      composerLocked={!paid}
+      lockedHint="O chat é liberado após o pagamento do pedido."
       listEmpty={
         <Text style={{ fontFamily: fonts.body, color: colors.muted, textAlign: "center" }}>
-          {error || "Nenhuma mensagem ainda. Avise horários e dúvidas por aqui."}
+          {error ||
+            (paid
+              ? "Nenhuma mensagem ainda. Avise horários e dúvidas por aqui."
+              : "Pague o pedido para liberar o chat com o prestador.")}
         </Text>
       }
       listHeader={

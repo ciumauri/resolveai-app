@@ -188,6 +188,57 @@ def create_quote(db: Session, prestador: User, request_id: UUID, data) -> Servic
     return quote
 
 
+def update_quote(
+    db: Session, prestador: User, request_id: UUID, quote_id: UUID, data
+) -> ServiceQuote:
+    """Atualiza orçamento PENDING do próprio prestador (antes do aceite do cliente)."""
+    from app.services.role_capabilities import can_provide
+    from app.services.verification_service import assert_can_quote
+
+    if not can_provide(prestador) and prestador.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Apenas quem presta edita orçamento")
+    assert_can_quote(prestador)
+
+    req = get_request(db, request_id)
+    quote = db.get(ServiceQuote, quote_id)
+    if not quote or quote.request_id != request_id:
+        raise HTTPException(status_code=404, detail="Orçamento não encontrado")
+    if quote.prestador_id != prestador.id and prestador.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Sem permissão")
+    if quote.status != ServiceQuoteStatus.PENDING.value:
+        raise HTTPException(
+            status_code=400,
+            detail="Só é possível editar orçamento enquanto o cliente não aprovou",
+        )
+    if req.status not in (ServiceRequestStatus.OPEN.value, ServiceRequestStatus.QUOTED.value):
+        raise HTTPException(status_code=400, detail="Solicitação não aceita alteração de orçamento")
+
+    quote.amount = data.amount
+    quote.message = (data.message or "").strip() or None
+
+    contratante = db.get(User, req.contratante_id)
+    contratante_email = contratante.email if contratante else None
+    request_title = req.title or (req.category.name if req.category else None)
+    prestador_name = prestador.full_name
+
+    db.commit()
+    db.refresh(quote)
+
+    if contratante_email:
+        from app.services import push_service
+
+        _safe_push(
+            "orçamento atualizado",
+            push_service.notify_contratante_orcamento_atualizado,
+            email=contratante_email,
+            request_id=str(request_id),
+            amount=quote.amount,
+            prestador_name=prestador_name,
+            request_title=request_title,
+        )
+    return quote
+
+
 def list_quotes(db: Session, request_id: UUID, user: User) -> list[ServiceQuote]:
     req = get_request(db, request_id)
     if user.role not in (UserRole.ADMIN,) and user.id not in (req.contratante_id,):

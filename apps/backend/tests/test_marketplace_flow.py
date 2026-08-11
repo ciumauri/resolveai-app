@@ -86,3 +86,43 @@ def test_contratante_cannot_quote(db, city, category, contratante):
         marketplace_service.create_quote(
             db, contratante, req.id, ServiceQuoteCreate(amount=Decimal("50.00"))
         )
+
+
+@pytest.mark.integration
+def test_update_pending_quote_and_block_second(
+    db, city, category, contratante, gerente, prestador
+):
+    set_prestador_categories(db, prestador, [category.id])
+    req = _open_request(db, contratante, city, category)
+    quote = marketplace_service.create_quote(
+        db, prestador, req.id, ServiceQuoteCreate(amount=Decimal("200.00"), message="primeiro")
+    )
+    with pytest.raises(Exception) as duplicate:
+        marketplace_service.create_quote(
+            db, prestador, req.id, ServiceQuoteCreate(amount=Decimal("250.00"))
+        )
+    assert "pendente" in str(duplicate.value.detail).lower()
+
+    updated = marketplace_service.update_quote(
+        db,
+        prestador,
+        req.id,
+        quote.id,
+        ServiceQuoteCreate(amount=Decimal("240.00"), message="atualizado"),
+    )
+    assert Decimal(str(updated.amount)) == Decimal("240.00")
+    assert updated.message == "atualizado"
+    assert updated.status == "PENDING"
+
+    marketplace_service.accept_quote(db, contratante, req.id, quote.id)
+    with pytest.raises(Exception) as after_accept:
+        marketplace_service.update_quote(
+            db,
+            prestador,
+            req.id,
+            quote.id,
+            ServiceQuoteCreate(amount=Decimal("300.00")),
+        )
+    assert "aprovou" in str(after_accept.value.detail).lower() or "editar" in str(
+        after_accept.value.detail
+    ).lower()

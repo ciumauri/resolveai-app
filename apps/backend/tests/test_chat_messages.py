@@ -1,4 +1,4 @@
-"""Chat do pedido: conversa por par, acesso, push e contagem de não lidas."""
+"""Chat do pedido: liberado após pagamento, push e não lidas."""
 
 from decimal import Decimal
 
@@ -9,7 +9,7 @@ from app.schemas.services import ServiceQuoteCreate
 from app.services import marketplace_service, push_service
 from app.services.matching_service import set_prestador_categories
 from tests.conftest import auth_header, make_user
-from tests.helpers_flow import open_request, quote_and_accept
+from tests.helpers_flow import open_request, pay_order, quote_and_accept
 
 
 @pytest.fixture()
@@ -29,10 +29,11 @@ def sent(monkeypatch):
 
 @pytest.fixture()
 def chat(db, city, category, contratante, prestador):
-    """Pedido com orçamento aceito — conversa já definida."""
-    req, _quote, _order = quote_and_accept(
+    """Pedido pago — chat liberado."""
+    req, _quote, order = quote_and_accept(
         db, contratante=contratante, provider=prestador, city=city, category=category
     )
+    pay_order(db, order)
     return req
 
 
@@ -91,7 +92,6 @@ def test_nao_lidas_zeram_ao_abrir_o_chat(client, chat, contratante, prestador):
     assert antes["by_request"][str(chat.id)] == 1
     assert antes["by_thread"][f"{chat.id}:{prestador.id}"] == 1
 
-    # Quem escreveu não conta como não lida para si
     proprio = client.get("/api/me/unread-messages", headers=auth_header(contratante)).json()
     assert proprio["total"] == 0
 
@@ -102,49 +102,33 @@ def test_nao_lidas_zeram_ao_abrir_o_chat(client, chat, contratante, prestador):
 
 
 @pytest.mark.integration
-def test_prestador_conversa_antes_de_orcar(client, db, city, category, contratante, prestador):
-    """Chat com o cliente já na tela de orçamento (B4)."""
-    set_prestador_categories(db, prestador, [category.id])
-    req = open_request(db, contratante, city, category)
-
-    enviado = _send(client, req.id, prestador, "Posso ver as fotos de perto?")
-    assert enviado.status_code == 201
-
-    recebido = _messages(client, req.id, contratante, prestador_id=prestador.id)
-    assert [m["body"] for m in recebido.json()] == ["Posso ver as fotos de perto?"]
-
-
-@pytest.mark.integration
-def test_conversas_de_prestadores_diferentes_nao_se_cruzam(
-    client, db, city, category, contratante, prestador, gerente
+def test_chat_bloqueado_antes_do_pagamento(
+    client, db, city, category, contratante, prestador
 ):
-    set_prestador_categories(db, prestador, [category.id])
-    outro = make_user(
-        db, email="outro@example.com", role=UserRole.PRESTADOR, city_id=city.id
+    req, _quote, order = quote_and_accept(
+        db, contratante=contratante, provider=prestador, city=city, category=category
     )
-    set_prestador_categories(db, outro, [category.id])
-    req = open_request(db, contratante, city, category)
+    assert order.payment_status != "PAID"
 
-    _send(client, req.id, prestador, "Sou o primeiro")
-    _send(client, req.id, outro, "Sou o segundo")
+    r = _send(client, req.id, prestador, "Posso falar antes?")
+    assert r.status_code == 403
+    assert "pagamento" in r.json()["detail"].lower()
 
-    do_primeiro = _messages(client, req.id, prestador).json()
-    do_segundo = _messages(client, req.id, outro).json()
-    assert [m["body"] for m in do_primeiro] == ["Sou o primeiro"]
-    assert [m["body"] for m in do_segundo] == ["Sou o segundo"]
+    assert _messages(client, req.id, contratante, prestador_id=prestador.id).status_code == 403
 
-    # O cliente vê cada conversa separadamente
-    visao_cliente = _messages(client, req.id, contratante, prestador_id=outro.id).json()
-    assert [m["body"] for m in visao_cliente] == ["Sou o segundo"]
+    pay_order(db, order)
+    ok = _send(client, req.id, prestador, "Agora sim")
+    assert ok.status_code == 201
 
 
 @pytest.mark.integration
-def test_contratante_precisa_indicar_o_prestador_sem_orcamento_aceito(
-    client, db, city, category, contratante
+def test_chat_bloqueado_sem_pedido_aceito(
+    client, db, city, category, contratante, prestador
 ):
+    set_prestador_categories(db, prestador, [category.id])
     req = open_request(db, contratante, city, category)
-    r = _messages(client, req.id, contratante)
-    assert r.status_code == 400
+    r = _send(client, req.id, prestador, "Posso ver as fotos?")
+    assert r.status_code == 403
 
 
 @pytest.mark.integration
@@ -168,7 +152,8 @@ def test_prestador_recusado_perde_o_acesso(
     marketplace_service.create_quote(
         db, perdedor, req.id, ServiceQuoteCreate(amount=Decimal("300.00"), message="ok")
     )
-    marketplace_service.accept_quote(db, contratante, req.id, escolhido.id)
+    order = marketplace_service.accept_quote(db, contratante, req.id, escolhido.id)
+    pay_order(db, order)
 
     assert _messages(client, req.id, perdedor).status_code == 403
     assert _messages(client, req.id, prestador).status_code == 200

@@ -112,6 +112,27 @@ def notify_contratante_novo_orcamento(
     )
 
 
+def notify_contratante_orcamento_atualizado(
+    *,
+    email: str,
+    request_id: str,
+    amount: Any = None,
+    prestador_name: str | None = None,
+    request_title: str | None = None,
+) -> bool:
+    """Contratante: prestador alterou orçamento ainda pendente."""
+    who = prestador_name or "Um prestador"
+    what = request_title or "seu pedido"
+    valor = brl(amount) if amount is not None else ""
+    message = f"{who} atualizou o orçamento de {what}" + (f" para {valor}." if valor else ".")
+    return send_indie_push(
+        sub_id=email,
+        title="Orçamento atualizado",
+        message=message,
+        push_data={"type": "quote_updated", "requestId": str(request_id)},
+    )
+
+
 def notify_nova_mensagem(
     *,
     email: str,

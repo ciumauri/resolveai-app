@@ -260,6 +260,15 @@ export const createQuote = (id: string, body: { amount: number; message?: string
     method: "POST",
     body: JSON.stringify(body),
   });
+export const updateQuote = (
+  requestId: string,
+  quoteId: string,
+  body: { amount: number; message?: string }
+) =>
+  api<ServiceQuote>(`/api/service-requests/${requestId}/quotes/${quoteId}`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
 export const acceptQuote = (requestId: string, quoteId: string) =>
   api<ServiceOrder>(`/api/service-requests/${requestId}/quotes/${quoteId}/accept`, {
     method: "POST",
