@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Text, View } from "react-native";
+import { Text } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { getOrderForRequest, type ServiceOrder } from "@/lib/api";
 import { ReviewForm } from "@/components/review-form";
@@ -9,13 +9,12 @@ import {
   Loader,
   PrimaryButton,
   Screen,
-  SplitBar,
   Subtitle,
   Title,
 } from "@/components/ui";
-import { brl, colors, fonts, spacing } from "@/lib/theme";
+import { brl, colors, fonts } from "@/lib/theme";
 
-/** A9 — Recibo · split visível + avaliação do prestador */
+/** A9 — Recibo do cliente (total pago + avaliação) */
 export default function ReciboScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [order, setOrder] = useState<ServiceOrder | null>(null);
@@ -40,17 +39,6 @@ export default function ReciboScreen() {
         <Text style={{ fontFamily: fonts.bodySemi, color: colors.muted }}>Total pago</Text>
         <Text style={{ fontFamily: fonts.displayBlack, fontSize: 32, color: colors.ink }}>
           {brl(order.gross_amount)}
-        </Text>
-        <View style={{ marginTop: spacing.md }}>
-          <SplitBar />
-        </View>
-        <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 10, fontSize: 13 }}>
-          Prestador {brl(order.provider_net)}
-          {" · "}
-          Gerente {brl(order.manager_fee ?? 0)}
-          {Number(order.referrer_fee ?? 0) > 0 ? ` · Indicador ${brl(order.referrer_fee ?? 0)}` : ""}
-          {" · "}
-          Plataforma {brl(order.platform_fee)}
         </Text>
       </Card>
 

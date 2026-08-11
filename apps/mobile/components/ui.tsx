@@ -498,64 +498,6 @@ export function AlertPopup({
   );
 }
 
-export function SplitBar({
-  providerPct = 80,
-  referralPct = 10,
-  platformPct = 10,
-}: {
-  providerPct?: number;
-  referralPct?: number;
-  platformPct?: number;
-}) {
-  return (
-    <View>
-      <View style={styles.splitBar}>
-        <View style={{ flex: providerPct, backgroundColor: colors.forest }} />
-        <View style={{ flex: referralPct, backgroundColor: colors.brand }} />
-        <View style={{ flex: platformPct, backgroundColor: colors.ink }} />
-      </View>
-      <View style={styles.splitLegend}>
-        <Text style={styles.splitLegendText}>Prestador {providerPct}%</Text>
-        <Text style={styles.splitLegendText}>Indicador {referralPct}%</Text>
-        <Text style={styles.splitLegendText}>Resolveaí {platformPct}%</Text>
-      </View>
-    </View>
-  );
-}
-
-export function SplitLivePanel({
-  gross,
-  provider,
-  platform,
-  referral,
-}: {
-  gross: number;
-  provider: number;
-  platform: number;
-  referral: number;
-}) {
-  return (
-    <Card ink style={{ marginTop: spacing.md }}>
-      <Text style={styles.splitLiveLabel}>Você recebe</Text>
-      <Text style={styles.splitLiveValue}>
-        {provider.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
-      </Text>
-      <Text style={styles.splitLiveLine}>
-        Taxa Resolveaí 10% ·{" "}
-        {platform.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
-      </Text>
-      <Text style={styles.splitLiveLine}>
-        Indicação 10% ·{" "}
-        {referral.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
-      </Text>
-      <Text style={[styles.splitLiveLine, { marginTop: 6 }]}>
-        Preço ao cliente{" "}
-        {gross.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
-      </Text>
-    </Card>
-  );
-}
-
 const styles = StyleSheet.create({
   brandRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: spacing.md },
   brandBadge: {
@@ -767,37 +709,5 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodySemi,
     fontSize: 15,
     color: colors.ink,
-  },
-  splitBar: {
-    flexDirection: "row",
-    height: 10,
-    borderRadius: 5,
-    overflow: "hidden",
-    marginBottom: 8,
-  },
-  splitLegend: { flexDirection: "row", justifyContent: "space-between" },
-  splitLegendText: {
-    fontFamily: fonts.body,
-    fontSize: 11,
-    color: colors.muted,
-  },
-  splitLiveLabel: {
-    fontFamily: fonts.bodySemi,
-    fontSize: 11,
-    letterSpacing: 1,
-    textTransform: "uppercase",
-    color: colors.cream + "99",
-    marginBottom: 4,
-  },
-  splitLiveValue: {
-    fontFamily: fonts.displayBlack,
-    fontSize: 28,
-    color: colors.cream,
-    marginBottom: 8,
-  },
-  splitLiveLine: {
-    fontFamily: fonts.body,
-    fontSize: 13,
-    color: colors.cream + "A6",
   },
 });

@@ -5,7 +5,6 @@ import {
   createQuote,
   getServiceRequest,
   listQuotes,
-  previewFee,
   updateQuote,
   type ServiceQuote,
   type ServiceRequest,
@@ -24,7 +23,6 @@ import {
   MoneyField,
   PrimaryButton,
   Screen,
-  SplitLivePanel,
   StatusPill,
   Subtitle,
   Title,
@@ -32,7 +30,7 @@ import {
 import { formatBrlInput, parseBrlInput } from "@/lib/money";
 import { colors, fonts, urgencyLabel } from "@/lib/theme";
 
-/** B4 — Enviar / editar orçamento pendente · split ao vivo */
+/** B4 — Enviar / editar orçamento pendente */
 export default function OrcarScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
@@ -43,11 +41,6 @@ export default function OrcarScreen() {
   const [amount, setAmount] = useState("");
   const [message, setMessage] = useState("");
   const blocked = isQuoteBlockedByVerification(user?.verification_status, user?.role);
-  const [split, setSplit] = useState<{
-    platform_fee: string;
-    referral_fee: string;
-    provider_net: string;
-  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
 
@@ -86,26 +79,6 @@ export default function OrcarScreen() {
       cancelled = true;
     };
   }, [id]);
-
-  useEffect(() => {
-    const n = parseBrlInput(amount);
-    if (!Number.isFinite(n) || n <= 0) {
-      setSplit(null);
-      return;
-    }
-    const t = setTimeout(() => {
-      previewFee(n)
-        .then((f) =>
-          setSplit({
-            platform_fee: String(f.platform_fee),
-            referral_fee: String(f.referral_fee),
-            provider_net: String(f.provider_net),
-          })
-        )
-        .catch(() => setSplit(null));
-    }, 250);
-    return () => clearTimeout(t);
-  }, [amount]);
 
   const onSubmit = async () => {
     if (lockedAccepted) {
@@ -237,15 +210,6 @@ export default function OrcarScreen() {
         style={{ minHeight: 120 }}
         editable={!formLocked}
       />
-
-      {split ? (
-        <SplitLivePanel
-          gross={grossSafe}
-          provider={Number(split.provider_net)}
-          platform={Number(split.platform_fee)}
-          referral={Number(split.referral_fee)}
-        />
-      ) : null}
 
       <PrimaryButton
         label={busy ? "…" : blocked ? "Orçamento bloqueado" : lockedAccepted ? "Orçamento já aceito" : editing ? "Salvar alterações" : "Enviar orçamento"}
