@@ -54,3 +54,4 @@ pnpm-debug.log*
 htmlcov/
 coverage/
 *.tsbuildinfo
+.env*

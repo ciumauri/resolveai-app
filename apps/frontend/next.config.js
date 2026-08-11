@@ -20,7 +20,8 @@ const storageCdnHost = process.env.NEXT_PUBLIC_STORAGE_CDN_HOST?.trim()
 
 const nextConfig = {
   reactStrictMode: true,
-  output: 'standalone',
+  // Docker/self-host uses standalone; Vercel runs the standard Next.js build.
+  ...(process.env.VERCEL ? {} : { output: 'standalone' }),
   images: {
     minimumCacheTTL: 86400,
     remotePatterns: [

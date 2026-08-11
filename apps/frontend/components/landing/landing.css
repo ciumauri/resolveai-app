@@ -109,6 +109,16 @@ html:has(.landing-root) {
   box-shadow: 0 6px 0 #0000001a;
 }
 
+.landing-root .btn-outline {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.landing-root .btn-outline:hover {
+  background: #10251a0a;
+}
+
 .landing-root .btn:disabled {
   opacity: 0.65;
   cursor: not-allowed;
@@ -174,6 +184,13 @@ html:has(.landing-root) {
 
 .landing-root .nav-links a:hover {
   color: var(--green);
+}
+
+.landing-root .nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .landing-root .nav-cta {
@@ -842,8 +859,12 @@ html:has(.landing-root) {
     display: none;
   }
 
+  .landing-root .nav-actions {
+    gap: 8px;
+  }
+
   .landing-root .nav-cta {
-    padding: 11px 16px;
+    padding: 11px 14px;
     font-size: 13px;
     white-space: nowrap;
   }
@@ -945,7 +966,8 @@ html:has(.landing-root) {
   }
 
   .landing-root .nav-cta {
-    padding: 10px 14px;
+    padding: 10px 12px;
+    font-size: 12px;
   }
 
   .landing-root .hero {
@@ -1032,8 +1054,8 @@ html:has(.landing-root) {
 
 @media (max-width: 380px) {
   .landing-root .nav-cta {
-    font-size: 12px;
-    padding: 10px 12px;
+    padding: 9px 10px;
+    font-size: 11px;
   }
 
   .landing-root .cat-grid {

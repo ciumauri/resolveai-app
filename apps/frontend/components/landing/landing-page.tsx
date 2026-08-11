@@ -121,9 +121,14 @@ export function LandingPage() {
               <a href="#modelo">O modelo</a>
               <a href="#prestadores">Sou prestador</a>
             </div>
-            <button type="button" className="btn btn-dark nav-cta" onClick={() => scrollToLead()}>
-              Entrar na lista
-            </button>
+            <div className="nav-actions">
+              <Link href="/login" className="btn btn-outline nav-cta">
+                Entrar no painel
+              </Link>
+              <button type="button" className="btn btn-dark nav-cta" onClick={() => scrollToLead()}>
+                Entrar na lista
+              </button>
+            </div>
           </nav>
         </div>
       </header>
@@ -533,7 +538,7 @@ export function LandingPage() {
           <span className="muted">
             © 2026 Resolveaí ·{" "}
             <Link href="/login" className="muted">
-              Painel
+              Acessar painel
             </Link>
           </span>
         </div>
