@@ -38,7 +38,7 @@ export default function OnboardingAnalise() {
             borderRadius: 46,
             borderWidth: 2,
             borderColor: colors.ink,
-            backgroundColor: approved ? "#E8F5F0" : rejected ? "#FFF1F0" : "#FFEDE4",
+            backgroundColor: approved ? "#E3EFE6" : rejected ? "#FFF1F0" : "#FCF3D9",
             alignItems: "center",
             justifyContent: "center",
             marginBottom: 22,
@@ -136,7 +136,7 @@ function Step({
           borderRadius: 11,
           backgroundColor: ok ? colors.forest : active ? colors.brand : colors.cream,
           borderWidth: ok || active ? 0 : 2,
-          borderColor: "#C9C1B4",
+          borderColor: "#C5D4BE",
           alignItems: "center",
           justifyContent: "center",
         }}

@@ -101,7 +101,7 @@ export default function ContratanteChatScreen() {
       listHeader={
         <View
           style={{
-            backgroundColor: "#FFEDE4",
+            backgroundColor: "#FCF3D9",
             borderWidth: 1,
             borderColor: colors.brand,
             borderRadius: 13,
@@ -109,7 +109,7 @@ export default function ContratanteChatScreen() {
             marginBottom: 12,
           }}
         >
-          <Text style={{ fontFamily: fonts.body, fontSize: 13, color: "#C2400F", lineHeight: 18 }}>
+          <Text style={{ fontFamily: fonts.body, fontSize: 13, color: "#D4A004", lineHeight: 18 }}>
             Pagamento fora da Resolveaí não tem garantia nem reembolso.
           </Text>
         </View>

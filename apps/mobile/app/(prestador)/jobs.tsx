@@ -146,7 +146,7 @@ export default function JobsScreen() {
                       marginTop: 8,
                       paddingTop: 8,
                       borderTopWidth: 1,
-                      borderTopColor: "#EFEAE1",
+                      borderTopColor: "#E8EEE3",
                     }}
                   >
                     <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12 }}>
@@ -234,7 +234,7 @@ export default function JobsScreen() {
                       marginTop: 8,
                       paddingTop: 8,
                       borderTopWidth: 1,
-                      borderTopColor: "#EFEAE1",
+                      borderTopColor: "#E8EEE3",
                     }}
                   >
                     <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12 }}>

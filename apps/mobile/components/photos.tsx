@@ -92,7 +92,7 @@ export function PhotoPickerRow({
                 borderRadius: 12,
                 borderWidth: 1.5,
                 borderStyle: "dashed",
-                borderColor: "#A79E92",
+                borderColor: "#7A8C7C",
                 alignItems: "center",
                 justifyContent: "center",
               }}

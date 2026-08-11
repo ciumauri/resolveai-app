@@ -133,7 +133,7 @@ export default function PrestadorConta() {
             )
           }
           style={{
-            backgroundColor: "#FFEDE4",
+            backgroundColor: "#FCF3D9",
             borderRadius: 12,
             padding: 14,
             marginBottom: spacing.md,
@@ -550,7 +550,7 @@ function ProfileBody({
               flex: 1,
               aspectRatio: 1,
               borderRadius: 11,
-              backgroundColor: i < portfolioCount ? "#C8BFB2" : colors.cream,
+              backgroundColor: i < portfolioCount ? "#C5D4BE" : colors.cream,
               borderWidth: 1,
               borderColor: colors.border,
               opacity: i < portfolioCount ? 1 : 0.7,
@@ -566,7 +566,7 @@ function ProfileBody({
               borderRadius: 11,
               borderWidth: 1.5,
               borderStyle: "dashed",
-              borderColor: "#A79E92",
+              borderColor: "#7A8C7C",
               alignItems: "center",
               justifyContent: "center",
             }}

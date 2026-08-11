@@ -313,7 +313,11 @@ export function PrimaryButton({
           styles.btnText,
           {
             color:
-              variant === "outline" || variant === "ghost" ? colors.ink : colors.white,
+              variant === "outline" || variant === "ghost"
+                ? colors.ink
+                : variant === "brand"
+                  ? colors.ink
+                  : colors.white,
           },
           variant === "ghost" && { color: colors.cream + "CC", fontFamily: fonts.bodySemi },
         ]}
@@ -362,7 +366,7 @@ export function StatusPill({
     ok: { bg: colors.forestBg, fg: colors.forest },
     warn: { bg: colors.errorBg, fg: colors.error },
     hot: { bg: colors.brand + "22", fg: colors.brandDark },
-    brand: { bg: colors.brand, fg: colors.white },
+    brand: { bg: colors.brand, fg: colors.ink },
     neutral: { bg: colors.sand, fg: colors.mutedDark },
   }[tone];
   return (
@@ -390,7 +394,7 @@ export function UnreadBadge({ count, style }: { count: number; style?: ViewStyle
         style,
       ]}
     >
-      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, color: colors.white }}>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, color: colors.ink }}>
         {count > 9 ? "9+" : count}
       </Text>
     </View>
@@ -564,7 +568,7 @@ const styles = StyleSheet.create({
   },
   brandBadgeText: {
     fontFamily: fonts.displayBlack,
-    color: colors.white,
+    color: colors.ink,
     fontSize: 18,
   },
   brandName: {
@@ -762,7 +766,7 @@ const styles = StyleSheet.create({
   alertBtnText: {
     fontFamily: fonts.bodySemi,
     fontSize: 15,
-    color: colors.white,
+    color: colors.ink,
   },
   splitBar: {
     flexDirection: "row",

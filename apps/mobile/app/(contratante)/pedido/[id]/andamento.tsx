@@ -255,7 +255,7 @@ export default function AndamentoScreen() {
                       ? colors.forest
                       : colors.borderStrong,
                   borderWidth: s.active ? 3 : 0,
-                  borderColor: s.active ? "#FFB899" : "transparent",
+                  borderColor: s.active ? "#E8C547" : "transparent",
                 }}
               />
               {i < steps.length - 1 ? (

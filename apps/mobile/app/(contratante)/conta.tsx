@@ -371,7 +371,7 @@ function MenuRow({
         paddingVertical: 16,
         paddingHorizontal: 18,
         borderBottomWidth: last ? 0 : 1,
-        borderBottomColor: "#EFEAE1",
+        borderBottomColor: "#E8EEE3",
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",

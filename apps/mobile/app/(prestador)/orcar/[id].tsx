@@ -107,7 +107,7 @@ export default function OrcarScreen() {
       <Subtitle>{req.city_name}</Subtitle>
 
       {blocked ? (
-        <Card style={{ borderColor: colors.brand, borderWidth: 1.5, backgroundColor: "#FFEDE4" }}>
+        <Card style={{ borderColor: colors.brand, borderWidth: 1.5, backgroundColor: "#FCF3D9" }}>
           <StatusPill label="Acesso limitado" tone="warn" />
           <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 10, lineHeight: 20 }}>
             Seu cadastro ainda está em análise. Você pode ver demandas, mas não enviar orçamento.

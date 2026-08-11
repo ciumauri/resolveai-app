@@ -1,21 +1,21 @@
-/** Resolveaí mobile tokens — alinhados ao design matching híbrido / web */
+/** Resolveaí mobile tokens — alinhados à landing / web (#F5F8F1 · sage · amarelo) */
 
 export const colors = {
-  ink: "#16130F",
-  brand: "#FF5B22",
-  brandDark: "#C2400F",
-  brandHover: "#E54E1A",
-  forest: "#0E6B4F",
-  forestBg: "#E3F1EA",
+  ink: "#10251A",
+  brand: "#F2B705",
+  brandDark: "#D4A004",
+  brandHover: "#D4A004",
+  forest: "#146B3F",
+  forestBg: "#E3EFE6",
   error: "#B3261E",
   errorBg: "#FBE8E6",
-  sand: "#E7E2D9",
-  cream: "#F2EEE7",
-  card: "#FBF8F3",
-  muted: "#8A827A",
-  mutedDark: "#57504A",
-  border: "#E0D9CD",
-  borderStrong: "#DCD5C8",
+  sand: "#DBE6D2",
+  cream: "#F5F8F1",
+  card: "#FFFFFF",
+  muted: "#7A8C7C",
+  mutedDark: "#43584A",
+  border: "#D0DCC8",
+  borderStrong: "#C5D4BE",
   white: "#FFFFFF",
 };
 

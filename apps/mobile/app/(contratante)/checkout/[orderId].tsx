@@ -328,7 +328,7 @@ function PayRadio({
           height: 22,
           borderRadius: 11,
           borderWidth: active ? 6 : 1.5,
-          borderColor: active ? colors.brand : "#A79E92",
+          borderColor: active ? colors.brand : "#7A8C7C",
           backgroundColor: colors.white,
         }}
       />

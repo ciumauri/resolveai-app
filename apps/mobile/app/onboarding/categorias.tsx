@@ -285,7 +285,7 @@ function RadiusSlider({
           borderRadius: 4,
           backgroundColor: colors.borderStrong,
           borderWidth: 1,
-          borderColor: "#C9C1B4",
+          borderColor: "#C5D4BE",
           overflow: "hidden",
         }}
       >

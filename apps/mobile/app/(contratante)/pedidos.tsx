@@ -32,7 +32,7 @@ const IN_PROGRESS = new Set([
 function statusTone(status: string): { bg: string; fg: string; label: string } {
   if (status === "DONE") return { bg: colors.forestBg, fg: colors.forest, label: "Concluído" };
   if (["PAID", "IN_PROGRESS", "AWAITING_PAYMENT", "QUOTED", "OPEN", "ACCEPTED"].includes(status)) {
-    return { bg: "#FFEDE4", fg: colors.brandDark, label: requestStatusLabel(status) };
+    return { bg: "#FCF3D9", fg: colors.brandDark, label: requestStatusLabel(status) };
   }
   if (status === "CANCELED") return { bg: colors.sand, fg: colors.mutedDark, label: "Expirado" };
   return { bg: colors.sand, fg: colors.mutedDark, label: requestStatusLabel(status) };
