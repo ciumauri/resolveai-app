@@ -14,17 +14,18 @@ npm start
 Variáveis:
 - `EXPO_PUBLIC_API_URL` (padrão: `http://<LAN-IP>:8000` ou `http://localhost:8000`)
 - `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` — mapa do raio (B8); no web habilita Maps JS com círculo real; sem chave cai no embed do Google + overlay
-- `EXPO_PUBLIC_NN_APP_ID` / `EXPO_PUBLIC_NN_APP_TOKEN` — push Native Notify (mesmo padrão do Alvocoin). No backend: `NN_APP_ID` / `NN_APP_TOKEN`.
 
-### Push (Native Notify)
+### Push (expo-notifications + Expo Push Service)
 
-1. Crie um app em [nativenotify.com](https://nativenotify.com) para o package `app.resolveai.mobile`.
-2. Baixe / gere o `google-services.json` do Firebase (FCM) e salve em `apps/mobile/google-services.json`.
-3. Em `app.json` → `android.googleServicesFile`: `"./google-services.json"`.
-4. Preencha `EXPO_PUBLIC_NN_*` no `.env` do mobile e `NN_*` no backend.
-5. Rebuild nativo (`npx expo prebuild` + `npm run build:android:release`). Push **não** funciona no Expo Go web.
+O app registra o **Expo Push Token** no FastAPI (`POST /api/notifications/register-device`) após o login. O backend envia pelo Expo Push Service (FCM no Android, APNs no iOS).
 
-No login o app chama `registerNNPushToken` + `registerIndieID(email)`. Ao publicar um pedido, o matching envia push indie para os prestadores elegíveis.
+1. Confirme `extra.eas.projectId` em `app.json` (já existe).
+2. **Android:** credenciais FCM no [Expo dashboard](https://expo.dev) (EAS) ou `google-services.json` em build local (`android.googleServicesFile` no `app.json`).
+3. **iOS:** chave APNs no Apple Developer / EAS.
+4. Opcional no backend: `EXPO_ACCESS_TOKEN` (access token da conta Expo).
+5. Rebuild nativo (`npx expo prebuild` + `npm run build:android:release` ou EAS). Push remoto **não funciona no Expo Go Android** — use development build ou APK.
+
+Fluxo: login → permissão → token → backend. Ao publicar um pedido, o matching notifica os dispositivos ativos dos prestadores elegíveis. Toque na notificação abre a tela do pedido.
 
 ### APK menor (release)
 

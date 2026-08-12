@@ -247,7 +247,7 @@ export default function ContaScreen() {
             setAlert({
               title: "Notificações",
               message:
-                "Alertas de sistema usam as notificações do celular (Native Notify). Permita o acesso quando o app pedir — demandas e atualizações chegam por push.",
+                "Alertas de sistema usam as notificações do celular. Permita o acesso quando o app pedir — demandas e atualizações chegam por push.",
             })
           }
         />

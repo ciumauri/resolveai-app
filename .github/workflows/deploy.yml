@@ -98,7 +98,7 @@ jobs:
       - name: Health Check
         run: |
           sleep 15
-          if curl -fsS -H "Host: api.resolveai.temp" "http://${{ secrets.SERVER_HOST }}/health"; then
+          if curl -fsS -H "Host: api-resolveai.registraae.com" "http://${{ secrets.SERVER_HOST }}/health"; then
             echo ""
             echo "Health check OK"
           else

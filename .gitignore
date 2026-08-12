@@ -55,3 +55,6 @@ htmlcov/
 coverage/
 *.tsbuildinfo
 .env*
+
+# Chave privada FCM V1 (nunca commitar)
+*firebase-adminsdk*.json

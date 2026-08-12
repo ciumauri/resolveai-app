@@ -19,9 +19,7 @@ os.environ["SECRET_KEY"] = "pytest-secret-key-not-for-production"
 os.environ["ENVIRONMENT"] = "development"
 os.environ["RATE_LIMIT_ENABLED"] = "false"
 os.environ["DEBUG"] = "false"
-# Push desligado: teste não deve chamar o Native Notify de verdade
-os.environ["NN_APP_ID"] = "0"
-os.environ["NN_APP_TOKEN"] = ""
+os.environ["EXPO_ACCESS_TOKEN"] = ""
 
 import uuid
 from decimal import Decimal
@@ -51,6 +49,7 @@ from app.models import (  # noqa: F401 — registra metadata
     Wallet,
     WalletTransaction,
     WebhookEvent,
+    UserDevice,
     WithdrawalRequest,
 )
 from app.models.user import UserPlan, UserRole

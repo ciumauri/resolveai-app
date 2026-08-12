@@ -46,11 +46,11 @@ describe("lib/api/config", () => {
       expect(getApiBaseUrl()).toBe("http://localhost:8000")
     })
 
-    it("no cliente com hostname não local retorna api.registraae.com", () => {
+    it("no cliente com hostname não local usa mesma origem (rewrite /api)", () => {
       const { getApiBaseUrlFromEnv } = require("@/lib/api/config")
-      const win = { location: { hostname: "app.registraae.com" } } as Window
+      const win = { location: { hostname: "resolveai-app-delta.vercel.app" } } as Window
       const env = {}
-      expect(getApiBaseUrlFromEnv(env, win)).toBe("https://api.registraae.com")
+      expect(getApiBaseUrlFromEnv(env, win)).toBe("")
     })
 
     it("no cliente com hostname localhost retorna localhost:8000", () => {
@@ -60,23 +60,31 @@ describe("lib/api/config", () => {
       expect(getApiBaseUrlFromEnv(env, win)).toBe("http://localhost:8000")
     })
 
-    it("no servidor com VERCEL retorna api.registraae.com", () => {
+    it("no servidor com VERCEL usa mesma origem", () => {
       const { getApiBaseUrlFromEnv } = require("@/lib/api/config")
-      expect(getApiBaseUrlFromEnv({ VERCEL: "1" }, undefined)).toBe("https://api.registraae.com")
+      expect(getApiBaseUrlFromEnv({ VERCEL: "1" }, undefined)).toBe("")
     })
 
-    it("no servidor com NEXT_PUBLIC_VERCEL_URL retorna api.registraae.com", () => {
+    it("no servidor com NEXT_PUBLIC_VERCEL_URL usa mesma origem", () => {
       const { getApiBaseUrlFromEnv } = require("@/lib/api/config")
       expect(
         getApiBaseUrlFromEnv({ NEXT_PUBLIC_VERCEL_URL: "my-app.vercel.app" }, undefined)
-      ).toBe("https://api.registraae.com")
+      ).toBe("")
     })
 
-    it("no servidor com NODE_ENV=production retorna api.registraae.com", () => {
+    it("no servidor com NODE_ENV=production usa mesma origem", () => {
       const { getApiBaseUrlFromEnv } = require("@/lib/api/config")
-      expect(getApiBaseUrlFromEnv({ NODE_ENV: "production" }, undefined)).toBe(
-        "https://api.registraae.com"
-      )
+      expect(getApiBaseUrlFromEnv({ NODE_ENV: "production" }, undefined)).toBe("")
+    })
+
+    it("ignora NEXT_PUBLIC_* apontando para o host que cai na Vercel", () => {
+      const { getApiBaseUrlFromEnv } = require("@/lib/api/config")
+      expect(
+        getApiBaseUrlFromEnv(
+          { NEXT_PUBLIC_SERVER_URL: "https://api-resolveai.registraae.com", VERCEL: "1" },
+          undefined
+        )
+      ).toBe("")
     })
   })
 

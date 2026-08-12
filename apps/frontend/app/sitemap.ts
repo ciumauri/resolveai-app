@@ -41,10 +41,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority,
   }))
 
-  const api = getApiBaseUrlFromEnv(
-    process.env.NEXT_PUBLIC_SERVER_URL || process.env.NEXT_PUBLIC_API_URL,
-    undefined
-  )
+  const api =
+    getApiBaseUrlFromEnv(process.env, undefined) ||
+    process.env.API_ORIGIN_URL?.replace(/\/$/, "") ||
+    "http://64.23.143.175"
   const albumIds: string[] = []
   const photographerSlugs = new Set<string>()
 

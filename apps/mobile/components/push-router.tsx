@@ -20,9 +20,12 @@ function destination(payload: PushPayload, isProvider: boolean): string | null {
     case "new_request":
       return isProvider ? `/(prestador)/orcar/${id}` : null;
     case "new_quote":
+    case "quote_updated":
       return isProvider ? null : `/(contratante)/pedido/${id}/orcamentos`;
     case "quote_accepted":
       return isProvider ? `/(prestador)/job/${id}` : null;
+    case "quote_rejected":
+      return isProvider ? `/(prestador)/jobs` : null;
     default:
       return null;
   }
@@ -39,6 +42,9 @@ export function PushRouter() {
       addNotificationResponseReceivedListener: (cb: (r: unknown) => void) => {
         remove: () => void;
       };
+      addNotificationReceivedListener: (cb: (n: unknown) => void) => {
+        remove: () => void;
+      };
       getLastNotificationResponseAsync: () => Promise<unknown>;
     };
     try {
@@ -50,28 +56,41 @@ export function PushRouter() {
 
     const isProvider = user.role !== "CONTRATANTE";
 
-    const handle = (response: unknown) => {
+    const payloadFrom = (data: unknown) => parsePushData(data);
+
+    const handleTap = (response: unknown) => {
       const content = (
         response as { notification?: { request?: { content?: { data?: unknown } } } }
       )?.notification?.request?.content;
-      const payload = parsePushData(content?.data);
+      const payload = payloadFrom(content?.data);
       if (payload.type === "new_message") refreshUnread();
       const path = destination(payload, isProvider);
       if (path) router.push(path as never);
     };
 
-    const sub = Notifications.addNotificationResponseReceivedListener(handle);
+    const handleReceived = (notification: unknown) => {
+      const data = (
+        notification as { request?: { content?: { data?: unknown } } }
+      )?.request?.content?.data;
+      if (payloadFrom(data).type === "new_message") refreshUnread();
+    };
+
+    const tap = Notifications.addNotificationResponseReceivedListener(handleTap);
+    const received = Notifications.addNotificationReceivedListener(handleReceived);
 
     if (!coldStartHandled) {
       coldStartHandled = true;
       Notifications.getLastNotificationResponseAsync()
         .then((last) => {
-          if (last) handle(last);
+          if (last) handleTap(last);
         })
         .catch(() => {});
     }
 
-    return () => sub.remove();
+    return () => {
+      tap.remove();
+      received.remove();
+    };
   }, [user]);
 
   return null;

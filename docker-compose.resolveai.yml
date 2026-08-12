@@ -47,9 +47,9 @@ services:
       - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
       - REFRESH_TOKEN_EXPIRE_DAYS=${REFRESH_TOKEN_EXPIRE_DAYS:-30}
       - FRONTEND_URL=${FRONTEND_URL:-http://64.23.143.175:3003}
-      - API_PUBLIC_URL=${API_PUBLIC_URL:-http://64.23.143.175:8003}
-      - CORS_ORIGINS=${CORS_ORIGINS:-http://64.23.143.175:3003,http://localhost:3000,http://localhost:8081}
-      - TRUSTED_HOSTS=${TRUSTED_HOSTS:-64.23.143.175,localhost,127.0.0.1,resolveai-backend}
+      - API_PUBLIC_URL=${API_PUBLIC_URL:-https://api-resolveai.registraae.com}
+      - CORS_ORIGINS=${CORS_ORIGINS:-https://resolveai-app-delta.vercel.app,https://resolveai.registraae.com,http://64.23.143.175,http://localhost:3000,http://localhost:8081}
+      - TRUSTED_HOSTS=${TRUSTED_HOSTS:-api-resolveai.registraae.com,resolveai.registraae.com,64.23.143.175,localhost,127.0.0.1,resolveai-backend}
       - TRUST_PROXY_HEADERS=${TRUST_PROXY_HEADERS:-true}
       - PLATFORM_FEE_PERCENT=${PLATFORM_FEE_PERCENT:-10}
       - REFERRAL_FEE_PERCENT=${REFERRAL_FEE_PERCENT:-10}
@@ -72,8 +72,7 @@ services:
       - SENDGRID_API_KEY=${SENDGRID_API_KEY:-}
       - SENDGRID_FROM_EMAIL=${SENDGRID_FROM_EMAIL:-noreply@resolveai.app}
       - SENDGRID_FROM_NAME=${SENDGRID_FROM_NAME:-resolveai-app}
-      - NN_APP_ID=${NN_APP_ID:-0}
-      - NN_APP_TOKEN=${NN_APP_TOKEN:-}
+      - EXPO_ACCESS_TOKEN=${EXPO_ACCESS_TOKEN:-}
       - RATE_LIMIT_ENABLED=${RATE_LIMIT_ENABLED:-true}
       - DB_POOL_SIZE=${DB_POOL_SIZE:-5}
       - DB_MAX_OVERFLOW=${DB_MAX_OVERFLOW:-10}
@@ -105,8 +104,8 @@ services:
       context: .
       dockerfile: ./apps/frontend/Dockerfile
       args:
-        NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:-http://64.23.143.175:8003}
-        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://64.23.143.175:3003}
+        NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:-https://api-resolveai.registraae.com}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://resolveai-app-delta.vercel.app}
         NEXT_PUBLIC_STORAGE_CDN_HOST: ${NEXT_PUBLIC_STORAGE_CDN_HOST:-cdn.resolveai.app}
     container_name: resolveai-frontend
     restart: always

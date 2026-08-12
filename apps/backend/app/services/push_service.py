@@ -1,60 +1,131 @@
-"""Push via Native Notify (mesmo provedor do Alvocoin)."""
+"""Push remoto via Expo Push Service (FCM/APNs). Sem Native Notify."""
 
 from __future__ import annotations
 
 import logging
 from decimal import Decimal, InvalidOperation
 from typing import Any
+from uuid import UUID
 
 import httpx
+from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.services import device_service
 
 logger = logging.getLogger(__name__)
 
-NN_INDIE_URL = "https://app.nativenotify.com/api/indie/notification"
+EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send"
+EXPO_BATCH = 100
 
 
 def push_configured() -> bool:
-    return bool(settings.nn_app_id and settings.nn_app_token)
+    """Push está sempre disponível: só envia se o usuário tiver device ativo."""
+    return True
 
 
-def send_indie_push(
-    *,
-    sub_id: str,
-    title: str,
-    message: str,
-    push_data: dict[str, Any] | None = None,
-) -> bool:
-    """
-    Envia push individual. sub_id deve ser o mesmo do registerIndieID no app
-    (e-mail em minúsculas).
-    Retorna True se enviado; False se desabilitado ou falhou (não levanta).
-    """
-    if not push_configured():
-        return False
-    email = (sub_id or "").strip().lower()
-    if not email:
-        return False
-    payload: dict[str, Any] = {
-        "subID": email,
-        "appId": int(settings.nn_app_id),
-        "appToken": settings.nn_app_token,
-        "title": title[:120],
-        "message": message[:240],
+def _headers() -> dict[str, str]:
+    headers = {
+        "Accept": "application/json",
+        "Accept-Encoding": "gzip, deflate",
+        "Content-Type": "application/json",
     }
-    if push_data:
-        payload["pushData"] = push_data
+    token = (settings.expo_access_token or "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
+
+
+def _expo_message(*, to: str, title: str, body: str, data: dict[str, Any] | None) -> dict[str, Any]:
+    return {
+        "to": to,
+        "title": (title or "")[:120],
+        "body": (body or "")[:240],
+        "data": data or {},
+        "sound": "default",
+        "channelId": "default",
+        "priority": "high",
+    }
+
+
+def _ticket_unregistered(ticket: Any) -> bool:
+    if not isinstance(ticket, dict):
+        return False
+    if ticket.get("status") != "error":
+        return False
+    details = ticket.get("details") or {}
+    err = details.get("error") if isinstance(details, dict) else None
+    return err == "DeviceNotRegistered"
+
+
+def _post_expo(db: Session, messages: list[dict[str, Any]]) -> int:
+    if not messages:
+        return 0
+    sent = 0
+    stale: list[str] = []
     try:
         with httpx.Client(timeout=15.0) as client:
-            r = client.post(NN_INDIE_URL, json=payload)
-            if r.status_code >= 400:
-                logger.warning("Native Notify %s: %s", r.status_code, r.text[:300])
-                return False
-            return True
+            for i in range(0, len(messages), EXPO_BATCH):
+                batch = messages[i : i + EXPO_BATCH]
+                response = client.post(EXPO_PUSH_URL, json=batch, headers=_headers())
+                if response.status_code >= 400:
+                    logger.warning("Expo Push %s: %s", response.status_code, response.text[:300])
+                    continue
+                payload = response.json()
+                tickets = payload.get("data") if isinstance(payload, dict) else payload
+                if isinstance(tickets, dict):
+                    tickets = [tickets]
+                if not isinstance(tickets, list):
+                    sent += len(batch)
+                    continue
+                for msg, ticket in zip(batch, tickets):
+                    if _ticket_unregistered(ticket):
+                        token = msg.get("to")
+                        if isinstance(token, str):
+                            stale.append(token)
+                        continue
+                    if isinstance(ticket, dict) and ticket.get("status") == "error":
+                        logger.warning("Expo ticket error: %s", ticket)
+                        continue
+                    sent += 1
     except Exception:
-        logger.exception("Falha ao enviar push Native Notify para %s", email)
-        return False
+        logger.exception("Falha ao enviar push Expo")
+        return sent
+
+    if stale:
+        try:
+            device_service.deactivate_tokens(db, stale)
+        except Exception:
+            logger.exception("Falha ao desativar tokens Expo inválidos")
+    return sent
+
+
+def send_push_to_users(
+    db: Session,
+    *,
+    user_ids: list[UUID | str],
+    title: str,
+    body: str,
+    data: dict[str, Any] | None = None,
+) -> int:
+    devices = device_service.active_devices_for_users(db, user_ids)
+    if not devices:
+        return 0
+    messages = [
+        _expo_message(to=d.expo_push_token, title=title, body=body, data=data) for d in devices
+    ]
+    return _post_expo(db, messages)
+
+
+def send_push_to_user(
+    db: Session,
+    *,
+    user_id: UUID | str,
+    title: str,
+    body: str,
+    data: dict[str, Any] | None = None,
+) -> int:
+    return send_push_to_users(db, user_ids=[user_id], title=title, body=body, data=data)
 
 
 def brl(value: Any) -> str:
@@ -68,8 +139,9 @@ def brl(value: Any) -> str:
 
 
 def notify_prestadores_nova_demanda(
+    db: Session,
     *,
-    emails: list[str],
+    user_ids: list,
     request_id: str,
     category_name: str | None = None,
     neighborhood: str | None = None,
@@ -78,71 +150,65 @@ def notify_prestadores_nova_demanda(
     where = neighborhood or "sua cidade"
     cat = category_name or "serviço"
     message = f"{cat} · {where}. Abra o app para orçar."
-    sent = 0
-    for email in emails:
-        ok = send_indie_push(
-            sub_id=email,
-            title=title,
-            message=message,
-            push_data={"type": "new_request", "requestId": str(request_id)},
-        )
-        if ok:
-            sent += 1
-    return sent
+    return send_push_to_users(
+        db,
+        user_ids=user_ids,
+        title=title,
+        body=message,
+        data={"type": "new_request", "requestId": str(request_id)},
+    )
 
 
 def notify_contratante_novo_orcamento(
+    db: Session,
     *,
-    email: str,
+    user_id,
     request_id: str,
     amount: Any = None,
     prestador_name: str | None = None,
     request_title: str | None = None,
-) -> bool:
-    """Contratante recebeu um orçamento novo."""
+    quote_id: str | None = None,
+) -> int:
     who = prestador_name or "Um prestador"
     what = request_title or "seu pedido"
     valor = brl(amount) if amount is not None else ""
     message = f"{who} orçou {what}" + (f" em {valor}." if valor else ".")
-    return send_indie_push(
-        sub_id=email,
-        title="Novo orçamento recebido",
-        message=message,
-        push_data={"type": "new_quote", "requestId": str(request_id)},
-    )
+    data: dict[str, Any] = {"type": "new_quote", "requestId": str(request_id)}
+    if quote_id:
+        data["quoteId"] = str(quote_id)
+    return send_push_to_user(db, user_id=user_id, title="Novo orçamento recebido", body=message, data=data)
 
 
 def notify_contratante_orcamento_atualizado(
+    db: Session,
     *,
-    email: str,
+    user_id,
     request_id: str,
     amount: Any = None,
     prestador_name: str | None = None,
     request_title: str | None = None,
-) -> bool:
-    """Contratante: prestador alterou orçamento ainda pendente."""
+    quote_id: str | None = None,
+) -> int:
     who = prestador_name or "Um prestador"
     what = request_title or "seu pedido"
     valor = brl(amount) if amount is not None else ""
     message = f"{who} atualizou o orçamento de {what}" + (f" para {valor}." if valor else ".")
-    return send_indie_push(
-        sub_id=email,
-        title="Orçamento atualizado",
-        message=message,
-        push_data={"type": "quote_updated", "requestId": str(request_id)},
-    )
+    data: dict[str, Any] = {"type": "quote_updated", "requestId": str(request_id)}
+    if quote_id:
+        data["quoteId"] = str(quote_id)
+    return send_push_to_user(db, user_id=user_id, title="Orçamento atualizado", body=message, data=data)
 
 
 def notify_nova_mensagem(
+    db: Session,
     *,
-    email: str,
+    user_id,
     request_id: str,
     prestador_id: str | None = None,
     sender_name: str | None = None,
     preview: str | None = None,
     request_title: str | None = None,
-) -> bool:
-    """Chat: a outra ponta respondeu."""
+) -> int:
     who = (sender_name or "Nova mensagem").strip()
     texto = (preview or "").strip().replace("\n", " ")
     if len(texto) > 120:
@@ -151,18 +217,18 @@ def notify_nova_mensagem(
     data: dict[str, Any] = {"type": "new_message", "requestId": str(request_id)}
     if prestador_id:
         data["prestadorId"] = str(prestador_id)
-    return send_indie_push(sub_id=email, title=who, message=message, push_data=data)
+    return send_push_to_user(db, user_id=user_id, title=who, body=message, data=data)
 
 
 def notify_prestador_orcamento_respondido(
+    db: Session,
     *,
-    email: str,
+    user_id,
     request_id: str,
     accepted: bool,
     request_title: str | None = None,
     amount: Any = None,
-) -> bool:
-    """Prestador soube se o orçamento foi aceito ou não."""
+) -> int:
     what = request_title or "o pedido"
     if accepted:
         valor = brl(amount) if amount is not None else ""
@@ -172,15 +238,15 @@ def notify_prestador_orcamento_respondido(
             + (f" ({valor})." if valor else ".")
             + " Aguarde a confirmação do pagamento."
         )
+        kind = "quote_accepted"
     else:
         title = "Orçamento não escolhido"
         message = f"O cliente escolheu outro orçamento para {what}."
-    return send_indie_push(
-        sub_id=email,
+        kind = "quote_rejected"
+    return send_push_to_user(
+        db,
+        user_id=user_id,
         title=title,
-        message=message,
-        push_data={
-            "type": "quote_accepted" if accepted else "quote_rejected",
-            "requestId": str(request_id),
-        },
+        body=message,
+        data={"type": kind, "requestId": str(request_id)},
     )

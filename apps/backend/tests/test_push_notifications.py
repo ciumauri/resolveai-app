@@ -5,6 +5,7 @@ from decimal import Decimal
 import pytest
 
 from app.models.user import UserRole
+from app.models.user_device import UserDevice
 from app.schemas.services import ServiceQuoteCreate
 from app.services import marketplace_service, push_service
 from app.services.matching_service import set_prestador_categories
@@ -17,14 +18,20 @@ def sent(monkeypatch):
     """Captura as chamadas de push sem bater na rede."""
     calls: list[dict] = []
 
-    def fake_send(*, sub_id, title, message, push_data=None):
+    def fake_send(db=None, *, user_id, title, body, data=None):
         calls.append(
-            {"sub_id": sub_id, "title": title, "message": message, "data": push_data or {}}
+            {"user_id": user_id, "title": title, "message": body, "data": data or {}}
         )
-        return True
+        return 1
 
-    monkeypatch.setattr(push_service, "push_configured", lambda: True)
-    monkeypatch.setattr(push_service, "send_indie_push", fake_send)
+    monkeypatch.setattr(push_service, "send_push_to_user", fake_send)
+    monkeypatch.setattr(push_service, "send_push_to_users", lambda db, *, user_ids, title, body, data=None: (
+        calls.extend(
+            {"user_id": uid, "title": title, "message": body, "data": data or {}}
+            for uid in user_ids
+        )
+        or len(user_ids)
+    ))
     return calls
 
 
@@ -51,7 +58,7 @@ def test_pedido_criado_notifica_prestadores(
 
     novos = _of_type(sent, "new_request")
     # Gerente da cidade também presta, então entra no broadcast
-    assert prestador.email in {c["sub_id"] for c in novos}
+    assert prestador.id in {c["user_id"] for c in novos}
     assert "Hidráulica" in novos[0]["message"]
     assert novos[0]["data"]["requestId"]
 
@@ -70,7 +77,7 @@ def test_orcamento_criado_notifica_contratante(
 
     novos = _of_type(sent, "new_quote")
     assert len(novos) == 1
-    assert novos[0]["sub_id"] == contratante.email
+    assert novos[0]["user_id"] == contratante.id
     assert "180,00" in novos[0]["message"]
 
 
@@ -101,8 +108,8 @@ def test_aceite_notifica_escolhido_e_recusados(
 
     aceitos = _of_type(sent, "quote_accepted")
     recusados = _of_type(sent, "quote_rejected")
-    assert [c["sub_id"] for c in aceitos] == [prestador.email]
-    assert [c["sub_id"] for c in recusados] == [outro.email]
+    assert [c["user_id"] for c in aceitos] == [prestador.id]
+    assert [c["user_id"] for c in recusados] == [outro.id]
 
 
 @pytest.mark.integration
@@ -127,3 +134,42 @@ def test_brl_formata_em_reais():
     assert push_service.brl("1234.5") == "R$ 1.234,50"
     assert push_service.brl(Decimal("180")) == "R$ 180,00"
     assert push_service.brl("abc") == ""
+
+
+def test_device_not_registered_desativa_token(db, contratante, monkeypatch):
+    device = UserDevice(
+        user_id=contratante.id,
+        expo_push_token="ExponentPushToken[stale-token-xyz]",
+        platform="android",
+        is_active=True,
+    )
+    db.add(device)
+    db.commit()
+
+    class FakeResp:
+        status_code = 200
+
+        def json(self):
+            return {
+                "data": [
+                    {"status": "error", "details": {"error": "DeviceNotRegistered"}}
+                ]
+            }
+
+    class FakeClient:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def post(self, *args, **kwargs):
+            return FakeResp()
+
+    monkeypatch.setattr(push_service.httpx, "Client", lambda **kwargs: FakeClient())
+    sent = push_service.send_push_to_user(
+        db, user_id=contratante.id, title="Oi", body="Teste"
+    )
+    assert sent == 0
+    db.refresh(device)
+    assert device.is_active is False

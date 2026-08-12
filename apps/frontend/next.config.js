@@ -110,6 +110,18 @@ const nextConfig = {
       },
     ];
   },
+  // Origin real do backend (droplet). Nunca reescrever para api-resolveai.* —
+  // esse host hoje cai na Vercel e geraria loop/404.
+  async rewrites() {
+    const origin = (
+      process.env.API_ORIGIN_URL ||
+      'http://64.23.143.175'
+    ).replace(/\/$/, '');
+    return [
+      { source: '/health', destination: `${origin}/health` },
+      { source: '/api/:path*', destination: `${origin}/api/:path*` },
+    ];
+  },
 };
 
 module.exports = nextConfig;

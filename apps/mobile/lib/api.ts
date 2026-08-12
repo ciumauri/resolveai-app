@@ -170,6 +170,24 @@ export const register = (body: {
 
 export const me = () => api<User>("/api/auth/me");
 
+export const registerPushDevice = (body: {
+  expo_push_token: string;
+  device_push_token?: string;
+  platform: "android" | "ios";
+  device_id?: string;
+  app_version?: string;
+}) =>
+  api<{ id: string; platform: string; is_active: boolean }>("/api/notifications/register-device", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+export const unregisterPushDevice = (expo_push_token: string) =>
+  api<void>("/api/notifications/unregister-device", {
+    method: "POST",
+    body: JSON.stringify({ expo_push_token }),
+  });
+
 export const listCities = () => api<City[]>("/api/cities");
 export const listCategories = () => api<Category[]>("/api/categories");
 

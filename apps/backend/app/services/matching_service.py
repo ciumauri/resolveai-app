@@ -45,7 +45,7 @@ def notify_eligible(db: Session, req: ServiceRequest) -> int:
 
     prestadores = eligible_prestadores(db, city_id=req.city_id, category_id=req.category_id)
     count = 0
-    push_emails: list[str] = []
+    push_user_ids: list = []
     for p in prestadores:
         existing = db.scalar(
             select(ServiceRequestNotification).where(
@@ -62,16 +62,16 @@ def notify_eligible(db: Session, req: ServiceRequest) -> int:
             )
         )
         count += 1
-        if p.email:
-            push_emails.append(p.email)
+        push_user_ids.append(p.id)
 
     db.flush()
 
-    if push_emails and push_service.push_configured():
+    if push_user_ids:
         cat = db.get(ServiceCategory, req.category_id) if req.category_id else None
         try:
             push_service.notify_prestadores_nova_demanda(
-                emails=push_emails,
+                db,
+                user_ids=push_user_ids,
                 request_id=str(req.id),
                 category_name=cat.name if cat else None,
                 neighborhood=req.neighborhood,

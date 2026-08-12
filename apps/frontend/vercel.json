@@ -1,3 +1,7 @@
 {
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "rewrites": [
+    { "source": "/health", "destination": "http://64.23.143.175/health" },
+    { "source": "/api/:path*", "destination": "http://64.23.143.175/api/:path*" }
+  ]
 }

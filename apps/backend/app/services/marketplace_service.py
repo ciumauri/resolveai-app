@@ -166,24 +166,26 @@ def create_quote(db: Session, prestador: User, request_id: UUID, data) -> Servic
         req.status = ServiceRequestStatus.QUOTED.value
 
     contratante = db.get(User, req.contratante_id)
-    contratante_email = contratante.email if contratante else None
+    contratante_id = contratante.id if contratante else None
     request_title = req.title or (req.category.name if req.category else None)
     prestador_name = prestador.full_name
 
     db.commit()
     db.refresh(quote)
 
-    if contratante_email:
+    if contratante_id:
         from app.services import push_service
 
         _safe_push(
             "novo orçamento",
             push_service.notify_contratante_novo_orcamento,
-            email=contratante_email,
+            db=db,
+            user_id=contratante_id,
             request_id=str(request_id),
             amount=quote.amount,
             prestador_name=prestador_name,
             request_title=request_title,
+            quote_id=str(quote.id),
         )
     return quote
 
@@ -217,24 +219,26 @@ def update_quote(
     quote.message = (data.message or "").strip() or None
 
     contratante = db.get(User, req.contratante_id)
-    contratante_email = contratante.email if contratante else None
+    contratante_id = contratante.id if contratante else None
     request_title = req.title or (req.category.name if req.category else None)
     prestador_name = prestador.full_name
 
     db.commit()
     db.refresh(quote)
 
-    if contratante_email:
+    if contratante_id:
         from app.services import push_service
 
         _safe_push(
             "orçamento atualizado",
             push_service.notify_contratante_orcamento_atualizado,
-            email=contratante_email,
+            db=db,
+            user_id=contratante_id,
             request_id=str(request_id),
             amount=quote.amount,
             prestador_name=prestador_name,
             request_title=request_title,
+            quote_id=str(quote.id),
         )
     return quote
 
@@ -334,32 +338,28 @@ def accept_quote(db: Session, contratante: User, request_id: UUID, quote_id: UUI
     db.add(order)
 
     request_title = req.title or (req.category.name if req.category else None)
-    accepted_email = prestador.email
-    rejected_emails: list[str] = []
-    if rejected_prestador_ids:
-        rejected = db.scalars(select(User).where(User.id.in_(rejected_prestador_ids))).all()
-        rejected_emails = [u.email for u in rejected if u.email]
 
     db.commit()
     db.refresh(order)
 
     from app.services import push_service
 
-    if accepted_email:
-        _safe_push(
-            "orçamento aceito",
-            push_service.notify_prestador_orcamento_respondido,
-            email=accepted_email,
-            request_id=str(request_id),
-            accepted=True,
-            request_title=request_title,
-            amount=gross,
-        )
-    for email in rejected_emails:
+    _safe_push(
+        "orçamento aceito",
+        push_service.notify_prestador_orcamento_respondido,
+        db=db,
+        user_id=prestador.id,
+        request_id=str(request_id),
+        accepted=True,
+        request_title=request_title,
+        amount=gross,
+    )
+    for rejected_id in rejected_prestador_ids:
         _safe_push(
             "orçamento recusado",
             push_service.notify_prestador_orcamento_respondido,
-            email=email,
+            db=db,
+            user_id=rejected_id,
             request_id=str(request_id),
             accepted=False,
             request_title=request_title,

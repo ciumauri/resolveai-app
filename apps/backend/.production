@@ -1,9 +1,11 @@
 ENVIRONMENT=production
 DEBUG=false
-TRUSTED_HOSTS=api.registraae.com,.registraae.com
+TRUSTED_HOSTS=api-resolveai.registraae.com,resolveai.registraae.com,64.23.143.175,localhost,127.0.0.1,resolveai-backend
 EXPOSE_API_DOCS=false
 SECURITY_HEADERS_ENABLED=true
 RATE_LIMIT_ENABLED=true
-RATE_LIMIT_REDIS_URL=redis://photo-events-redis:6379/0
 RATE_LIMIT_REQUESTS_PER_MINUTE=120
 TRUST_PROXY_HEADERS=true
+API_PUBLIC_URL=https://api-resolveai.registraae.com
+FRONTEND_URL=https://resolveai-app-delta.vercel.app
+CORS_ORIGINS=https://resolveai-app-delta.vercel.app,https://resolveai.registraae.com,http://localhost:3000,http://localhost:8081

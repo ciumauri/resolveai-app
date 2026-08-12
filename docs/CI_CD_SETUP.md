@@ -32,7 +32,7 @@ cd /opt/repositories/resolveai-app
 nano .env   # ver bloco abaixo
 ```
 
-Exemplo de `.env` (acesso por IP até o Cloudflare):
+Exemplo de `.env` (Cloudflare + Vercel, padrão TubeQuant):
 
 ```bash
 POSTGRES_USER=resolveai_user
@@ -46,14 +46,15 @@ ENVIRONMENT=production
 BACKEND_PORT=8003
 FRONTEND_PORT=3003
 
-FRONTEND_URL=http://app.resolveai.temp
-API_PUBLIC_URL=http://api.resolveai.temp
-CORS_ORIGINS=http://app.resolveai.temp,http://localhost:3000,http://localhost:8081
-TRUSTED_HOSTS=api.resolveai.temp,app.resolveai.temp,64.23.143.175,localhost,127.0.0.1,resolveai-backend
+FRONTEND_URL=https://resolveai-app-delta.vercel.app
+API_PUBLIC_URL=https://api-resolveai.registraae.com
+CORS_ORIGINS=https://resolveai-app-delta.vercel.app,https://resolveai.registraae.com,http://localhost:3000,http://localhost:8081
+TRUSTED_HOSTS=api-resolveai.registraae.com,resolveai.registraae.com,64.23.143.175,localhost,127.0.0.1,resolveai-backend
 TRUST_PROXY_HEADERS=true
 
-NEXT_PUBLIC_SERVER_URL=http://api.resolveai.temp
-NEXT_PUBLIC_SITE_URL=http://app.resolveai.temp
+NEXT_PUBLIC_SERVER_URL=https://api-resolveai.registraae.com
+NEXT_PUBLIC_API_URL=https://api-resolveai.registraae.com
+NEXT_PUBLIC_SITE_URL=https://resolveai-app-delta.vercel.app
 NEXT_PUBLIC_STORAGE_CDN_HOST=cdn.resolveai.app
 
 # Opcionais
@@ -63,8 +64,7 @@ R2_ACCOUNT_ID=
 R2_ACCESS_KEY_ID=
 R2_SECRET_ACCESS_KEY=
 R2_BUCKET_NAME=
-NN_APP_ID=0
-NN_APP_TOKEN=
+EXPO_ACCESS_TOKEN=
 SENDGRID_API_KEY=
 ```
 
@@ -100,17 +100,24 @@ Até ter domínio no Cloudflare, o Resolveaí está no **IP na porta 80**:
 
 (Não use `:8003` ou `:3003` no browser — o firewall cloud bloqueia.)
 
-Quando o domínio Cloudflare existir: criar sites no nginx do host no mesmo padrão de `api.registraae.com` → `proxy_pass http://localhost:8003` (API) e o app → `localhost:3003`.
+A API pública de produção é **`https://api-resolveai.registraae.com`** (mesmo padrão de `api.registraae.com` / TubeQuant).
 
-## Cloudflare (quando o domínio existir)
+`resolveai.app` ainda está na Namecheap (parking). Quando a zona for para a Cloudflare, pode trocar para `api.resolveai.app`.
 
-1. DNS: `A` / `AAAA` de `app.` e `api.` (ou apex) → `64.23.143.175` (proxied).
-2. SSL/TLS: **Full** (ou Full strict com Origin Certificate).
-3. Copie e adapte os templates:
-   - `nginx/conf.d/api.resolveai.example.conf`
-   - `nginx/conf.d/app.resolveai.example.conf`
-4. Atualize `.env` com HTTPS (`FRONTEND_URL`, `API_PUBLIC_URL`, `CORS_ORIGINS`, `NEXT_PUBLIC_*`) e faça redeploy (rebuild do frontend é obrigatório).
-5. No mobile: `EXPO_PUBLIC_API_URL=https://api.SEU_DOMINIO`.
+## Cloudflare — API de produção
+
+Domínio da API: **`api-resolveai.registraae.com`** (zona `registraae.com`)
+
+1. DNS: tipo `A` | nome `api-resolveai` | conteúdo `64.23.143.175` | Proxy **ON**.
+   Não use CNAME para a Vercel neste host — o front é que aponta para a Vercel (`resolveai.registraae.com`).
+2. SSL/TLS da zona: **Flexible** (nginx do host na 80) ou **Full** com certificado no origin.
+3. Site do host: `nginx/conf.d/api-resolveai.registraae.com.conf` → `proxy_pass http://127.0.0.1:8003`.
+4. `.env` do droplet: `API_PUBLIC_URL`, `CORS_ORIGINS`, `TRUSTED_HOSTS` e recreate do backend.
+5. Vercel (projeto `resolveai-app`):
+   - `NEXT_PUBLIC_SERVER_URL=https://api-resolveai.registraae.com`
+   - `NEXT_PUBLIC_API_URL=https://api-resolveai.registraae.com`
+   - Rebuild obrigatório.
+6. Mobile: `EXPO_PUBLIC_API_URL=https://api-resolveai.registraae.com`.
 
 ## Logs
 

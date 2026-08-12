@@ -19,6 +19,7 @@ from app.models.service_review import ServiceReview
 from app.models.service_dispute import ServiceDispute, DisputeStatus, DisputeResolution
 from app.models.service_media import ServiceMedia, ServiceMediaKind
 from app.models.service_message import ServiceMessage
+from app.models.user_device import UserDevice
 
 __all__ = [
     "Base",
@@ -55,4 +56,5 @@ __all__ = [
     "ServiceMedia",
     "ServiceMediaKind",
     "ServiceMessage",
+    "UserDevice",
 ]

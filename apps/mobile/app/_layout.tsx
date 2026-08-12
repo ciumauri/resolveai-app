@@ -12,7 +12,7 @@ import {
   InstrumentSans_600SemiBold,
 } from "@expo-google-fonts/instrument-sans";
 import { AuthProvider } from "@/lib/auth";
-import { registerDeviceForPush, showPushInForeground } from "@/lib/push";
+import { showPushInForeground } from "@/lib/push";
 import { colors } from "@/lib/theme";
 import { Loader } from "@/components/ui";
 import { PushRouter } from "@/components/push-router";
@@ -20,8 +20,6 @@ import { PushRouter } from "@/components/push-router";
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-  // Native Notify — registro do device (guia oficial)
-  registerDeviceForPush();
   showPushInForeground();
 
   const [fontsLoaded] = useFonts({

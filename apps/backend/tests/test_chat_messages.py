@@ -16,14 +16,13 @@ from tests.helpers_flow import open_request, pay_order, quote_and_accept
 def sent(monkeypatch):
     calls: list[dict] = []
 
-    def fake_send(*, sub_id, title, message, push_data=None):
+    def fake_send(db=None, *, user_id, title, body, data=None):
         calls.append(
-            {"sub_id": sub_id, "title": title, "message": message, "data": push_data or {}}
+            {"user_id": user_id, "title": title, "message": body, "data": data or {}}
         )
-        return True
+        return 1
 
-    monkeypatch.setattr(push_service, "push_configured", lambda: True)
-    monkeypatch.setattr(push_service, "send_indie_push", fake_send)
+    monkeypatch.setattr(push_service, "send_push_to_user", fake_send)
     return calls
 
 
@@ -77,7 +76,7 @@ def test_resposta_dispara_push_para_o_remetente_original(
 
     mensagens = [c for c in sent if c["data"].get("type") == "new_message"]
     assert len(mensagens) == 1
-    assert mensagens[0]["sub_id"] == contratante.email
+    assert mensagens[0]["user_id"] == contratante.id
     assert "chego às 9h" in mensagens[0]["message"]
     assert mensagens[0]["data"]["requestId"] == str(chat.id)
     assert mensagens[0]["data"]["prestadorId"] == str(prestador.id)

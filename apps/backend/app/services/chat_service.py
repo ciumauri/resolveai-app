@@ -163,12 +163,13 @@ def send_message(
     db.refresh(msg)
 
     other = db.get(User, other_id)
-    if other and other.email:
+    if other:
         from app.services import push_service
 
         try:
             push_service.notify_nova_mensagem(
-                email=other.email,
+                db,
+                user_id=other.id,
                 request_id=str(request_id),
                 prestador_id=str(thread),
                 sender_name=sender_name,
