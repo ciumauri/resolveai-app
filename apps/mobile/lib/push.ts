@@ -114,9 +114,18 @@ async function obtainExpoToken(): Promise<string | null> {
     return null;
   }
 
-  const token = (await Notifications.getExpoPushTokenAsync({ projectId: id })).data;
-  lastExpoToken = token;
-  return token;
+  try {
+    const token = (await Notifications.getExpoPushTokenAsync({ projectId: id })).data;
+    lastExpoToken = token;
+    console.log("[push] Expo token ok", token.slice(0, 28) + "…");
+    return token;
+  } catch (e) {
+    console.warn(
+      "[push] getExpoPushTokenAsync falhou — no Android precisa de google-services.json no build nativo (prebuild + rebuild).",
+      e
+    );
+    return null;
+  }
 }
 
 /** Pede permissão, obtém Expo Push Token e associa ao usuário logado. */
@@ -130,8 +139,8 @@ export async function registerDeviceForPush() {
     try {
       const native = await Notifications.getDevicePushTokenAsync();
       if (typeof native.data === "string") devicePushToken = native.data;
-    } catch {
-      /* FCM/APNs nativo é opcional — o Expo Push Token basta */
+    } catch (e) {
+      console.warn("[push] getDevicePushTokenAsync falhou (FCM/APNs)", e);
     }
 
     await registerPushDevice({
@@ -141,6 +150,7 @@ export async function registerDeviceForPush() {
       device_id: await stableDeviceId(),
       app_version: Constants.expoConfig?.version,
     });
+    console.log("[push] device registrado no backend");
   } catch (e) {
     console.warn("[push] registerDeviceForPush falhou", e);
   }

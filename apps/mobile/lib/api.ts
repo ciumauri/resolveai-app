@@ -1,6 +1,8 @@
 import Constants from "expo-constants";
 import { friendlyErrorMessage, httpErrorMessage } from "./errors";
 
+const PRODUCTION_API_URL = "https://api-resolveai.registraae.com";
+
 const hostUri =
   Constants.expoConfig?.hostUri ||
   (Constants as { manifest2?: { extra?: { expoGo?: { debuggerHost?: string } } } }).manifest2?.extra
@@ -8,7 +10,13 @@ const hostUri =
   "";
 
 function defaultApiUrl(): string {
-  if (process.env.EXPO_PUBLIC_API_URL) return process.env.EXPO_PUBLIC_API_URL.replace(/\/$/, "");
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL.replace(/\/$/, "");
+  }
+  // Builds de release (APK/store) sem env → API pública de produção
+  if (typeof __DEV__ !== "undefined" && !__DEV__) {
+    return PRODUCTION_API_URL;
+  }
   const host = hostUri.split(":")[0];
   if (host && host !== "localhost") return `http://${host}:8000`;
   return "http://localhost:8000";

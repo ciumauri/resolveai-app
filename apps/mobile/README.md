@@ -12,7 +12,7 @@ npm start
 ```
 
 Variáveis:
-- `EXPO_PUBLIC_API_URL` (padrão: `http://<LAN-IP>:8000` ou `http://localhost:8000`)
+- `EXPO_PUBLIC_API_URL` — produção: `https://api-resolveai.registraae.com` (também setado em `eas.json` preview/production). Dev local: `http://<LAN-IP>:8000`
 - `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` — mapa do raio (B8); no web habilita Maps JS com círculo real; sem chave cai no embed do Google + overlay
 
 ### Push (expo-notifications + Expo Push Service)
@@ -23,7 +23,8 @@ O app registra o **Expo Push Token** no FastAPI (`POST /api/notifications/regist
 2. **Android:** credenciais FCM no [Expo dashboard](https://expo.dev) (EAS) ou `google-services.json` em build local (`android.googleServicesFile` no `app.json`).
 3. **iOS:** chave APNs no Apple Developer / EAS.
 4. Opcional no backend: `EXPO_ACCESS_TOKEN` (access token da conta Expo).
-5. Rebuild nativo (`npx expo prebuild` + `npm run build:android:release` ou EAS). Push remoto **não funciona no Expo Go Android** — use development build ou APK.
+5. Depois de adicionar/alterar `google-services.json`, rode **`npx expo prebuild --platform android`** (ou garanta o plugin `com.google.gms.google-services` no Gradle) e só então `npm run build:android:release`. Só rodar `gradlew` sem isso **não** inclui o Firebase — o app não gera token e `user_devices` fica vazia.
+6. Push remoto **não funciona no Expo Go Android** — use development build ou APK.
 
 Fluxo: login → permissão → token → backend. Ao publicar um pedido, o matching notifica os dispositivos ativos dos prestadores elegíveis. Toque na notificação abre a tela do pedido.
 
