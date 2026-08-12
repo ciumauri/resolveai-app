@@ -44,7 +44,7 @@ export default function GerenteHomePage() {
         }
       />
 
-      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 md:gap-3.5 xl:grid-cols-4">
         <div className="rounded-[14px] bg-ink p-[18px] text-cream">
           <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-brand">
             Comissão do mês

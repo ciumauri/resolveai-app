@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { PanelSurface, PanelTopBar, brl } from "@/components/panel-shell"
+import { PanelSurface, PanelTopBar, PanelCompactList, PanelCompactRow, brl, initialsFromEmail } from "@/components/panel-shell"
 import { getMyNetwork } from "@/lib/api/services"
 import { toast } from "@/lib/utils/toast"
 
@@ -70,7 +70,7 @@ export default function GerenteComissoesPage() {
       </div>
 
       <PanelSurface className="overflow-hidden">
-        <table className="w-full text-sm">
+        <table className="hidden w-full text-sm lg:table">
           <thead className="bg-[#EFF4EA]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             <tr>
               <th className="px-5 py-3.5">Prestador</th>
@@ -121,6 +121,26 @@ export default function GerenteComissoesPage() {
             })}
           </tbody>
         </table>
+
+        <PanelCompactList>
+          {commissions.map((c) => {
+            const tone = statusTone(c.status)
+            const shown = Number(c.referral_fee) || 0
+            return (
+              <PanelCompactRow
+                key={c.order_id}
+                avatar={initialsFromEmail(c.prestador_email)}
+                title={c.prestador_email || c.order_id}
+                meta={`${tone.label} · bruto ${brl(c.gross_amount)}`}
+                right={brl(shown)}
+                subRight={
+                  c.paid_at ? new Date(c.paid_at).toLocaleDateString("pt-BR") : undefined
+                }
+              />
+            )
+          })}
+        </PanelCompactList>
+
         {!commissions.length && (
           <p className="px-5 py-10 text-center text-sm text-[#7A8C7C]">Nenhuma comissão ainda.</p>
         )}

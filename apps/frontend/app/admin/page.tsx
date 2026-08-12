@@ -30,8 +30,8 @@ function FunnelRow({
 }) {
   const pct = max > 0 ? Math.max(8, Math.round((value / max) * 100)) : 8
   return (
-    <div className="grid grid-cols-[140px_1fr_48px] items-center gap-3 py-2.5">
-      <span className="text-sm text-ink/80">{label}</span>
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(48px,1.2fr)_40px] items-center gap-2 py-2.5 sm:grid-cols-[140px_1fr_48px] sm:gap-3">
+      <span className="truncate text-sm text-ink/80">{label}</span>
       <div className="h-2.5 overflow-hidden rounded-full bg-[#EDE8E0]">
         <div
           className={tone === "forest" ? "h-full rounded-full bg-forest" : "h-full rounded-full bg-brand"}
@@ -139,7 +139,7 @@ export default function AdminDashboardPage() {
         }
       />
 
-      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 md:gap-3.5 xl:grid-cols-4">
         <div className="rounded-[14px] bg-ink p-[18px] text-cream">
           <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-cream/50">
             GMV do mês

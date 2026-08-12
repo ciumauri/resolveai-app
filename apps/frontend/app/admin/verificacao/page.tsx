@@ -236,9 +236,9 @@ export default function AdminVerificacaoPage() {
         }
       />
 
-      <div className="flex min-h-[calc(100vh-11rem)] overflow-hidden rounded-2xl border border-[#D0DCC8] bg-white">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#D0DCC8] bg-white lg:min-h-[calc(100vh-11rem)] lg:flex-row">
         {/* Lista — coluna esquerda hi-fi */}
-        <div className="flex w-full max-w-[400px] flex-col border-r border-[#D0DCC8]">
+        <div className="flex max-h-[36vh] w-full shrink-0 flex-col border-b border-[#D0DCC8] lg:max-h-none lg:max-w-[400px] lg:border-b-0 lg:border-r">
           {items.length === 0 ? (
             <p className="p-8 text-center text-sm text-[#7A8C7C]">
               {filter === "APPROVED"
@@ -248,7 +248,7 @@ export default function AdminVerificacaoPage() {
                   : "Ninguém nesta fila."}
             </p>
           ) : (
-            <ul className="overflow-y-auto">
+            <ul className="min-h-0 flex-1 overflow-y-auto">
               {items.map((item) => {
                 const flag = queueFlag(item)
                 const sel = selectedId === item.id
@@ -301,39 +301,53 @@ export default function AdminVerificacaoPage() {
         </div>
 
         {/* Detalhe */}
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-6 lg:p-7">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-7">
           {!selected ? (
             <p className="text-sm text-[#7A8C7C]">Selecione um prestador na fila.</p>
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-ink font-display text-xl font-black text-cream">
-                  {initials(selected.full_name, selected.email)}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h2 className="font-display text-2xl font-black tracking-tight text-ink">
-                    {selected.full_name || "Sem nome"}
-                  </h2>
-                  <p className="text-[13px] text-[#7A8C7C]">
-                    CPF {formatCpf(selected.cpf)}
-                    {formatBirth(selected.birth_date) ? ` · nasc. ${formatBirth(selected.birth_date)}` : ""}
-                    {selected.city_name ? ` · ${selected.city_name}` : ""}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#A89F93]">{selected.email}</p>
+              <div className="flex flex-col gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-ink font-display text-lg font-black text-cream sm:h-14 sm:w-14 sm:text-xl">
+                    {initials(selected.full_name, selected.email)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="font-display text-xl font-black tracking-tight text-ink sm:text-2xl">
+                      {selected.full_name || "Sem nome"}
+                    </h2>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[#7A8C7C]">
+                      <span className="block sm:inline">CPF {formatCpf(selected.cpf)}</span>
+                      {formatBirth(selected.birth_date) ? (
+                        <span className="block sm:inline">
+                          <span className="hidden sm:inline"> · </span>
+                          nasc. {formatBirth(selected.birth_date)}
+                        </span>
+                      ) : null}
+                      {selected.city_name ? (
+                        <span className="block sm:inline">
+                          <span className="hidden sm:inline"> · </span>
+                          {selected.city_name}
+                        </span>
+                      ) : null}
+                    </p>
+                    <p className="mt-0.5 break-all text-xs text-[#A89F93]">{selected.email}</p>
+                  </div>
                 </div>
                 {(selected.referred_by_name || selected.referral_code) && (
-                  <div className="rounded-[11px] border border-[#D0DCC8] bg-[#F5F8F1] px-4 py-2.5 text-[13px]">
+                  <div className="w-full rounded-[11px] border border-[#D0DCC8] bg-[#F5F8F1] px-3.5 py-2.5 text-[13px] sm:w-auto sm:self-start">
                     <div className="mb-0.5 text-[10px] font-bold uppercase tracking-wider text-[#7A8C7C]">
                       Indicada por
                     </div>
                     <div className="font-bold text-ink">
-                      {[selected.referred_by_name, selected.referral_code].filter(Boolean).join(" · ")}
+                      {[selected.referred_by_name, selected.referral_code]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <DocCard
                   label="Documento · frente"
                   ok={selected.verification_doc_front}
@@ -412,12 +426,12 @@ export default function AdminVerificacaoPage() {
                     placeholder="Motivo (obrigatório para recusar / opcional p/ novo doc)"
                     className="w-full rounded-xl border border-[#D0DCC8] bg-[#F5F8F1] px-3 py-2.5 text-sm outline-none focus:border-ink"
                   />
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
                     <button
                       type="button"
                       disabled={busy}
                       onClick={approve}
-                      className="rounded-xl bg-forest px-6 py-3.5 text-[15px] font-bold text-white transition hover:bg-[#0B5A42] disabled:opacity-60"
+                      className="w-full rounded-xl bg-forest px-6 py-3.5 text-[15px] font-bold text-white transition hover:bg-[#0B5A42] disabled:opacity-60 sm:w-auto"
                     >
                       Aprovar prestador
                     </button>
@@ -425,7 +439,7 @@ export default function AdminVerificacaoPage() {
                       type="button"
                       disabled={busy}
                       onClick={requestNewDoc}
-                      className="rounded-xl border border-ink bg-white px-5 py-3.5 text-[15px] font-bold text-ink transition hover:bg-[#F5F8F1] disabled:opacity-60"
+                      className="w-full rounded-xl border border-ink bg-white px-5 py-3.5 text-[15px] font-bold text-ink transition hover:bg-[#F5F8F1] disabled:opacity-60 sm:w-auto"
                     >
                       Pedir novo documento
                     </button>
@@ -433,11 +447,11 @@ export default function AdminVerificacaoPage() {
                       type="button"
                       disabled={busy}
                       onClick={refuse}
-                      className="rounded-xl border border-[#B3261E] bg-white px-5 py-3.5 text-[15px] font-bold text-[#B3261E] transition hover:bg-[#FBE8E6] disabled:opacity-60"
+                      className="w-full rounded-xl border border-[#B3261E] bg-white px-5 py-3.5 text-[15px] font-bold text-[#B3261E] transition hover:bg-[#FBE8E6] disabled:opacity-60 sm:w-auto"
                     >
                       Recusar
                     </button>
-                    <span className="ml-auto text-[13px] text-[#7A8C7C]">
+                    <span className="text-[13px] text-[#7A8C7C] sm:ml-auto">
                       Aprovar libera envio de orçamento na hora.
                     </span>
                   </div>
@@ -469,7 +483,7 @@ function DocCard({ label, ok }: { label: string; ok: boolean }) {
     <div className="overflow-hidden rounded-[13px] border border-[#D0DCC8] bg-white">
       <div
         className={cn(
-          "flex h-[150px] items-center justify-center",
+          "flex h-[88px] items-center justify-center sm:h-[150px]",
           ok ? "bg-[#E3F1EA]" : "bg-[#D0DCC8]"
         )}
       >

@@ -5,6 +5,8 @@ import Link from "next/link"
 import {
   PanelSurface,
   PanelTopBar,
+  PanelCompactList,
+  PanelCompactRow,
   brl,
   initialsFromEmail,
 } from "@/components/panel-shell"
@@ -42,7 +44,7 @@ export default function GerenteIndicadosPage() {
               placeholder="Buscar prestador…"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              className="w-48 border-[#C5D4BE] bg-white"
+              className="w-full border-[#C5D4BE] bg-white sm:w-48"
             />
             <Link
               href="/gerente/convidar"
@@ -55,7 +57,7 @@ export default function GerenteIndicadosPage() {
       />
 
       <PanelSurface className="overflow-hidden">
-        <table className="w-full text-sm">
+        <table className="hidden w-full text-sm lg:table">
           <thead className="bg-[#EFF4EA]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             <tr>
               <th className="px-5 py-3.5">Prestador</th>
@@ -99,6 +101,23 @@ export default function GerenteIndicadosPage() {
             ))}
           </tbody>
         </table>
+
+        <PanelCompactList>
+          {filtered.map((p) => (
+            <PanelCompactRow
+              key={p.id}
+              href={`/gerente/indicados/${p.id}`}
+              avatar={initialsFromEmail(p.email)}
+              title={p.email}
+              meta={`${p.status === "ativo" ? "Ativo" : "Indicado"} · ${p.paid_jobs ?? 0} serviços`}
+              right={brl(p.commission_brl)}
+              subRight={
+                p.created_at ? new Date(p.created_at).toLocaleDateString("pt-BR") : undefined
+              }
+            />
+          ))}
+        </PanelCompactList>
+
         {filtered.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-[#7A8C7C]">
             Nenhum indicado encontrado.

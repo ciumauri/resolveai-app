@@ -110,42 +110,45 @@ export default function AdminCidadesPage() {
         </form>
       )}
 
-      <PanelSurface className="space-y-3 p-4">
+      <PanelSurface className="space-y-3 p-3 sm:p-4">
         {items.map((c) => (
           <div
             key={c.id}
-            className="flex flex-wrap items-center gap-4 rounded-[12px] border border-[#D0DCC8] bg-white px-4 py-3.5"
+            className="flex flex-col gap-3 rounded-[12px] border border-[#D0DCC8] bg-white p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:px-4 sm:py-3.5"
           >
-            <span
-              className={cn(
-                "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                c.active ? "bg-ink text-cream" : "bg-[#DBE6D2] text-ink/70"
-              )}
-            >
-              {cityAbbr(c)}
-            </span>
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              <span
+                className={cn(
+                  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                  c.active ? "bg-ink text-cream" : "bg-[#DBE6D2] text-ink/70"
+                )}
+              >
+                {cityAbbr(c)}
+              </span>
 
-            <div className="min-w-[180px] flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-display text-base font-extrabold">{c.name}</p>
-                <span
-                  className={cn(
-                    "rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
-                    c.active
-                      ? "border-forest/40 text-forest"
-                      : "border-transparent bg-[#EDE8E0] text-[#7A8C7C]"
-                  )}
-                >
-                  {c.active ? "Ativa" : "Inativa"}
-                </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-display text-base font-extrabold">{c.name}</p>
+                  <span
+                    className={cn(
+                      "rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+                      c.active
+                        ? "border-forest/40 text-forest"
+                        : "border-transparent bg-[#EDE8E0] text-[#7A8C7C]"
+                    )}
+                  >
+                    {c.active ? "Ativa" : "Inativa"}
+                  </span>
+                </div>
+                <p className="truncate text-xs text-[#7A8C7C]">{c.slug}</p>
+                <p className="mt-1 break-all text-xs text-ink/70">
+                  Gerente: {c.manager_email || "— não vinculado —"}
+                </p>
               </div>
-              <p className="text-xs text-[#7A8C7C]">{c.slug}</p>
-              <p className="mt-1 text-xs text-ink/70">
-                Gerente: {c.manager_email || "— não vinculado —"}
-              </p>
+
             </div>
 
-            <div className="grid grid-cols-3 gap-6 text-center">
+            <div className="grid w-full grid-cols-3 gap-2 text-center sm:w-auto sm:gap-6">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
                   Prestadores
@@ -159,12 +162,12 @@ export default function AdminCidadesPage() {
                 <p className="mt-0.5 font-semibold tabular-nums">{c.gerentes_count ?? 0}</p>
               </div>
               <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
-                    GMV mês
-                  </p>
-                  <p className="mt-0.5 font-semibold tabular-nums">
-                    {c.active && Number(c.gmv_brl || 0) > 0 ? brl(c.gmv_brl) : "—"}
-                  </p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
+                  GMV mês
+                </p>
+                <p className="mt-0.5 font-semibold tabular-nums">
+                  {c.active && Number(c.gmv_brl || 0) > 0 ? brl(c.gmv_brl) : "—"}
+                </p>
               </div>
             </div>
 
@@ -183,7 +186,7 @@ export default function AdminCidadesPage() {
                 }
               }}
               className={cn(
-                "relative ml-auto h-7 w-12 shrink-0 rounded-full transition",
+                "relative h-7 w-12 shrink-0 self-end rounded-full transition sm:ml-auto sm:self-center",
                 c.active ? "bg-forest" : "bg-[#C5D4BE]"
               )}
             >

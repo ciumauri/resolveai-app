@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { PanelSurface, PanelTopBar, brl } from "@/components/panel-shell"
+import { PanelSurface, PanelTopBar, PanelCompactList, PanelCompactRow, brl, initialsFromEmail } from "@/components/panel-shell"
 import { adminListOrders } from "@/lib/api/services"
 import { pspProviderLabel } from "@/lib/admin-labels"
 import { downloadCsv } from "@/lib/csv"
@@ -72,7 +72,7 @@ export default function AdminPedidosPage() {
       />
 
       <PanelSurface className="overflow-hidden">
-        <table className="w-full text-sm">
+        <table className="hidden w-full text-sm lg:table">
           <thead className="bg-[#EFF4EA]/80 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             <tr>
               <th className="px-5 py-3.5">Contratante</th>
@@ -115,6 +115,23 @@ export default function AdminPedidosPage() {
             ))}
           </tbody>
         </table>
+
+        <PanelCompactList>
+          {items.map((o) => (
+            <PanelCompactRow
+              key={o.id}
+              href={`/admin/pedidos/${o.id}`}
+              avatar={initialsFromEmail(o.contratante_email)}
+              title={o.contratante_email || "Pedido"}
+              meta={`${o.prestador_email || "—"} · líquido ${brl(o.provider_net)}`}
+              right={brl(o.gross_amount)}
+              subRight={
+                o.paid_at ? new Date(o.paid_at).toLocaleDateString("pt-BR") : undefined
+              }
+            />
+          ))}
+        </PanelCompactList>
+
         {items.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-[#7A8C7C]">Nenhum pedido pago.</p>
         )}
