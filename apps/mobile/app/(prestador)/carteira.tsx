@@ -10,7 +10,7 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
 import {
   createWithdrawal,
   getMyWallet,
@@ -19,7 +19,7 @@ import {
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { AlertPopup, Chip, Loader, MoneyField, PrimaryButton } from "@/components/ui";
-import { useSafeBottomPad } from "@/lib/safe-area";
+import { useSafeBottomPad, useSafeTopPad } from "@/lib/safe-area";
 import { parseBrlInput } from "@/lib/money";
 import { brl, colors, fonts, spacing } from "@/lib/theme";
 
@@ -74,7 +74,7 @@ function looksLikePix(type: PixType, key: string) {
 /** B6 — Carteira · saque PIX (hi-fi) */
 export default function CarteiraScreen() {
   const { user, refresh } = useAuth();
-  const insets = useSafeAreaInsets();
+  const topPad = useSafeTopPad(16);
   const sheetPadBottom = useSafeBottomPad(48);
   const listPadBottom = useSafeBottomPad(40);
   const [available, setAvailable] = useState("0");
@@ -209,10 +209,11 @@ export default function CarteiraScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
+      <StatusBar style="light" translucent backgroundColor="transparent" />
       <View
         style={{
           backgroundColor: colors.ink,
-          paddingTop: insets.top + 16,
+          paddingTop: topPad,
           paddingHorizontal: 22,
           paddingBottom: 18,
         }}

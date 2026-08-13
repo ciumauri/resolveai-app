@@ -10,9 +10,8 @@ import {
   View,
   type ListRenderItem,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, fonts, spacing } from "@/lib/theme";
-import { useSafeBottomPad } from "@/lib/safe-area";
+import { useSafeBottomPad, useSafeTopPad } from "@/lib/safe-area";
 import { timeLabel } from "@/lib/datetime";
 import type { ChatMessage } from "@/lib/api";
 
@@ -97,7 +96,7 @@ export function ChatShell({
   composerLocked?: boolean;
   lockedHint?: string;
 }) {
-  const insets = useSafeAreaInsets();
+  const topPad = useSafeTopPad();
   const safeBottom = useSafeBottomPad(8);
   const [kbOpen, setKbOpen] = useState(false);
 
@@ -124,7 +123,7 @@ export function ChatShell({
       behavior="padding"
       keyboardVerticalOffset={0}
     >
-      <View style={{ paddingTop: insets.top, backgroundColor: colors.white }}>{header}</View>
+      <View style={{ paddingTop: topPad, backgroundColor: colors.white }}>{header}</View>
       {banner}
       <FlatList
         data={data}

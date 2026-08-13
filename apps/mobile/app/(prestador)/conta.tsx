@@ -12,7 +12,6 @@ import {
   View,
 } from "react-native";
 import { router, useFocusEffect } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/lib/auth";
 import {
   getMyInvite,
@@ -28,13 +27,13 @@ import {
 } from "@/lib/prestador-profile";
 import { Screen } from "@/components/ui";
 import { initialsFromName, shortDisplayName } from "@/lib/names";
-import { useSafeBottomPad } from "@/lib/safe-area";
+import { useSafeBottomPad, useSafeTopPad } from "@/lib/safe-area";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 /** B13 — Meu perfil (só prestador / gerente logado) */
 export default function PrestadorConta() {
   const { user, logout, refresh } = useAuth();
-  const insets = useSafeAreaInsets();
+  const topPad = useSafeTopPad(16);
   const modalPad = useSafeBottomPad(24);
   const [invite, setInvite] = useState<{
     code: string;
@@ -277,7 +276,7 @@ export default function PrestadorConta() {
               justifyContent: "flex-end",
               paddingHorizontal: 16,
               paddingBottom: modalPad,
-              paddingTop: insets.top + 16,
+              paddingTop: topPad,
             }}
             onPress={() => setEditBio(false)}
           >

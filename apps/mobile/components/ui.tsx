@@ -16,9 +16,8 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
-import { useSafeBottomPad } from "@/lib/safe-area";
+import { useSafeBottomPad, useSafeTopPad } from "@/lib/safe-area";
 import { formatBrlInput, parseBrlInput } from "@/lib/money";
 
 export function Screen({
@@ -34,12 +33,12 @@ export function Screen({
   padded?: boolean;
   ink?: boolean;
 }) {
-  const insets = useSafeAreaInsets();
+  const topPad = useSafeTopPad(padded ? spacing.md : 8);
   const bottomPad = useSafeBottomPad(padded ? 40 : 24);
   const bg = ink ? colors.ink : colors.cream;
   /** Padding do conteúdo — sem `flex:1` (isso trava o scroll no nativo). */
   const contentPad: ViewStyle = {
-    paddingTop: insets.top + (padded ? spacing.md : 0),
+    paddingTop: topPad,
     paddingBottom: bottomPad,
     paddingHorizontal: padded ? spacing.lg : 0,
   };
