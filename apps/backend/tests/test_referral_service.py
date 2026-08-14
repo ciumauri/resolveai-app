@@ -53,6 +53,23 @@ def test_resolve_and_self_referral_blocked(db, city):
 
 
 @pytest.mark.unit
+def test_resolve_strips_separators(db, city):
+    """Colagem no estilo mock FOZ·7K2M ainda resolve se o código alfanumérico bater."""
+    owner = make_user(
+        db,
+        email="sep@example.com",
+        role=UserRole.PRESTADOR,
+        city_id=city.id,
+        with_referral_code=True,
+    )
+    code = get_referral_code_value(db, owner.id)
+    assert code and len(code) == 8
+    decorated = f"{code[:3]}·{code[3:]}"
+    rc = resolve_referral_code(db, decorated)
+    assert rc.user_id == owner.id
+
+
+@pytest.mark.unit
 def test_regenerate_changes_code(db, gerente):
     old = get_referral_code_value(db, gerente.id)
     regenerated = regenerate_referral_code(db, gerente)

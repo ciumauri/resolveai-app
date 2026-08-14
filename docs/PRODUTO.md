@@ -118,7 +118,7 @@ Broadcast por **cidade + categoria**: pedido OPEN notifica prestadores elegívei
 
 Telas A14–A16 do design (telefone/SMS) mapeiam para login/cadastro/completar perfil **sem SMS**.
 
-Cadastro de prestador exige **código de indicação válido** (gerente ou prestador).
+Cadastro de prestador exige **código de indicação válido** (gerente ou prestador). Formato: **8 caracteres** A–Z / 0–9 (ex.: `EEL78XDL`), sem hífen — gerado por `referral_service` (o mock `FOZ·7K2M` do design é histórico).
 
 ---
 

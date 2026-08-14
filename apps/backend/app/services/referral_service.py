@@ -74,7 +74,8 @@ def resolve_referral_code(
     *,
     exclude_user_id=None,
 ) -> ReferralCode:
-    normalized = (code or "").strip().upper()
+    # Aceita colagem com hífen/ponto (mock antigo FOZ·7K2M); códigos reais são 8 A–Z/0–9.
+    normalized = "".join(ch for ch in (code or "").strip().upper() if ch.isalnum())
     if not normalized:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Código de indicação obrigatório")
     rc = db.scalar(

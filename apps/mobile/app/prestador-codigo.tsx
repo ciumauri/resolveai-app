@@ -17,6 +17,13 @@ import {
 } from "@/components/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
+/** Formato real do backend: 8 chars A–Z / 0–9 (ex.: EEL78XDL), sem hífen/ponto. */
+const CODE_LEN = 8;
+
+function normalizeReferralCode(raw: string) {
+  return raw.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, CODE_LEN);
+}
+
 /** B1 / B2 — Código de indicação */
 export default function PrestadorCodigoScreen() {
   const { register, user } = useAuth();
@@ -41,7 +48,8 @@ export default function PrestadorCodigoScreen() {
   }, []);
 
   const onSubmit = async () => {
-    if (!code.trim() || code.trim().length < 6) {
+    const normalized = normalizeReferralCode(code);
+    if (normalized.length !== CODE_LEN) {
       setInvalid(true);
       return;
     }
@@ -52,7 +60,7 @@ export default function PrestadorCodigoScreen() {
         email,
         password,
         role: "PRESTADOR",
-        referral_code: code.trim().toUpperCase(),
+        referral_code: normalized,
         city_id: cityId || undefined,
       });
       router.replace("/onboarding/documentos");
@@ -72,7 +80,8 @@ export default function PrestadorCodigoScreen() {
         <Card style={{ borderColor: colors.error, borderWidth: 2 }}>
           <StatusPill label="Erro" tone="warn" />
           <Text style={{ fontFamily: fonts.body, color: colors.error, marginTop: spacing.sm }}>
-            Código não encontrado ou desativado. Use um código com pelo menos 6 caracteres.
+            Código não encontrado ou desativado. Use o código de 8 caracteres (letras e números),
+            como EEL78XDL.
           </Text>
         </Card>
         <Card>
@@ -93,9 +102,11 @@ export default function PrestadorCodigoScreen() {
         </Card>
         <Field
           autoCapitalize="characters"
-          placeholder="Código"
+          autoCorrect={false}
+          maxLength={CODE_LEN}
+          placeholder="EEL78XDL"
           value={code}
-          onChangeText={setCode}
+          onChangeText={(t) => setCode(normalizeReferralCode(t))}
         />
         <PrimaryButton label="Tentar de novo" onPress={() => setInvalid(false)} />
         <PrimaryButton label="Voltar" variant="outline" onPress={() => router.back()} />
@@ -113,11 +124,14 @@ export default function PrestadorCodigoScreen() {
       <Label>Código de indicação</Label>
       <Field
         autoCapitalize="characters"
-        placeholder="FOZ·7K2M"
+        autoCorrect={false}
+        maxLength={CODE_LEN}
+        placeholder="EEL78XDL"
         value={code}
         onChangeText={(t) => {
-          setCode(t);
-          setValidHint(t.trim().length >= 6);
+          const next = normalizeReferralCode(t);
+          setCode(next);
+          setValidHint(next.length === CODE_LEN);
         }}
       />
       {validHint ? <StatusPill label="Formato ok — vamos validar no cadastro" tone="ok" /> : null}
