@@ -1,6 +1,7 @@
-"""Chat do pedido — liberado só após pagamento (PAID).
+"""Chat do pedido — liberado após pagamento (PAID) e encerrado após DONE/CANCELED.
 
 Uma conversa por par contratante ↔ prestador escolhido no pedido pago.
+Histórico permanece legível; envio de novas mensagens é bloqueado ao finalizar.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.models.service_message import ServiceMessage
 from app.models.service_order import ServiceOrder, ServiceOrderPaymentStatus
-from app.models.service_request import ServiceRequest
+from app.models.service_request import ServiceRequest, ServiceRequestStatus
 from app.models.user import User, UserRole
 
 logger = logging.getLogger(__name__)
@@ -23,6 +24,11 @@ logger = logging.getLogger(__name__)
 MAX_BODY = 2000
 PROVIDER_ROLES = (UserRole.PRESTADOR, UserRole.GERENTE, UserRole.ADMIN)
 CHAT_LOCKED_DETAIL = "O chat é liberado após o pagamento do pedido."
+CHAT_CLOSED_DETAIL = "Este serviço foi finalizado. O chat foi encerrado."
+CHAT_CLOSED_STATUSES = (
+    ServiceRequestStatus.DONE.value,
+    ServiceRequestStatus.CANCELED.value,
+)
 
 
 def _request(db: Session, request_id: UUID) -> ServiceRequest:
@@ -47,6 +53,12 @@ def _assert_chat_unlocked(order: ServiceOrder | None) -> ServiceOrder:
     if order.payment_status != ServiceOrderPaymentStatus.PAID.value:
         raise HTTPException(status_code=403, detail=CHAT_LOCKED_DETAIL)
     return order
+
+
+def _assert_can_send(req: ServiceRequest) -> None:
+    """RN: após DONE/CANCELED não se envia mais mensagem (histórico continua legível)."""
+    if req.status in CHAT_CLOSED_STATUSES:
+        raise HTTPException(status_code=403, detail=CHAT_CLOSED_DETAIL)
 
 
 def resolve_thread(
@@ -146,6 +158,7 @@ def send_message(
 
     thread = resolve_thread(db, request_id, user, prestador_id)
     req = _request(db, request_id)
+    _assert_can_send(req)
 
     msg = ServiceMessage(
         request_id=request_id,

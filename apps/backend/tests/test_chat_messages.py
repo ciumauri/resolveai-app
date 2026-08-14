@@ -170,3 +170,25 @@ def test_estranho_nao_acessa_o_chat(client, db, chat, city):
 @pytest.mark.integration
 def test_mensagem_vazia_recusada(client, chat, contratante):
     assert _send(client, chat.id, contratante, "   ").status_code == 400
+
+
+@pytest.mark.integration
+def test_chat_encerrado_apos_servico_finalizado(client, db, chat, contratante, prestador):
+    """RN: após DONE não envia; histórico permanece legível."""
+    from tests.helpers_flow import confirm_complete
+
+    ok = _send(client, chat.id, contratante, "Combinado, até logo")
+    assert ok.status_code == 201
+
+    confirm_complete(db, contratante, chat.id)
+
+    blocked = _send(client, chat.id, contratante, "Ainda dá pra falar?")
+    assert blocked.status_code == 403
+    assert "finalizado" in blocked.json()["detail"].lower()
+
+    blocked_p = _send(client, chat.id, prestador, "Prestador também não")
+    assert blocked_p.status_code == 403
+
+    hist = _messages(client, chat.id, prestador)
+    assert hist.status_code == 200
+    assert any(m["body"] == "Combinado, até logo" for m in hist.json())

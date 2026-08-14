@@ -8,18 +8,22 @@ import { colors, fonts, spacing } from "@/lib/theme";
 
 const QUICK = ["Estou a caminho", "Estou chegando", "Vou atrasar 15 min", "Cheguei"];
 
-/** B12 — Chat com o cliente · a caminho */
+/** B12 — Chat com o cliente · a caminho (encerrado em DONE). */
 export default function PrestadorChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { messages, error, send } = useChat(id);
   const [text, setText] = useState("");
   const [req, setReq] = useState<ServiceRequest | null>(null);
   const [paid, setPaid] = useState(false);
+  const [done, setDone] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       getServiceRequest(id)
-        .then(setReq)
+        .then((r) => {
+          setReq(r);
+          setDone(r.status === "DONE" || r.status === "CANCELED");
+        })
         .catch(() => {});
       getOrderForRequest(id)
         .then((o) => setPaid(o.payment_status === "PAID"))
@@ -27,7 +31,13 @@ export default function PrestadorChatScreen() {
     }, [id])
   );
 
+  const locked = !paid || done;
+  const lockedHint = done
+    ? "Este serviço foi finalizado. O chat foi encerrado."
+    : "O chat é liberado após o pagamento do pedido.";
+
   const onSend = async (value?: string) => {
+    if (locked) return;
     const t = (value ?? text).trim();
     if (!t) return;
     if (!value) setText("");
@@ -63,7 +73,8 @@ export default function PrestadorChatScreen() {
               Cliente
             </Text>
             <Text style={{ fontFamily: fonts.body, fontSize: 12, color: colors.muted }}>
-              {req?.title || "Pedido"} · {paid ? "pago" : "aguardando"}
+              {req?.title || "Pedido"} ·{" "}
+              {done ? "finalizado" : paid ? "pago" : "aguardando"}
             </Text>
           </View>
         </View>
@@ -91,13 +102,13 @@ export default function PrestadorChatScreen() {
                   marginBottom: 2,
                 }}
               >
-                Endereço liberado
+                {done ? "Serviço finalizado" : "Endereço liberado"}
               </Text>
               <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.cream }}>
                 {req.address_text}
               </Text>
             </View>
-            {mapsUrl ? (
+            {mapsUrl && !done ? (
               <Pressable
                 onPress={() => Linking.openURL(mapsUrl)}
                 style={{
@@ -107,7 +118,7 @@ export default function PrestadorChatScreen() {
                   paddingVertical: 9,
                 }}
               >
-                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.white }}>
+                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink }}>
                   Abrir mapa
                 </Text>
               </Pressable>
@@ -120,36 +131,38 @@ export default function PrestadorChatScreen() {
       value={text}
       onChangeText={setText}
       onSend={() => onSend()}
-      composerLocked={!paid}
-      lockedHint="O chat é liberado após o pagamento do pedido."
+      composerLocked={locked}
+      lockedHint={lockedHint}
       listEmpty={
         <Text style={{ fontFamily: fonts.body, color: colors.muted, textAlign: "center" }}>
           {error ||
-            (paid
-              ? "Avise o cliente sobre o deslocamento."
-              : "Aguarde o pagamento do cliente para liberar o chat.")}
+            (done
+              ? "Serviço finalizado. O histórico permanece aqui."
+              : paid
+                ? "Avise o cliente sobre o deslocamento."
+                : "Aguarde o pagamento do cliente para liberar o chat.")}
         </Text>
       }
       listFooter={
-        paid ? (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
-          {QUICK.map((q) => (
-            <Pressable
-              key={q}
-              onPress={() => onSend(q)}
-              style={{
-                backgroundColor: colors.white,
-                borderWidth: 1,
-                borderColor: colors.border,
-                borderRadius: 20,
-                paddingHorizontal: 14,
-                paddingVertical: 9,
-              }}
-            >
-              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13 }}>{q}</Text>
-            </Pressable>
-          ))}
-        </View>
+        paid && !done ? (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+            {QUICK.map((q) => (
+              <Pressable
+                key={q}
+                onPress={() => onSend(q)}
+                style={{
+                  backgroundColor: colors.white,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  borderRadius: 20,
+                  paddingHorizontal: 14,
+                  paddingVertical: 9,
+                }}
+              >
+                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13 }}>{q}</Text>
+              </Pressable>
+            ))}
+          </View>
         ) : null
       }
       renderItem={({ item }) => <ChatBubble message={item} />}

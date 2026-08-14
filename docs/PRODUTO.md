@@ -87,6 +87,26 @@ Consequência: em todo serviço pago da praça, o gerente da cidade recebe **sem
 
 Broadcast por **cidade + categoria**: pedido OPEN notifica prestadores elegíveis; orçamentos concorrentes; contratante escolhe. Ranking suave por perfil completo (produto final).
 
+### RN — Elegibilidade por categoria
+
+| Regra | Detalhe |
+|-------|---------|
+| Notificação | Só PRESTADOR/GERENTE **ativos na cidade do pedido** e **com a categoria cadastrada** recebem push / registro de notificação. |
+| Lista de demandas | Prestador só vê OPEN/QUOTED das categorias que configurou. Sem categorias → lista vazia. |
+| Orçamento | Enviar orçamento exige a categoria do pedido no perfil (admin isento). |
+| Sem “fallback aberto” | Prestador **sem** categorias **não** entra no matching (legado removido). |
+
+---
+
+## Chat (pedido pago)
+
+| Regra | Detalhe |
+|-------|---------|
+| Abertura | Chat liberado só com `ServiceOrder` em **PAID**. |
+| Participantes | Contratante do pedido ↔ prestador escolhido (pedido pago). |
+| Encerramento | Após `ServiceRequest` em **DONE** ou **CANCELED**, **não** se enviam novas mensagens. Histórico permanece legível. |
+| UX (A10 / B12) | Composer bloqueado com aviso; endereço / mapa só enquanto o serviço não está finalizado; respostas rápidas no mobile. |
+
 ---
 
 ## Auth
@@ -111,6 +131,8 @@ Cadastro de prestador exige **código de indicação válido** (gerente ou prest
 | Vínculo praça | Usuário → gerente da cidade, obrigatório |
 | Indicação | Gerente e prestador podem ter código; split 10% ou 5%+5% |
 | Escrow | Liberação após confirmação do cliente |
+| Chat | Liberado em PAID; encerrado (sem envio) em DONE/CANCELED |
+| Matching | Cidade + categoria obrigatória no perfil do prestador |
 | PSP | Ledger interno + saque manual |
 | Multi-cidade schema | Já existe; 2ª praça operacional = Fase 5 |
 

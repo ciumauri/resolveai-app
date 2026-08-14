@@ -1,11 +1,18 @@
 """Matching — elegíveis incluem PRESTADOR e GERENTE."""
 
+import uuid
+from decimal import Decimal
+
 import pytest
 
 from app.models.prestador_category import PrestadorCategory
+from app.models.service_category import ServiceCategory
 from app.models.user import UserRole
+from app.schemas.services import ServiceQuoteCreate
+from app.services import marketplace_service
 from app.services.matching_service import eligible_prestadores, set_prestador_categories
 from tests.conftest import make_user
+from tests.helpers_flow import open_request
 
 
 @pytest.mark.unit
@@ -34,8 +41,76 @@ def test_eligible_excludes_other_city(db, city, category, prestador):
 
 
 @pytest.mark.unit
+def test_eligible_excludes_without_categories(db, city, category, prestador):
+    """RN: sem categorias no perfil → fora do matching (sem fallback aberto)."""
+    users = eligible_prestadores(db, city_id=city.id, category_id=category.id)
+    assert prestador.id not in {u.id for u in users}
+
+
+@pytest.mark.unit
+def test_eligible_excludes_wrong_category(db, city, category, prestador):
+    other_cat = ServiceCategory(
+        id=uuid.uuid4(),
+        slug="eletrica",
+        name="Elétrica",
+        description="Outra",
+        active=True,
+    )
+    db.add(other_cat)
+    db.commit()
+    set_prestador_categories(db, prestador, [other_cat.id])
+
+    users = eligible_prestadores(db, city_id=city.id, category_id=category.id)
+    assert prestador.id not in {u.id for u in users}
+
+
+@pytest.mark.unit
 def test_set_categories_flush_allows_replace(db, prestador, category):
     set_prestador_categories(db, prestador, [category.id])
     set_prestador_categories(db, prestador, [category.id])  # replace same — no UniqueViolation
     rows = db.query(PrestadorCategory).filter(PrestadorCategory.user_id == prestador.id).all()
     assert len(rows) == 1
+
+
+@pytest.mark.integration
+def test_list_open_only_own_categories(db, city, category, contratante, prestador):
+    other_cat = ServiceCategory(
+        id=uuid.uuid4(),
+        slug="pintura",
+        name="Pintura",
+        description="Outra",
+        active=True,
+    )
+    db.add(other_cat)
+    db.commit()
+
+    set_prestador_categories(db, prestador, [category.id])
+    mine = open_request(db, contratante, city, category)
+    other = open_request(db, contratante, city, other_cat)
+
+    open_list = marketplace_service.list_open_for_prestador(db, prestador)
+    ids = {r.id for r in open_list}
+    assert mine.id in ids
+    assert other.id not in ids
+
+
+@pytest.mark.integration
+def test_cannot_quote_outside_category(db, city, category, contratante, prestador):
+    other_cat = ServiceCategory(
+        id=uuid.uuid4(),
+        slug="limpeza",
+        name="Limpeza",
+        description="Outra",
+        active=True,
+    )
+    db.add(other_cat)
+    db.commit()
+    set_prestador_categories(db, prestador, [other_cat.id])
+    req = open_request(db, contratante, city, category)
+
+    with pytest.raises(Exception) as exc:
+        marketplace_service.create_quote(
+            db, prestador, req.id, ServiceQuoteCreate(amount=Decimal("80.00"), message="ok")
+        )
+    assert exc.value.status_code == 403
+    assert "categoria" in exc.value.detail.lower()

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.prestador_category import PrestadorCategory
@@ -12,7 +12,10 @@ from app.models.user import User, UserRole
 
 
 def eligible_prestadores(db: Session, *, city_id, category_id) -> list[User]:
-    """Quem pode prestar (PRESTADOR/GERENTE) ativos na cidade; filtra por categorias se houver."""
+    """RN: só PRESTADOR/GERENTE ativos na cidade **com a categoria do pedido**.
+
+    Quem não configurou categorias (ou tem outras) não recebe push nem entra no matching.
+    """
     base = select(User).where(
         User.role.in_([UserRole.PRESTADOR, UserRole.GERENTE]),
         User.deleted_at.is_(None),
@@ -20,22 +23,28 @@ def eligible_prestadores(db: Session, *, city_id, category_id) -> list[User]:
         User.city_id == city_id,
     )
     with_cats = db.scalars(
-        select(PrestadorCategory.user_id).where(PrestadorCategory.category_id == category_id).distinct()
+        select(PrestadorCategory.user_id)
+        .where(PrestadorCategory.category_id == category_id)
+        .distinct()
     ).all()
-    any_cats = db.scalar(select(func.count()).select_from(PrestadorCategory)) or 0
+    if not with_cats:
+        return []
+    return list(db.scalars(base.where(User.id.in_(with_cats))).all())
 
-    if any_cats and with_cats:
-        # Inclui quem tem a categoria OU quem ainda não configurou categorias (legado)
-        users_with_any = set(db.scalars(select(PrestadorCategory.user_id).distinct()).all())
-        q = base.where(
-            or_(
-                User.id.in_(with_cats),
-                User.id.notin_(users_with_any),
+
+def prestador_serves_category(db: Session, user_id, category_id) -> bool:
+    """True se o prestador tem a categoria cadastrada."""
+    if not user_id or not category_id:
+        return False
+    return (
+        db.scalar(
+            select(PrestadorCategory.id).where(
+                PrestadorCategory.user_id == user_id,
+                PrestadorCategory.category_id == category_id,
             )
         )
-    else:
-        q = base
-    return list(db.scalars(q).all())
+        is not None
+    )
 
 
 def notify_eligible(db: Session, req: ServiceRequest) -> int:

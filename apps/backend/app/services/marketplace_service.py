@@ -93,6 +93,13 @@ def list_open_for_prestador(
     if category_id:
         q = q.where(ServiceRequest.category_id == category_id)
 
+    # RN: só demandas das categorias do prestador (admin vê todas)
+    if prestador.role != UserRole.ADMIN:
+        my_cats = matching_service.list_prestador_category_ids(db, prestador.id)
+        if not my_cats:
+            return []
+        q = q.where(ServiceRequest.category_id.in_(my_cats))
+
     # Ranking: TODAY primeiro, depois THIS_WEEK, depois FLEX; depois mais recentes
     urgency_order = {
         ServiceUrgency.TODAY.value: 0,
@@ -143,6 +150,14 @@ def create_quote(db: Session, prestador: User, request_id: UUID, data) -> Servic
         raise HTTPException(status_code=400, detail="Solicitação não aceita novos orçamentos")
     if prestador.city_id and req.city_id != prestador.city_id:
         raise HTTPException(status_code=400, detail="Solicitação fora da sua cidade")
+    # RN: só orça na categoria em que atende
+    if prestador.role != UserRole.ADMIN and not matching_service.prestador_serves_category(
+        db, prestador.id, req.category_id
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Você não atende a categoria deste serviço. Atualize suas categorias na conta.",
+        )
 
     existing = db.scalar(
         select(ServiceQuote).where(

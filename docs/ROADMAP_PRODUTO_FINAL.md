@@ -82,10 +82,10 @@ flowchart LR
 
 **Critério de pronto:** thread por pedido; mensagens persistidas; prestador com ações “a caminho / cheguei”.
 
-- [ ] Model `ServiceMessage` (ou equivalente) + endpoints
-- [x] UI A10 (contratante) e B12 (prestador) — *local até sync*
-- [x] Endereço liberado no chat após PAID *(UI)*
-- [x] Ações de status de deslocamento (prestador) *(chips locais)*
+- [x] Model `ServiceMessage` + endpoints (liberado em PAID; envio bloqueado em DONE/CANCELED)
+- [x] UI A10 (contratante) e B12 (prestador) — sync API + composer lock
+- [x] Endereço liberado no chat após PAID *(UI)*; oculto/encerrado após DONE
+- [x] Ações de status de deslocamento (prestador) *(chips)*
 
 ---
 

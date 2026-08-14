@@ -25,7 +25,7 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | A7 | Checkout PIX / cartão | `/(contratante)/checkout/[orderId]` | ✅ | TOTAL ink + radios; cartão em breve |
 | A8 | Serviço em andamento | `…/andamento` | ✅ | Card prestador + timeline |
 | A9 | Recibo · split | `…/recibo` | ✅ | Split manager/referrer |
-| A10 | Chat com o prestador | `…/chat` | ⚠️ | UI local (AsyncStorage); sync real = Fase 4c |
+| A10 | Chat com o prestador | `…/chat` | ✅ | API sync; endereço/mapa pós-PAID; composer trava em DONE/CANCELED; chips rápidos |
 | A11 | Meus pedidos · histórico | `/(contratante)/pedidos` | ✅ | Filtros + cards status coloridos |
 | A12 | Deu problema · escrow retido | `…/chamado` | ✅ | CTA vermelho; trava release |
 | A13 | Conta do contratante | `/(contratante)/conta` | ✅ | Hi-fi: avatar, menu, CTA indicar, ajuda/sair; crédito R$ 30 ainda não |
@@ -50,7 +50,7 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | B9 | Chave PIX · 4/4 | `/onboarding/pix` | ✅ | PIX + `POST /me/verification` |
 | B10 | Em análise · acesso limitado | `/onboarding/analise` | ✅ | Status API; gate orçar |
 | B11 | Meus jobs · agenda | `/(prestador)/jobs` | ✅ | Abas Agendados / Orçados / Concluídos |
-| B12 | Chat · a caminho | `…/job/[id]/chat` | ⚠️ | UI local + chips; sync real = Fase 4c |
+| B12 | Chat · a caminho | `…/job/[id]/chat` | ✅ | API sync; endereço/mapa pós-PAID; composer trava em DONE/CANCELED; chips “a caminho” |
 | B13 | Meu perfil · visão cliente | `/(prestador)/conta` | ✅ | Hi-fi: stats, bio, categorias/área, fotos stub, banner; upload real pendente |
 
 ---
