@@ -8,7 +8,7 @@ import {
   EmptyState,
   Loader,
   Screen,
-  StatusPill,
+  StatusLabel,
   Subtitle,
   Title,
   UnreadBadge,
@@ -110,7 +110,7 @@ export default function JobsScreen() {
                       alignItems: "center",
                     }}
                   >
-                    <StatusPill label={quoteStatusLabel(q.status)} tone="brand" />
+                    <StatusLabel label={quoteStatusLabel(q.status)} tone="brand" />
                     <Text style={{ fontFamily: fonts.body, fontSize: 11, color: colors.muted }}>
                       {shortDateTimeLabel(q.created_at) || "Orçamento"}
                     </Text>
@@ -172,7 +172,7 @@ export default function JobsScreen() {
                       alignItems: "center",
                     }}
                   >
-                    <StatusPill
+                    <StatusLabel
                       label={
                         tab === "concluidos"
                           ? "Concluído"

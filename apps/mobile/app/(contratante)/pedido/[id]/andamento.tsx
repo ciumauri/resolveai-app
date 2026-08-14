@@ -14,7 +14,7 @@ import {
   Loader,
   PrimaryButton,
   Screen,
-  StatusPill,
+  StatusLabel,
   UnreadBadge,
 } from "@/components/ui";
 import { longDateTimeLabel } from "@/lib/datetime";
@@ -129,7 +129,10 @@ export default function AndamentoScreen() {
             Pedido #{short}
           </Text>
         </View>
-        {paid ? <StatusPill label="Pago" tone="ok" /> : null}
+        <StatusLabel
+          label={paid ? "Pago" : "Aguardando pagamento"}
+          tone={paid ? "ok" : "hot"}
+        />
       </View>
 
       <View

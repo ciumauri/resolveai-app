@@ -17,7 +17,7 @@ import {
   Loader,
   PrimaryButton,
   Screen,
-  StatusPill,
+  StatusLabel,
   Subtitle,
   Title,
 } from "@/components/ui";
@@ -126,7 +126,7 @@ export default function JobDetailScreen() {
 
       {paid ? (
         <Card style={{ backgroundColor: colors.forestBg, borderColor: colors.forest }}>
-          <StatusPill
+          <StatusLabel
             label={done ? "Concluído" : awaitingClient ? "Aguardando cliente" : "Pago · pode executar"}
             tone="ok"
           />
@@ -150,7 +150,7 @@ export default function JobDetailScreen() {
         </Card>
       ) : order ? (
         <Card>
-          <StatusPill
+          <StatusLabel
             label={paymentStatusLabel(order.payment_status)}
             tone={paymentStatusTone(order.payment_status)}
           />

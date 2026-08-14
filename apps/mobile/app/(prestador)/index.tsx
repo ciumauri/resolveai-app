@@ -9,7 +9,7 @@ import {
   Field,
   Loader,
   Screen,
-  StatusPill,
+  StatusLabel,
   Subtitle,
   Title,
 } from "@/components/ui";
@@ -57,8 +57,10 @@ export default function DemandasFeed() {
             {items[0]?.category_name || "Sua especialidade"} · {items[0]?.city_name || "Foz"}
           </Subtitle>
         </View>
-        <Pressable onPress={() => router.push("/(prestador)/carteira")}>
-          <StatusPill label={`Carteira ${brl(wallet)}`} tone="ok" />
+        <Pressable onPress={() => router.push("/(prestador)/carteira")} hitSlop={8}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.forest }}>
+            Carteira {brl(wallet)} →
+          </Text>
         </Pressable>
       </View>
 
@@ -92,7 +94,7 @@ export default function DemandasFeed() {
           <Pressable key={r.id} onPress={() => router.push(`/(prestador)/orcar/${r.id}`)}>
             <Card hot={r.urgency === "TODAY"}>
               <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                <StatusPill
+                <StatusLabel
                   label={urgencyLabel(r.urgency)}
                   tone={r.urgency === "TODAY" ? "hot" : "neutral"}
                 />

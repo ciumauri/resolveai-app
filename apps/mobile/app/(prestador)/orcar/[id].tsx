@@ -23,7 +23,7 @@ import {
   MoneyField,
   PrimaryButton,
   Screen,
-  StatusPill,
+  StatusLabel,
   Subtitle,
   Title,
 } from "@/components/ui";
@@ -134,8 +134,10 @@ export default function OrcarScreen() {
 
       {blocked ? (
         <Card style={{ borderColor: colors.brand, borderWidth: 1.5, backgroundColor: "#FCF3D9" }}>
-          <StatusPill label="Acesso limitado" tone="warn" />
-          <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 10, lineHeight: 20 }}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: colors.error }}>
+            Acesso limitado
+          </Text>
+          <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 8, lineHeight: 20 }}>
             Seu cadastro ainda está em análise. Você pode ver demandas, mas não enviar orçamento.
           </Text>
           <PrimaryButton
@@ -148,8 +150,10 @@ export default function OrcarScreen() {
 
       {editing ? (
         <Card style={{ borderColor: colors.forest, borderWidth: 1.5, backgroundColor: colors.forestBg }}>
-          <StatusPill label="Editando orçamento" tone="ok" />
-          <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 10, lineHeight: 20 }}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: colors.forest }}>
+            Editando orçamento
+          </Text>
+          <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 8, lineHeight: 20 }}>
             Você já enviou um orçamento pendente. Pode alterar valor e mensagem até o cliente aprovar —
             não é possível enviar outro.
           </Text>
@@ -158,8 +162,10 @@ export default function OrcarScreen() {
 
       {lockedAccepted ? (
         <Card style={{ borderColor: colors.ink, borderWidth: 1.5 }}>
-          <StatusPill label="Aceito pelo cliente" tone="brand" />
-          <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 10, lineHeight: 20 }}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: colors.ink }}>
+            Aceito pelo cliente
+          </Text>
+          <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 8, lineHeight: 20 }}>
             Este orçamento já foi aprovado. Acompanhe o pedido em Andamento; o chat libera após o
             pagamento.
           </Text>
@@ -167,7 +173,7 @@ export default function OrcarScreen() {
       ) : null}
 
       <Card>
-        <StatusPill label={urgencyLabel(req.urgency)} tone="hot" />
+        <StatusLabel label={urgencyLabel(req.urgency)} tone="hot" />
         <Text style={{ fontFamily: fonts.body, color: colors.ink, marginTop: 10 }}>
           {req.description}
         </Text>

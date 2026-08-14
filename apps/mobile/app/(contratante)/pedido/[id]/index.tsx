@@ -3,7 +3,7 @@ import { Alert, Text, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { getServiceRequest, listQuotes, type ServiceRequest } from "@/lib/api";
 import { PhotoGallery } from "@/components/photos";
-import { BackHeader, Loader, PrimaryButton, Screen, StatusPill } from "@/components/ui";
+import { BackHeader, Loader, PrimaryButton, Screen, StatusLabel } from "@/components/ui";
 import { colors, fonts, spacing, urgencyLabel } from "@/lib/theme";
 
 /** A4 — Pedido no ar (hi-fi) */
@@ -97,7 +97,7 @@ export default function PedidoPublicadoScreen() {
           >
             Pedido #{short}
           </Text>
-          <StatusPill label="Aberto" tone="brand" />
+          <StatusLabel label="Aberto" tone="brand" />
         </View>
         <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink, marginTop: 12 }}>
           {req.title || req.category_name}

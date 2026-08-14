@@ -354,23 +354,25 @@ export function Chip({
   );
 }
 
-export function StatusPill({
+/** Status tipográfico — sem pill/fundo que compete com o layout. */
+export function StatusLabel({
   label,
   tone = "neutral",
 }: {
   label: string;
   tone?: "ok" | "warn" | "hot" | "neutral" | "brand";
 }) {
-  const map = {
-    ok: { bg: colors.forestBg, fg: colors.forest },
-    warn: { bg: colors.errorBg, fg: colors.error },
-    hot: { bg: colors.brand + "22", fg: colors.brandDark },
-    brand: { bg: colors.brand, fg: colors.ink },
-    neutral: { bg: colors.sand, fg: colors.mutedDark },
+  const fg = {
+    ok: colors.forest,
+    warn: colors.error,
+    hot: colors.brandDark,
+    brand: colors.ink,
+    neutral: colors.mutedDark,
   }[tone];
   return (
-    <View style={[styles.pill, { backgroundColor: map.bg }]}>
-      <Text style={[styles.pillText, { color: map.fg }]}>{label}</Text>
+    <View style={styles.statusLabel} accessibilityRole="text">
+      <View style={[styles.statusDot, { backgroundColor: fg }]} />
+      <Text style={[styles.statusLabelText, { color: fg }]}>{label}</Text>
     </View>
   );
 }
@@ -597,17 +599,20 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodySemi,
     fontSize: 13,
   },
-  pill: {
+  statusLabel: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radius.sm,
   },
-  pillText: {
+  statusDot: {
+    width: 6,
+    height: 6,
+  },
+  statusLabelText: {
     fontFamily: fonts.bodySemi,
-    fontSize: 11,
-    textTransform: "uppercase",
-    letterSpacing: 0.6,
+    fontSize: 12,
+    letterSpacing: 0.3,
   },
   progressRow: { flexDirection: "row", gap: 6, marginBottom: spacing.md },
   progressBar: { flex: 1, height: 4, borderRadius: 2 },
