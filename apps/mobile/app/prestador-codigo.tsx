@@ -81,7 +81,7 @@ export default function PrestadorCodigoScreen() {
           <StatusPill label="Erro" tone="warn" />
           <Text style={{ fontFamily: fonts.body, color: colors.error, marginTop: spacing.sm }}>
             Código não encontrado ou desativado. Use o código de 8 caracteres (letras e números),
-            como EEL78XDL.
+            como ABCDEFGH.
           </Text>
         </Card>
         <Card>
@@ -104,7 +104,7 @@ export default function PrestadorCodigoScreen() {
           autoCapitalize="characters"
           autoCorrect={false}
           maxLength={CODE_LEN}
-          placeholder="EEL78XDL"
+          placeholder="ABCDEFGH"
           value={code}
           onChangeText={(t) => setCode(normalizeReferralCode(t))}
         />
@@ -126,7 +126,7 @@ export default function PrestadorCodigoScreen() {
         autoCapitalize="characters"
         autoCorrect={false}
         maxLength={CODE_LEN}
-        placeholder="EEL78XDL"
+        placeholder="ABCDEFGH"
         value={code}
         onChangeText={(t) => {
           const next = normalizeReferralCode(t);
