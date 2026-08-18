@@ -63,7 +63,7 @@ Saída típica: `android/app/build/outputs/apk/release/app-arm64-v8a-release.apk
 | B4 | `/(prestador)/orcar/[id]` | ✅ Gate KYC |
 | B5 | `/(prestador)/job/[id]` | ✅ Job + fotos antes/depois |
 | B6 | `/(prestador)/carteira` | ✅ Carteira |
-| B7–B10 | `/onboarding/*` | ⚠️ KYC por flags; arquivo real pós-MVP |
+| B7–B10 | `/onboarding/*` | ✅ KYC com fotos reais; fila D6 com preview |
 | B11 | `/(prestador)/jobs` | ✅ Agendados / Orçados / Concluídos |
 | B12 | `…/job/[id]/chat` | ✅ API sync + chips a caminho |
 | B13 | `/(prestador)/conta` | ✅ Bio/fotos na API |

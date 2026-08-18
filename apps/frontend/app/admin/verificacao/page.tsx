@@ -2,12 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { PanelTopBar } from "@/components/panel-shell"
-import {
-  adminApproveVerification,
-  adminListVerifications,
-  adminRejectVerification,
-  type AdminVerification,
-} from "@/lib/api/services"
+import { adminApproveVerification, adminListVerifications, adminRejectVerification, type AdminVerification } from "@/lib/api/services"
+import { API_BASE_URL, PRODUCTION_API_HOST } from "@/lib/api/config"
 import { isValidCpf } from "@/lib/br-documents"
 import { toast } from "@/lib/utils/toast"
 import { cn } from "@/lib/utils"
@@ -351,9 +347,18 @@ export default function AdminVerificacaoPage() {
                 <DocCard
                   label="Documento · frente"
                   ok={selected.verification_doc_front}
+                  url={selected.verification_doc_front_url}
                 />
-                <DocCard label="Documento · verso" ok={selected.verification_doc_back} />
-                <DocCard label="Selfie com documento" ok={selected.verification_selfie} />
+                <DocCard
+                  label="Documento · verso"
+                  ok={selected.verification_doc_back}
+                  url={selected.verification_doc_back_url}
+                />
+                <DocCard
+                  label="Selfie com documento"
+                  ok={selected.verification_selfie}
+                  url={selected.verification_selfie_url}
+                />
               </div>
 
               <div className="grid gap-3 md:grid-cols-2">
@@ -478,24 +483,38 @@ export default function AdminVerificacaoPage() {
   )
 }
 
-function DocCard({ label, ok }: { label: string; ok: boolean }) {
+function kycMediaUrl(url?: string | null) {
+  if (!url) return null
+  if (url.startsWith("http")) return url
+  const base = API_BASE_URL || `https://${PRODUCTION_API_HOST}`
+  return `${base}${url.startsWith("/") ? "" : "/"}${url}`
+}
+
+function DocCard({ label, ok, url }: { label: string; ok: boolean; url?: string | null }) {
+  const src = kycMediaUrl(url)
   return (
     <div className="overflow-hidden rounded-[13px] border border-[#D0DCC8] bg-white">
-      <div
-        className={cn(
-          "flex h-[88px] items-center justify-center sm:h-[150px]",
-          ok ? "bg-[#E3F1EA]" : "bg-[#D0DCC8]"
-        )}
-      >
-        <span
+      {src ? (
+        <a href={src} target="_blank" rel="noreferrer" className="block">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={src}
+            alt={label}
+            className="h-[88px] w-full object-cover sm:h-[150px]"
+          />
+        </a>
+      ) : (
+        <div
           className={cn(
-            "text-sm font-semibold",
-            ok ? "text-forest" : "text-[#7A8C7C]"
+            "flex h-[88px] items-center justify-center sm:h-[150px]",
+            ok ? "bg-[#E3F1EA]" : "bg-[#D0DCC8]"
           )}
         >
-          {ok ? "Enviado ✓" : "Aguardando"}
-        </span>
-      </div>
+          <span className={cn("text-sm font-semibold", ok ? "text-forest" : "text-[#7A8C7C]")}>
+            {ok ? "Enviado ✓" : "Aguardando"}
+          </span>
+        </div>
+      )}
       <div className="px-3.5 py-2.5 text-[13px] font-semibold text-ink">{label}</div>
     </div>
   )

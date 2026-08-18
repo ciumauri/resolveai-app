@@ -1,6 +1,6 @@
 """Rotas de autenticação e cadastro (skeleton resolveai-app)."""
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
@@ -109,6 +109,19 @@ def update_payout(
     db.commit()
     db.refresh(current_user)
     return UserResponse.model_validate(current_user)
+
+
+@router.post("/me/verification-docs")
+async def upload_verification_doc(
+    kind: str = Query(..., description="FRONT, BACK ou SELFIE"),
+    file: UploadFile = File(...),
+    current_user: User = Depends(require_role(["PRESTADOR"])),
+    db: Session = Depends(get_db),
+):
+    """B7: sobe foto do documento / selfie para a fila D6."""
+    from app.services import verification_service
+
+    return await verification_service.upload_kyc_doc(db, current_user, kind=kind, file=file)
 
 
 @router.post("/me/verification", response_model=UserResponse)

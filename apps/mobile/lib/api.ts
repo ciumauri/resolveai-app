@@ -613,6 +613,53 @@ export const updatePayout = (body: {
   });
 };
 
+export async function uploadVerificationDoc(kind: "FRONT" | "BACK" | "SELFIE", uri: string) {
+  const form = new FormData();
+  const rawName = uri.split("/").pop()?.split("?")[0] || `doc-${Date.now()}.jpg`;
+  const safeName = /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(rawName)
+    ? rawName.replace(/\.(heic|heif)$/i, ".jpg")
+    : `${rawName.replace(/\.[^.]+$/, "") || "doc"}.jpg`;
+
+  if (uri.startsWith("blob:") || uri.startsWith("http")) {
+    const blob = await fetch(uri).then((r) => r.blob());
+    form.append("file", blob, safeName);
+  } else {
+    form.append(
+      "file",
+      {
+        uri,
+        name: safeName,
+        type: "image/jpeg",
+      } as unknown as Blob
+    );
+  }
+
+  const headers: Record<string, string> = {};
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}/api/auth/me/verification-docs?kind=${kind}`, {
+      method: "POST",
+      headers,
+      body: form,
+    });
+  } catch (e) {
+    throw new Error(friendlyErrorMessage(e, "Não foi possível enviar o documento."));
+  }
+  if (!res.ok) {
+    let detail: string | undefined;
+    try {
+      const body = await res.json();
+      detail = typeof body.detail === "string" ? body.detail : undefined;
+    } catch {
+      /* ignore */
+    }
+    throw new Error(httpErrorMessage(res.status, detail || "Falha no upload"));
+  }
+  return res.json() as Promise<{ kind: string; url: string }>;
+}
+
 export const submitVerification = (body: {
   full_name: string;
   cpf: string;

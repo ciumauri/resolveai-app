@@ -45,7 +45,7 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | B4 | Enviar orçamento · split | `/(prestador)/orcar/[id]` | ✅ | Gate KYC; split real no recibo (não no orçar) |
 | B5 | Job em execução | `/(prestador)/job/[id]` | ✅ | Fotos antes/depois |
 | B6 | Carteira · saque PIX | `/(prestador)/carteira` | ✅ | Header ink + sheet saque + extrato ledger |
-| B7 | Documentos · 2/4 | `/onboarding/documentos` | ⚠️ | Flags + CPF na API; **arquivo real = pós-MVP** |
+| B7 | Documentos · 2/4 | `/onboarding/documentos` | ✅ | Foto frente/verso/selfie enviada à API; submit exige as 3 URLs |
 | B8 | Categorias e área · 3/4 | `/onboarding/categorias` | ✅ | Slider + Google Maps (GPS) + raio |
 | B9 | Chave PIX · 4/4 | `/onboarding/pix` | ✅ | PIX + `POST /me/verification` |
 | B10 | Em análise · acesso limitado | `/onboarding/analise` | ✅ | Status API; gate orçar |
@@ -80,7 +80,7 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | D3 | Cidades · expansão | `/admin/cidades` | ✅ | 2ª praça = Fase 5 |
 | D4 | Categorias de serviço | `/admin/categorias` | ✅ | — |
 | D5 | Gateways · roteamento | `/admin/gateways` | ✅ | — |
-| D6 | Fila de verificação | `/admin/verificacao` | ⚠️ | Aprova por flags + CPF; preview de arquivo = pós-MVP |
+| D6 | Fila de verificação | `/admin/verificacao` | ✅ | Preview das fotos KYC; aprovar/rejeitar |
 | D7 | Chamados (disputas) | `/admin/chamados` | ✅ | Fila de problemas do cliente; valor retido; liberar / dividir / reembolsar |
 | D8 | Pedido · ledger e timeline | `/admin/pedidos`, `/admin/pedidos/[id]` | ✅ | Badge “CHAMADO ABERTO” + link para D7 |
 | D9 | Gerentes e códigos | `/admin/usuarios` (+ cidade↔gerente em `/admin/cidades`) | ✅ | Sem rota `/admin/gerentes` no nav |
@@ -101,7 +101,7 @@ Pagamento na plataforma; valor retido até confirmação; recibo com split (10 /
 
 `B1 → B7 → B8 → B9 → B10` → aprovação em **D6** → orçar em B3/B4.
 
-Hoje: cadastro envia KYC (`PENDING`); admin aprova em `/admin/verificacao`; `create_quote` exige `APPROVED`.
+Hoje: B7 sobe frente/verso/selfie; B9 envia KYC (`PENDING`); admin vê as fotos e aprova em `/admin/verificacao`; `create_quote` exige `APPROVED`.
 
 ### Escrow / disputa
 

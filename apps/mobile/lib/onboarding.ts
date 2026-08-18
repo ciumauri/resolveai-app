@@ -10,6 +10,9 @@ export type OnboardingState = {
   docFront?: boolean;
   docBack?: boolean;
   selfie?: boolean;
+  docFrontUri?: string;
+  docBackUri?: string;
+  selfieUri?: string;
   categoryIds?: string[];
   radiusKm?: number;
   baseNeighborhood?: string;

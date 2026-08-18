@@ -44,10 +44,14 @@ def submit_verification(db: Session, user: User, data: VerificationSubmit) -> Us
             raise HTTPException(status_code=400, detail="Verificação já aprovada")
         # Legado com default APPROVED sem docs: entra na fila D6
 
-    if not (data.doc_front and data.doc_back and data.selfie):
+    if not (
+        getattr(user, "verification_doc_front_url", None)
+        and getattr(user, "verification_doc_back_url", None)
+        and getattr(user, "verification_selfie_url", None)
+    ):
         raise HTTPException(
             status_code=400,
-            detail="Envie frente, verso do documento e selfie",
+            detail="Envie frente, verso do documento e selfie antes de continuar",
         )
 
     # CPF único entre prestadores (exceto o próprio)
@@ -161,6 +165,9 @@ def to_queue_item(db: Session, user: User):
         verification_doc_front=bool(user.verification_doc_front),
         verification_doc_back=bool(user.verification_doc_back),
         verification_selfie=bool(user.verification_selfie),
+        verification_doc_front_url=getattr(user, "verification_doc_front_url", None),
+        verification_doc_back_url=getattr(user, "verification_doc_back_url", None),
+        verification_selfie_url=getattr(user, "verification_selfie_url", None),
         verification_submitted_at=user.verification_submitted_at,
         verification_reviewed_at=user.verification_reviewed_at,
         verification_admin_notes=user.verification_admin_notes,
@@ -237,3 +244,59 @@ def reject_verification(
     db.commit()
     db.refresh(user)
     return user
+
+
+KYC_KINDS = {
+    "FRONT": ("verification_doc_front", "verification_doc_front_url"),
+    "BACK": ("verification_doc_back", "verification_doc_back_url"),
+    "SELFIE": ("verification_selfie", "verification_selfie_url"),
+}
+
+
+async def upload_kyc_doc(db: Session, user: User, *, kind: str, file) -> dict:
+    """Salva frente/verso/selfie do documento e marca a flag correspondente."""
+    from app.services import prestador_profile_service as profile
+
+    if user.role != UserRole.PRESTADOR:
+        raise HTTPException(status_code=403, detail="Só prestadores enviam documentos")
+    kind_u = (kind or "").strip().upper()
+    if kind_u not in KYC_KINDS:
+        raise HTTPException(status_code=400, detail="Tipo inválido. Use FRONT, BACK ou SELFIE.")
+
+    if file is None:
+        raise HTTPException(status_code=400, detail="Arquivo obrigatório")
+
+    content_type = (file.content_type or "image/jpeg").lower().split(";")[0].strip()
+    if content_type == "application/octet-stream":
+        name = (file.filename or "").lower()
+        if name.endswith(".png"):
+            content_type = "image/png"
+        elif name.endswith(".webp"):
+            content_type = "image/webp"
+        else:
+            content_type = "image/jpeg"
+    if content_type not in profile.ALLOWED_CT or content_type == "application/octet-stream":
+        raise HTTPException(status_code=400, detail="Envie JPEG, PNG ou WebP")
+
+    raw = await file.read()
+    if not raw:
+        raise HTTPException(status_code=400, detail="Arquivo vazio")
+    if len(raw) > 8 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Arquivo maior que 8 MB")
+
+    ext = "jpg"
+    if "png" in content_type:
+        ext = "png"
+    elif "webp" in content_type:
+        ext = "webp"
+
+    url = profile.persist_user_image(
+        user_id=user.id, folder=f"kyc/{kind_u.lower()}", ext=ext, raw=raw, content_type=content_type
+    )
+    flag_attr, url_attr = KYC_KINDS[kind_u]
+    setattr(user, flag_attr, True)
+    setattr(user, url_attr, url)
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return {"kind": kind_u, "url": url}

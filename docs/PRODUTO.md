@@ -134,6 +134,7 @@ Cadastro de prestador exige **código de indicação válido** (gerente ou prest
 | Escrow | Liberação após confirmação do cliente |
 | Chat | Liberado em PAID; encerrado (sem envio) em DONE/CANCELED |
 | Matching | Cidade + categoria obrigatória; raio quando houver geo |
+| KYC prestador | Frente, verso e selfie (arquivo) obrigatórios para entrar na fila D6 |
 | PSP | Ledger interno + saque manual; checkout mobile **PIX** (cartão = pós-MVP) |
 | Multi-cidade schema | Já existe; 2ª praça operacional = Fase 5 |
 
@@ -141,4 +142,4 @@ Cadastro de prestador exige **código de indicação válido** (gerente ou prest
 
 ## Próximo passo
 
-Ver checklist em [`ROADMAP_PRODUTO_FINAL.md`](./ROADMAP_PRODUTO_FINAL.md) — **Fase 5** (2ª praça). Pós-MVP: upload de arquivo KYC real, cartão no checkout, login Google/Apple.
+Ver checklist em [`ROADMAP_PRODUTO_FINAL.md`](./ROADMAP_PRODUTO_FINAL.md) — **Fase 5** (2ª praça). Pós-MVP: cartão no checkout, login Google/Apple.

@@ -50,6 +50,9 @@ pnpm-debug.log*
 .cache/
 .vercel
 
+# Uploads locais (KYC, portfólio, mídia de serviço)
+apps/backend/uploads/
+
 # resolveai-app
 htmlcov/
 coverage/

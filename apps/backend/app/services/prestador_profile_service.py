@@ -174,3 +174,9 @@ def _persist(key: str, raw: bytes, content_type: str) -> str:
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_bytes(raw)
     return f"/uploads/prestador/{key.replace('prestador/', '', 1)}"
+
+
+def persist_user_image(*, user_id, folder: str, ext: str, raw: bytes, content_type: str) -> str:
+    media_id = uuid.uuid4()
+    key = f"prestador/{user_id}/{folder}/{media_id}.{ext}"
+    return _persist(key, raw, content_type)

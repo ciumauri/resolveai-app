@@ -491,6 +491,9 @@ export type AdminVerification = {
   verification_doc_front: boolean
   verification_doc_back: boolean
   verification_selfie: boolean
+  verification_doc_front_url?: string | null
+  verification_doc_back_url?: string | null
+  verification_selfie_url?: string | null
   verification_submitted_at?: string | null
   verification_reviewed_at?: string | null
   verification_admin_notes?: string | null

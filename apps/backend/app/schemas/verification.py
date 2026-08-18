@@ -54,6 +54,9 @@ class VerificationQueueItem(BaseModel):
     verification_doc_front: bool = False
     verification_doc_back: bool = False
     verification_selfie: bool = False
+    verification_doc_front_url: str | None = None
+    verification_doc_back_url: str | None = None
+    verification_selfie_url: str | None = None
     verification_submitted_at: datetime | None = None
     verification_reviewed_at: datetime | None = None
     verification_admin_notes: str | None = None

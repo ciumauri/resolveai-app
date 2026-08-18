@@ -64,9 +64,9 @@ flowchart LR
 **Dependências:** 4a (vínculo cidade/gerente).  
 **Telas:** B7, B8, B9, B10, D6.
 
-**Critério de pronto:** prestador novo não orça até admin aprovar na fila D6 (dados + flags). Upload de arquivo de documento = pós-MVP.
+**Critério de pronto:** prestador novo não orça até admin aprovar na fila D6 (dados + fotos do documento).
 
-- [x] Upload docs (CPF, doc frente/verso, selfie) — B7 *(flags + dados na API; arquivo binário = pós-MVP)*
+- [x] Upload docs (CPF, doc frente/verso, selfie) — B7 *(arquivo real + URLs na fila D6)*
 - [x] Categorias (até 3), raio, dias — B8 *(raio + GPS persistidos; matching usa raio quando o pedido tem geo)*
 - [x] Chave PIX no onboarding — B9
 - [x] Estado “em análise” / acesso limitado — B10
@@ -139,6 +139,6 @@ flowchart LR
 |------|--------|
 | 0–3 domínio, split base, painéis | ✅ |
 | 3b painéis v2 | ✅ — ver [`PAINEIS_ROADMAP.md`](./PAINEIS_ROADMAP.md) (arquivado) |
-| 4 mobile fluxo feliz base + reviews + escrow confirmação | ✅ 4a–4e (PIX-first; KYC arquivo e cartão = pós-MVP) |
+| 4 mobile fluxo feliz base + reviews + escrow confirmação | ✅ 4a–4e (PIX-first; KYC com arquivo; cartão = pós-MVP) |
 
 Atualizar checkboxes neste arquivo conforme as tasks forem concluídas.
