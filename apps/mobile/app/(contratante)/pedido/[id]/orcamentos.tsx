@@ -91,7 +91,7 @@ export default function OrcamentosScreen() {
           lineHeight: 22,
         }}
       >
-        Você paga só depois de aceitar. Compare e escolha.
+        Compare e escolha. Perfis mais completos aparecem primeiro.
       </Text>
 
       {quotes.map((q) => {

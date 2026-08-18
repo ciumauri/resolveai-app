@@ -20,7 +20,7 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | A2 | Home · categorias | `/(contratante)` | ✅ | Header cidade + counts de prestadores |
 | A3 | Descrever o serviço | `/(contratante)/descrever` | ✅ | Fotos via upload; endereços salvos |
 | A4 | Publicado · aguardando | `/(contratante)/pedido/[id]` | ✅ | Hero “Pedido no ar” |
-| A5 | Orçamentos recebidos | `…/orcamentos` | ✅ | Cards nome/avatar/Aceitar+Chat |
+| A5 | Orçamentos recebidos | `…/orcamentos` | ✅ | Ordena por perfil completo (bio/fotos/raio); cards nome/Aceitar |
 | A6 | Perfil do prestador | `/(contratante)/prestador/[id]` | ✅ | Header ink + sticky Aceitar e pagar |
 | A7 | Checkout PIX / cartão | `/(contratante)/checkout/[orderId]` | ⚠️ | PIX ok; cartão UI “em breve” (pós-MVP) |
 | A8 | Serviço em andamento | `…/andamento` | ✅ | Card prestador + timeline |

@@ -321,9 +321,9 @@ def get_quotes(
     db: Session = Depends(get_db),
 ):
     quotes = marketplace_service.list_quotes(db, request_id, current_user)
-    from app.services import review_service
+    from app.services import prestador_profile_service, review_service
 
-    out = []
+    enriched: list[tuple] = []
     for q in quotes:
         item = ServiceQuoteOut.model_validate(q)
         u = getattr(q, "prestador", None) or db.get(User, q.prestador_id)
@@ -341,17 +341,17 @@ def get_quotes(
             )
             or 0
         )
-        out.append(
-            item.model_copy(
-                update={
-                    "prestador_email": email,
-                    "prestador_name": name,
-                    "prestador_rating": rating,
-                    "prestador_paid_jobs": int(paid_jobs),
-                }
-            )
+        filled = item.model_copy(
+            update={
+                "prestador_email": email,
+                "prestador_name": name,
+                "prestador_rating": rating,
+                "prestador_paid_jobs": int(paid_jobs),
+            }
         )
-    return out
+        enriched.append((filled, u))
+    enriched.sort(key=lambda pair: prestador_profile_service.quote_sort_key(pair[0], pair[1]))
+    return [item for item, _ in enriched]
 
 
 @router.post(

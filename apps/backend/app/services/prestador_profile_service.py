@@ -47,6 +47,41 @@ def _set_portfolio(user: User, urls: list[str]) -> None:
     user.portfolio_urls = json.dumps(urls[:MAX_PHOTOS], ensure_ascii=False)
 
 
+def profile_rank_score(user: User | None) -> int:
+    """Pontuação suave do perfil público (A5). Não esconde orçamento — só ordena.
+
+    Nome +1 · bio +2 · ≥1 foto +2 · ≥3 fotos +1 · base GPS + raio +1. Máx. 7.
+    """
+    if user is None:
+        return 0
+    score = 0
+    if (getattr(user, "full_name", None) or "").strip():
+        score += 1
+    if (getattr(user, "bio", None) or "").strip():
+        score += 2
+    photos = portfolio_urls(user)
+    if photos:
+        score += 2
+        if len(photos) >= 3:
+            score += 1
+    if (
+        getattr(user, "base_lat", None) is not None
+        and getattr(user, "base_lng", None) is not None
+        and getattr(user, "service_radius_km", None)
+    ):
+        score += 1
+    return score
+
+
+def quote_sort_key(quote, user: User | None) -> tuple:
+    """Menor chave = aparece primeiro: perfil → avaliação → jobs pagos → mais recente."""
+    created = getattr(quote, "created_at", None)
+    ts = created.timestamp() if created else 0.0
+    rating = float(getattr(quote, "prestador_rating", None) or 0)
+    jobs = int(getattr(quote, "prestador_paid_jobs", None) or 0)
+    return (-profile_rank_score(user), -rating, -jobs, -ts)
+
+
 def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
     r = 6371.0
     p1, p2 = math.radians(lat1), math.radians(lat2)

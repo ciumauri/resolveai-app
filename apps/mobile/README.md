@@ -48,7 +48,7 @@ Saída típica: `android/app/build/outputs/apk/release/app-arm64-v8a-release.apk
 | A2 | `/(contratante)` | ✅ Home categorias |
 | A3 | `/(contratante)/descrever` | ✅ Fotos + endereços salvos |
 | A4 | `/(contratante)/pedido/[id]` | ✅ Publicado |
-| A5 | `…/orcamentos` | ✅ + chat local |
+| A5 | `…/orcamentos` | ✅ Ranking por perfil completo |
 | A6 | `/(contratante)/prestador/[id]` | ✅ Perfil prestador |
 | A7 | `/(contratante)/checkout/[orderId]` | ⚠️ PIX ok; cartão UI “em breve” |
 | A8 | `…/andamento` | ✅ + link chamado/chat |

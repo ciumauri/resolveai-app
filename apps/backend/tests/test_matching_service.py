@@ -146,3 +146,61 @@ def test_eligible_keeps_without_geo(db, city, category, prestador):
         db, city_id=city.id, category_id=category.id, lat=-25.80, lng=-54.90
     )
     assert prestador.id in {u.id for u in users}
+
+
+def test_profile_rank_score_counts_bio_photos_and_geo(db, prestador):
+    from app.services.prestador_profile_service import profile_rank_score
+
+    assert profile_rank_score(prestador) == 0
+
+    prestador.full_name = "Ana Lima"
+    prestador.bio = "Encanadora em Foz"
+    prestador.portfolio_urls = '["/uploads/a.jpg","/uploads/b.jpg","/uploads/c.jpg"]'
+    prestador.base_lat = -25.52
+    prestador.base_lng = -54.59
+    prestador.service_radius_km = 8
+    db.add(prestador)
+    db.commit()
+    db.refresh(prestador)
+    assert profile_rank_score(prestador) == 7
+
+
+@pytest.mark.integration
+def test_quotes_list_ranks_complete_profile_first(
+    client, db, city, category, contratante, gerente, prestador
+):
+    from tests.conftest import auth_header, make_user
+
+    complete = prestador
+    complete.full_name = "Perfil Completo"
+    complete.bio = "Bio pública"
+    complete.portfolio_urls = '["/uploads/1.jpg"]'
+    db.add(complete)
+    db.commit()
+
+    empty = make_user(
+        db,
+        email="p-vazio@example.com",
+        role=UserRole.PRESTADOR,
+        city_id=city.id,
+        referred_by_user_id=gerente.id,
+    )
+    set_prestador_categories(db, complete, [category.id])
+    set_prestador_categories(db, empty, [category.id])
+    req = open_request(db, contratante, city, category)
+
+    marketplace_service.create_quote(
+        db, complete, req.id, ServiceQuoteCreate(amount=Decimal("120.00"), message="completo")
+    )
+    marketplace_service.create_quote(
+        db, empty, req.id, ServiceQuoteCreate(amount=Decimal("90.00"), message="vazio")
+    )
+
+    res = client.get(
+        f"/api/service-requests/{req.id}/quotes",
+        headers=auth_header(contratante),
+    )
+    assert res.status_code == 200, res.text
+    ids = [row["prestador_id"] for row in res.json()]
+    assert ids[0] == str(complete.id)
+    assert ids[1] == str(empty.id)

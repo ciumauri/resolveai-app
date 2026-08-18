@@ -85,7 +85,11 @@ Consequência: em todo serviço pago da praça, o gerente da cidade recebe **sem
 
 ## Matching
 
-Broadcast por **cidade + categoria**: pedido OPEN notifica prestadores elegíveis; orçamentos concorrentes; contratante escolhe. Ranking suave por perfil completo (produto final).
+Broadcast por **cidade + categoria**: pedido OPEN notifica prestadores elegíveis; orçamentos concorrentes; contratante escolhe.
+
+### RN — Ranking suave (A5)
+
+A lista de orçamentos **não esconde** ninguém. Ordena: perfil público mais completo → melhor avaliação → mais jobs pagos → mais recente. Score do perfil: nome (+1), bio (+2), fotos (+2, +1 se ≥3), base GPS + raio (+1).
 
 ### RN — Elegibilidade por categoria
 
@@ -133,7 +137,7 @@ Cadastro de prestador exige **código de indicação válido** (gerente ou prest
 | Indicação | Gerente e prestador podem ter código; split 10% ou 5%+5% |
 | Escrow | Liberação após confirmação do cliente |
 | Chat | Liberado em PAID; encerrado (sem envio) em DONE/CANCELED |
-| Matching | Cidade + categoria obrigatória; raio quando houver geo |
+| Matching | Cidade + categoria obrigatória; raio quando houver geo; A5 ordena por perfil completo |
 | KYC prestador | Frente, verso e selfie (arquivo) obrigatórios para entrar na fila D6 |
 | PSP | Ledger interno + saque manual; checkout mobile **PIX** (cartão = pós-MVP) |
 | Multi-cidade schema | Já existe; 2ª praça operacional = Fase 5 |
