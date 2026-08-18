@@ -625,6 +625,34 @@ def gerente_network_member(db: Session, gerente: User, prestador_id) -> dict:
             "status": "indicado",
         },
         "jobs": jobs,
-        "kyc_status": "pendente",  # Fase 4b
-        "open_dispute": False,  # Fase 4d
+        "kyc_status": _kyc_label(getattr(member, "verification_status", None)),
+        "open_dispute": _prestador_has_open_dispute(db, member.id),
     }
+
+
+def _kyc_label(status: str | None) -> str:
+    mapping = {
+        "APPROVED": "aprovado",
+        "PENDING": "pendente",
+        "REJECTED": "rejeitado",
+        "UNVERIFIED": "não enviado",
+    }
+    return mapping.get((status or "").upper(), (status or "—").lower())
+
+
+def _prestador_has_open_dispute(db: Session, prestador_id) -> bool:
+    from app.models.service_dispute import DisputeStatus, ServiceDispute
+    from app.models.service_order import ServiceOrder
+
+    return (
+        db.scalar(
+            select(func.count())
+            .select_from(ServiceDispute)
+            .join(ServiceOrder, ServiceOrder.id == ServiceDispute.service_order_id)
+            .where(
+                ServiceOrder.prestador_id == prestador_id,
+                ServiceDispute.status == DisputeStatus.OPEN.value,
+            )
+        )
+        or 0
+    ) > 0

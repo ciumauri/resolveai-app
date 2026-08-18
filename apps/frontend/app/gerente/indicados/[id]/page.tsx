@@ -91,16 +91,16 @@ export default function GerenteIndicadoDetailPage() {
           <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             Verificação (KYC)
           </p>
-          <p className="mt-2 text-sm font-medium capitalize text-[#7A8C7C]">
-            {data.kyc_status} · disponível na Fase 4b
+          <p className="mt-2 text-sm font-medium capitalize text-[#10251A]">
+            {data.kyc_status}
           </p>
         </PanelSurface>
         <PanelSurface className="p-4">
           <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A8C7C]">
             Chamados
           </p>
-          <p className="mt-2 text-sm font-medium text-[#7A8C7C]">
-            {data.open_dispute ? "Há chamado aberto" : "Nenhum chamado · Fase 4d"}
+          <p className="mt-2 text-sm font-medium text-[#10251A]">
+            {data.open_dispute ? "Há chamado aberto" : "Nenhum chamado aberto"}
           </p>
         </PanelSurface>
       </div>

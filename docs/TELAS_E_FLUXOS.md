@@ -22,7 +22,7 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | A4 | Publicado · aguardando | `/(contratante)/pedido/[id]` | ✅ | Hero “Pedido no ar” |
 | A5 | Orçamentos recebidos | `…/orcamentos` | ✅ | Cards nome/avatar/Aceitar+Chat |
 | A6 | Perfil do prestador | `/(contratante)/prestador/[id]` | ✅ | Header ink + sticky Aceitar e pagar |
-| A7 | Checkout PIX / cartão | `/(contratante)/checkout/[orderId]` | ✅ | TOTAL ink + radios; cartão em breve |
+| A7 | Checkout PIX / cartão | `/(contratante)/checkout/[orderId]` | ⚠️ | PIX ok; cartão UI “em breve” (pós-MVP) |
 | A8 | Serviço em andamento | `…/andamento` | ✅ | Card prestador + timeline |
 | A9 | Recibo · split | `…/recibo` | ✅ | Split manager/referrer |
 | A10 | Chat com o prestador | `…/chat` | ✅ | API sync; endereço/mapa pós-PAID; composer trava em DONE/CANCELED; chips rápidos |
@@ -42,16 +42,16 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | B1 | Código de indicação | `/prestador-codigo` | ✅ | Copy: gerente **ou** prestador |
 | B2 | Código inválido | `/prestador-codigo` | ✅ | — |
 | B3 | Demandas na cidade | `/(prestador)` | ✅ | — |
-| B4 | Enviar orçamento · split | `/(prestador)/orcar/[id]` | ⚠️ | Preview ainda 10/10/80 simples; chat stub |
+| B4 | Enviar orçamento · split | `/(prestador)/orcar/[id]` | ✅ | Gate KYC; split real no recibo (não no orçar) |
 | B5 | Job em execução | `/(prestador)/job/[id]` | ✅ | Fotos antes/depois |
 | B6 | Carteira · saque PIX | `/(prestador)/carteira` | ✅ | Header ink + sheet saque + extrato ledger |
-| B7 | Documentos · 2/4 | `/onboarding/documentos` | ⚠️ | Flags + CPF; upload de arquivo real pendente |
+| B7 | Documentos · 2/4 | `/onboarding/documentos` | ⚠️ | Flags + CPF na API; **arquivo real = pós-MVP** |
 | B8 | Categorias e área · 3/4 | `/onboarding/categorias` | ✅ | Slider + Google Maps (GPS) + raio |
 | B9 | Chave PIX · 4/4 | `/onboarding/pix` | ✅ | PIX + `POST /me/verification` |
 | B10 | Em análise · acesso limitado | `/onboarding/analise` | ✅ | Status API; gate orçar |
 | B11 | Meus jobs · agenda | `/(prestador)/jobs` | ✅ | Abas Agendados / Orçados / Concluídos |
 | B12 | Chat · a caminho | `…/job/[id]/chat` | ✅ | API sync; endereço/mapa pós-PAID; composer trava em DONE/CANCELED; chips “a caminho” |
-| B13 | Meu perfil · visão cliente | `/(prestador)/conta` | ✅ | Hi-fi: stats, bio, categorias/área, fotos stub, banner; upload real pendente |
+| B13 | Meu perfil · visão cliente | `/(prestador)/conta` | ✅ | Bio e fotos persistidos na API; categorias/raio do onboarding |
 
 ---
 
@@ -64,7 +64,7 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | C3 | Comissões · extrato | `/gerente/comissoes` | ✅ | Fatia real (10% ou 5%) |
 | C4 | Convidar prestador | `/gerente/convidar` | ✅ | No nav |
 | C5 | Carteira e saque | `/gerente/carteira` | ✅ | — |
-| C6 | Detalhe do indicado | `/gerente/indicados/[id]` | ✅ | KYC/chamado stub até 4b/4d |
+| C6 | Detalhe do indicado | `/gerente/indicados/[id]` | ✅ | KYC e chamados reais |
 | C7 | Entrar no painel | `/login` | ✅ | Hi-fi split C7 |
 | C8 | Recuperar senha | `/recuperar-senha` | ✅ | Hi-fi split + countdown reenvio |
 | C9 | Criar nova senha | `/redefinir-senha`, `/nova-senha` | ✅ | Hi-fi força + “confere” |
@@ -80,7 +80,7 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | D3 | Cidades · expansão | `/admin/cidades` | ✅ | 2ª praça = Fase 5 |
 | D4 | Categorias de serviço | `/admin/categorias` | ✅ | — |
 | D5 | Gateways · roteamento | `/admin/gateways` | ✅ | — |
-| D6 | Fila de verificação | `/admin/verificacao` | ✅ | Layout hi-fi; docs reais = próximo |
+| D6 | Fila de verificação | `/admin/verificacao` | ⚠️ | Aprova por flags + CPF; preview de arquivo = pós-MVP |
 | D7 | Chamados (disputas) | `/admin/chamados` | ✅ | Fila de problemas do cliente; valor retido; liberar / dividir / reembolsar |
 | D8 | Pedido · ledger e timeline | `/admin/pedidos`, `/admin/pedidos/[id]` | ✅ | Badge “CHAMADO ABERTO” + link para D7 |
 | D9 | Gerentes e códigos | `/admin/usuarios` (+ cidade↔gerente em `/admin/cidades`) | ✅ | Sem rota `/admin/gerentes` no nav |

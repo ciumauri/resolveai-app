@@ -35,7 +35,7 @@ flowchart LR
 **Telas:** A3, A7, A9, A13, B4, B5; C3; recibo/painéis.  
 **APIs / models:** vínculo usuário↔gerente da cidade; freeze de comissão no `ServiceOrder`; `ledger_service`.
 
-**Critério de pronto:** pedido com fotos; PIX + cartão no mobile; split correto (gerente sempre 5% ou 10%); confirmação do cliente libera wallet; Conta A13 com PIX/endereço básico.
+**Critério de pronto:** pedido com fotos; **PIX** no mobile; split correto (gerente sempre 5% ou 10%); confirmação do cliente libera wallet; Conta A13 com PIX/endereço básico. Cartão fica pós-MVP.
 
 ### Ledger e praça
 
@@ -52,7 +52,7 @@ flowchart LR
 
 - [x] Upload de fotos no pedido (A3) via storage R2/S3 *(fallback disco local)*
 - [x] Fotos antes/depois no job (B5)
-- [x] Checkout cartão na UI mobile (A7) — *stub “em breve”; PIX ok*
+- [x] Checkout cartão na UI mobile (A7) — *stub “em breve”; go-live = PIX*
 - [x] Deep-link / abertura correta a partir do push (`expo-notifications` + FastAPI / Expo Push)
 - [x] Conta A13: chave PIX + endereços salvos (sem crédito R$ 30)
 - [x] README mobile alinhado ao status real
@@ -64,10 +64,10 @@ flowchart LR
 **Dependências:** 4a (vínculo cidade/gerente).  
 **Telas:** B7, B8, B9, B10, D6.
 
-**Critério de pronto:** prestador novo não orça até admin aprovar na fila D6.
+**Critério de pronto:** prestador novo não orça até admin aprovar na fila D6 (dados + flags). Upload de arquivo de documento = pós-MVP.
 
-- [x] Upload docs (CPF, doc frente/verso, selfie) — B7 *(flags + dados; upload de arquivo real = pós-MVP)*
-- [x] Categorias (até 3), raio, dias — B8 *(shell + categorias API)*
+- [x] Upload docs (CPF, doc frente/verso, selfie) — B7 *(flags + dados na API; arquivo binário = pós-MVP)*
+- [x] Categorias (até 3), raio, dias — B8 *(raio + GPS persistidos; matching usa raio quando o pedido tem geo)*
 - [x] Chave PIX no onboarding — B9
 - [x] Estado “em análise” / acesso limitado — B10
 - [x] Admin D6: fila, aprovar, pedir novo doc
@@ -112,11 +112,11 @@ flowchart LR
 **Critério de pronto:** telas restantes do hi-fi utilizáveis sem stub crítico.
 
 - [x] B11 agenda: abas Agendados / Orçados
-- [ ] B13 editar perfil público (bio, fotos)
+- [x] B13 editar perfil público (bio, fotos) — persistido em `PATCH /me/prestador-profile` + upload
 - [x] C6 detalhe do indicado
 - [x] D9 gerentes via Usuários + amarrar cidade (sem tela `/admin/gerentes` no nav)
 - [x] Nav gerente: Carteira + código no shell (Convidar = CTA)
-- [ ] Crédito R$ 30 contratante: **não fazer** (sem regra em `PRODUTO.md`)
+- [x] Crédito R$ 30 contratante: **não fazer** (sem regra em `PRODUTO.md`)
 
 ---
 
@@ -139,6 +139,6 @@ flowchart LR
 |------|--------|
 | 0–3 domínio, split base, painéis | ✅ |
 | 3b painéis v2 | ✅ — ver [`PAINEIS_ROADMAP.md`](./PAINEIS_ROADMAP.md) (arquivado) |
-| 4 mobile fluxo feliz base + reviews + escrow confirmação | ✅ parcial (gaps na 4a) |
+| 4 mobile fluxo feliz base + reviews + escrow confirmação | ✅ 4a–4e (PIX-first; KYC arquivo e cartão = pós-MVP) |
 
 Atualizar checkboxes neste arquivo conforme as tasks forem concluídas.

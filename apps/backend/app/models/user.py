@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, DateTime, Boolean, Enum as SQLEnum, ForeignKey
+from sqlalchemy import Column, String, DateTime, Boolean, Enum as SQLEnum, ForeignKey, Float, Text
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
@@ -108,6 +108,12 @@ class User(Base):
     verification_reviewed_at = Column(DateTime(timezone=True), nullable=True)
     verification_admin_notes = Column(String(2000), nullable=True)
     verification_reject_reason = Column(String(500), nullable=True)
+
+    bio = Column(Text, nullable=True)
+    service_radius_km = Column(Float, nullable=True)
+    base_lat = Column(Float, nullable=True)
+    base_lng = Column(Float, nullable=True)
+    portfolio_urls = Column(Text, nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     deleted_at = Column(DateTime(timezone=True), nullable=True)

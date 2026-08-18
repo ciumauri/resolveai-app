@@ -207,6 +207,8 @@ export const createServiceRequest = (body: {
   title?: string;
   neighborhood?: string;
   urgency?: string;
+  lat?: number;
+  lng?: number;
 }) =>
   api<ServiceRequest>("/api/service-requests", {
     method: "POST",
@@ -469,7 +471,68 @@ export const getPrestadorProfile = (userId: string) =>
     avg_response_hours: number;
     category_ids?: string[];
     verified?: boolean;
+    bio?: string | null;
+    service_radius_km?: number | null;
+    portfolio_urls?: string[];
   }>(`/api/prestadores/${userId}/profile`);
+
+export const updatePrestadorProfile = (body: {
+  bio?: string;
+  service_radius_km?: number;
+  base_lat?: number;
+  base_lng?: number;
+}) =>
+  api<Awaited<ReturnType<typeof getPrestadorProfile>>>("/api/me/prestador-profile", {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
+
+export async function uploadPrestadorPhoto(uri: string) {
+  const form = new FormData();
+  const rawName = uri.split("/").pop()?.split("?")[0] || `photo-${Date.now()}.jpg`;
+  const safeName = /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(rawName)
+    ? rawName.replace(/\.(heic|heif)$/i, ".jpg")
+    : `${rawName.replace(/\.[^.]+$/, "") || "photo"}.jpg`;
+
+  if (uri.startsWith("blob:") || uri.startsWith("http")) {
+    const blob = await fetch(uri).then((r) => r.blob());
+    form.append("file", blob, safeName);
+  } else {
+    form.append(
+      "file",
+      {
+        uri,
+        name: safeName,
+        type: "image/jpeg",
+      } as unknown as Blob
+    );
+  }
+
+  const headers: Record<string, string> = {};
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}/api/me/prestador-photos`, {
+      method: "POST",
+      headers,
+      body: form,
+    });
+  } catch (e) {
+    throw new Error(friendlyErrorMessage(e, "Não foi possível enviar a foto. Verifique a conexão."));
+  }
+  if (!res.ok) {
+    let detail: string | undefined;
+    try {
+      const body = await res.json();
+      detail = typeof body.detail === "string" ? body.detail : undefined;
+    } catch {
+      /* ignore */
+    }
+    throw new Error(httpErrorMessage(res.status, detail || "Falha no upload"));
+  }
+  return res.json() as Promise<{ portfolio_urls: string[] }>;
+}
 
 export const listMyJobs = () =>
   api<{

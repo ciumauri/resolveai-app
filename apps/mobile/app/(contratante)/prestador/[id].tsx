@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Alert, Image, Pressable, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { acceptQuote, getPrestadorProfile } from "@/lib/api";
+import { acceptQuote, getPrestadorProfile, mediaUrl } from "@/lib/api";
 import { Loader, Screen } from "@/components/ui";
 import { initialsFromName, shortDisplayName } from "@/lib/names";
 import { brl, colors, fonts, spacing } from "@/lib/theme";
@@ -129,6 +129,12 @@ export default function PrestadorProfileScreen() {
             </View>
           ) : null}
 
+          {profile.bio ? (
+            <Text style={{ fontFamily: fonts.body, fontSize: 15, color: colors.ink, marginBottom: spacing.md, lineHeight: 22 }}>
+              {profile.bio}
+            </Text>
+          ) : null}
+
           <Text
             style={{
               fontFamily: fonts.bodySemi,
@@ -142,19 +148,35 @@ export default function PrestadorProfileScreen() {
             Trabalhos anteriores
           </Text>
           <View style={{ flexDirection: "row", gap: 8, marginBottom: spacing.lg }}>
-            {[0, 1, 2].map((i) => (
-              <View
-                key={i}
-                style={{
-                  flex: 1,
-                  aspectRatio: 1,
-                  borderRadius: 12,
-                  backgroundColor: colors.borderStrong,
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                }}
-              />
-            ))}
+            {[0, 1, 2].map((i) => {
+              const uri = (profile.portfolio_urls || [])[i];
+              return uri ? (
+                <Image
+                  key={uri}
+                  source={{ uri: mediaUrl(uri) }}
+                  style={{
+                    flex: 1,
+                    aspectRatio: 1,
+                    borderRadius: 12,
+                    backgroundColor: colors.borderStrong,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                  }}
+                />
+              ) : (
+                <View
+                  key={`empty-${i}`}
+                  style={{
+                    flex: 1,
+                    aspectRatio: 1,
+                    borderRadius: 12,
+                    backgroundColor: colors.borderStrong,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                  }}
+                />
+              );
+            })}
           </View>
         </View>
       </Screen>

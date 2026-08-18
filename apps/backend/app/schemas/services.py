@@ -83,6 +83,8 @@ class ServiceRequestCreate(BaseModel):
     title: str | None = Field(None, max_length=200)
     neighborhood: str | None = Field(None, max_length=120)
     urgency: UrgencyLiteral = "FLEX"
+    lat: float | None = None
+    lng: float | None = None
 
 
 class ServiceMediaOut(BaseModel):
@@ -187,6 +189,9 @@ class PrestadorProfileOut(BaseModel):
     avg_response_hours: int = 2
     category_ids: list[UUID] = []
     verified: bool = False
+    bio: str | None = None
+    service_radius_km: float | None = None
+    portfolio_urls: list[str] = []
 
 
 class ServiceReviewCreate(BaseModel):

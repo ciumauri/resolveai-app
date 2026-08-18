@@ -53,6 +53,8 @@ def create_request(db: Session, contratante: User, data) -> ServiceRequest:
         neighborhood=neighborhood,
         description=data.description.strip(),
         urgency=urgency,
+        lat=getattr(data, "lat", None),
+        lng=getattr(data, "lng", None),
         status=ServiceRequestStatus.OPEN.value,
     )
     db.add(req)
@@ -107,6 +109,10 @@ def list_open_for_prestador(
         ServiceUrgency.FLEX.value: 2,
     }
     items = list(db.scalars(q).unique().all())
+    if prestador.role != UserRole.ADMIN:
+        from app.services.prestador_profile_service import within_service_radius
+
+        items = [r for r in items if within_service_radius(prestador, lat=r.lat, lng=r.lng)]
     items.sort(
         key=lambda r: (urgency_order.get(r.urgency, 9), -(r.created_at.timestamp() if r.created_at else 0))
     )
@@ -158,6 +164,14 @@ def create_quote(db: Session, prestador: User, request_id: UUID, data) -> Servic
             status_code=403,
             detail="Você não atende a categoria deste serviço. Atualize suas categorias na conta.",
         )
+    if prestador.role != UserRole.ADMIN:
+        from app.services.prestador_profile_service import within_service_radius
+
+        if not within_service_radius(prestador, lat=req.lat, lng=req.lng):
+            raise HTTPException(
+                status_code=403,
+                detail="Este serviço está fora da sua área de atendimento.",
+            )
 
     existing = db.scalar(
         select(ServiceQuote).where(

@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import {
   Alert,
+  Image,
   KeyboardAvoidingView,
   Linking,
   Modal,
@@ -12,19 +13,19 @@ import {
   View,
 } from "react-native";
 import { router, useFocusEffect } from "expo-router";
+import * as ImagePicker from "expo-image-picker";
 import { useAuth } from "@/lib/auth";
 import {
   getMyInvite,
   getPrestadorProfile,
   listCategories,
+  mediaUrl,
+  updatePrestadorProfile,
+  uploadPrestadorPhoto,
   type Category,
 } from "@/lib/api";
 import { getOnboarding } from "@/lib/onboarding";
 import { isQuoteBlockedByVerification } from "@/lib/onboarding";
-import {
-  getPrestadorLocalProfile,
-  savePrestadorLocalProfile,
-} from "@/lib/prestador-profile";
 import { Screen } from "@/components/ui";
 import { initialsFromName, shortDisplayName } from "@/lib/names";
 import { useSafeBottomPad, useSafeTopPad } from "@/lib/safe-area";
@@ -53,22 +54,19 @@ export default function PrestadorConta() {
   const [bio, setBio] = useState("");
   const [bioDraft, setBioDraft] = useState("");
   const [editBio, setEditBio] = useState(false);
-  const [portfolioCount, setPortfolioCount] = useState(0);
+  const [portfolioUrls, setPortfolioUrls] = useState<string[]>([]);
 
   const needsKyc = isQuoteBlockedByVerification(user?.verification_status, user?.role);
   const verified = user?.verification_status === "APPROVED";
 
   const load = useCallback(async () => {
     await refresh().catch(() => undefined);
-    const [inv, local, onb, allCats] = await Promise.all([
+    const [inv, onb, allCats] = await Promise.all([
       getMyInvite().catch(() => null),
-      getPrestadorLocalProfile(),
       getOnboarding(),
       listCategories().catch(() => [] as Category[]),
     ]);
     setInvite(inv);
-    setBio(local.bio || "");
-    setPortfolioCount(local.portfolioCount || 0);
     if (onb?.radiusKm) setRadiusKm(onb.radiusKm);
     if (onb?.baseNeighborhood) setBase(onb.baseNeighborhood);
     setCats(allCats);
@@ -82,6 +80,9 @@ export default function PrestadorConta() {
           avg_response_hours: p.avg_response_hours || 0,
           category_ids: p.category_ids || [],
         });
+        if (p.bio) setBio(p.bio);
+        if (p.service_radius_km) setRadiusKm(p.service_radius_km);
+        setPortfolioUrls((p.portfolio_urls || []).map(mediaUrl));
       }
     }
   }, [user?.id, refresh]);
@@ -105,7 +106,7 @@ export default function PrestadorConta() {
   const responseLabel =
     stats && stats.avg_response_hours > 0 ? `${Math.round(stats.avg_response_hours)}h` : "—";
 
-  const photosMissing = Math.max(0, 6 - portfolioCount);
+  const photosMissing = Math.max(0, 6 - portfolioUrls.length);
 
   return (
     <Screen scroll padded>
@@ -159,7 +160,7 @@ export default function PrestadorConta() {
         myCats={myCats}
         radiusKm={radiusKm}
         base={base}
-        portfolioCount={portfolioCount}
+        portfolioUrls={portfolioUrls}
         editing
         onEditBio={() => {
           setBioDraft(bio);
@@ -167,9 +168,23 @@ export default function PrestadorConta() {
         }}
         onEditCats={() => router.push("/onboarding/categorias")}
         onAddPhoto={async () => {
-          const next = Math.min(6, portfolioCount + 1);
-          setPortfolioCount(next);
-          await savePrestadorLocalProfile({ portfolioCount: next });
+          const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+          if (!perm.granted) {
+            Alert.alert("Permissão necessária", "Libere o acesso às fotos para o portfólio.");
+            return;
+          }
+          const res = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ["images"],
+            quality: 0.7,
+            selectionLimit: 1,
+          });
+          if (res.canceled || !res.assets[0]?.uri) return;
+          try {
+            const out = await uploadPrestadorPhoto(res.assets[0].uri);
+            setPortfolioUrls((out.portfolio_urls || []).map(mediaUrl));
+          } catch (e) {
+            Alert.alert("Upload", e instanceof Error ? e.message : "Não foi possível enviar a foto.");
+          }
         }}
       />
 
@@ -316,7 +331,12 @@ export default function PrestadorConta() {
                 onPress={async () => {
                   const next = bioDraft.trim();
                   setBio(next);
-                  await savePrestadorLocalProfile({ bio: next });
+                  try {
+                    await updatePrestadorProfile({ bio: next });
+                  } catch (e) {
+                    Alert.alert("Bio", e instanceof Error ? e.message : "Não foi possível salvar.");
+                    return;
+                  }
                   setEditBio(false);
                 }}
                 style={{
@@ -353,7 +373,7 @@ function ProfileBody({
   myCats,
   radiusKm,
   base,
-  portfolioCount,
+  portfolioUrls,
   editing,
   onEditBio,
   onEditCats,
@@ -374,7 +394,7 @@ function ProfileBody({
   myCats: Category[];
   radiusKm: number;
   base: string;
-  portfolioCount: number;
+  portfolioUrls: string[];
   editing: boolean;
   onEditBio?: () => void;
   onEditCats?: () => void;
@@ -540,22 +560,38 @@ function ProfileBody({
         </View>
       </View>
 
-      <SectionHeader title="Trabalhos anteriores" meta={`${portfolioCount} fotos`} />
+      <SectionHeader title="Trabalhos anteriores" meta={`${portfolioUrls.length} fotos`} />
       <View style={{ flexDirection: "row", gap: 7, marginBottom: spacing.md }}>
-        {[0, 1, 2].map((i) => (
-          <View
-            key={i}
-            style={{
-              flex: 1,
-              aspectRatio: 1,
-              borderRadius: 11,
-              backgroundColor: i < portfolioCount ? "#C5D4BE" : colors.cream,
-              borderWidth: 1,
-              borderColor: colors.border,
-              opacity: i < portfolioCount ? 1 : 0.7,
-            }}
-          />
-        ))}
+        {[0, 1, 2].map((i) => {
+          const uri = portfolioUrls[i];
+          return uri ? (
+            <Image
+              key={uri}
+              source={{ uri }}
+              style={{
+                flex: 1,
+                aspectRatio: 1,
+                borderRadius: 11,
+                backgroundColor: colors.cream,
+                borderWidth: 1,
+                borderColor: colors.border,
+              }}
+            />
+          ) : (
+            <View
+              key={`empty-${i}`}
+              style={{
+                flex: 1,
+                aspectRatio: 1,
+                borderRadius: 11,
+                backgroundColor: colors.cream,
+                borderWidth: 1,
+                borderColor: colors.border,
+                opacity: 0.7,
+              }}
+            />
+          );
+        })}
         {editing ? (
           <Pressable
             onPress={onAddPhoto}

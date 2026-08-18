@@ -53,20 +53,20 @@ Saída típica: `android/app/build/outputs/apk/release/app-arm64-v8a-release.apk
 | A7 | `/(contratante)/checkout/[orderId]` | ⚠️ PIX ok; cartão UI “em breve” |
 | A8 | `…/andamento` | ✅ + link chamado/chat |
 | A9 | `…/recibo` | ✅ Reviews + split manager/referrer |
-| A10 | `…/chat` | ⚠️ UI local (sem sync) |
+| A10 | `…/chat` | ✅ API sync; lock em DONE/CANCELED |
 | A11 | `/(contratante)/pedidos` | ✅ Filtros Todos / Andamento / Concluídos |
 | A12 | `…/chamado` | ✅ Abre disputa (API) |
 | A13 | `/(contratante)/conta` | ✅ Endereços + PIX salvos |
 | A14–A16 | `/login`, `/cadastro`, `/recuperar-senha`, `/nova-senha` | ✅ Auth e-mail/senha (não SMS) |
 | B1/B2 | `/prestador-codigo` | ✅ Código indicação → onboarding |
 | B3 | `/(prestador)` | ✅ Demandas |
-| B4 | `/(prestador)/orcar/[id]` | ⚠️ Gate se KYC incompleto; chat |
+| B4 | `/(prestador)/orcar/[id]` | ✅ Gate KYC |
 | B5 | `/(prestador)/job/[id]` | ✅ Job + fotos antes/depois |
 | B6 | `/(prestador)/carteira` | ✅ Carteira |
-| B7–B10 | `/onboarding/*` | ⚠️ Shell KYC; aprovação sandbox |
+| B7–B10 | `/onboarding/*` | ⚠️ KYC por flags; arquivo real pós-MVP |
 | B11 | `/(prestador)/jobs` | ✅ Agendados / Orçados / Concluídos |
-| B12 | `…/job/[id]/chat` | ⚠️ UI local + chips a caminho |
-| B13 | `/(prestador)/conta` | ⚠️ Stats + onboarding; bio/fotos pendentes |
+| B12 | `…/job/[id]/chat` | ✅ API sync + chips a caminho |
+| B13 | `/(prestador)/conta` | ✅ Bio/fotos na API |
 
 Auth: e-mail/senha. Indicação: código de **gerente** ou **prestador** (split em `PRODUTO.md`).  
 Chamado ≠ pedido: disputa trava repasse até o admin decidir em `/admin/chamados`.

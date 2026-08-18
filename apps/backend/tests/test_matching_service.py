@@ -114,3 +114,35 @@ def test_cannot_quote_outside_category(db, city, category, contratante, prestado
         )
     assert exc.value.status_code == 403
     assert "categoria" in exc.value.detail.lower()
+
+
+@pytest.mark.unit
+def test_eligible_excludes_outside_radius(db, city, category, prestador):
+    set_prestador_categories(db, prestador, [category.id])
+    prestador.base_lat = -25.5165
+    prestador.base_lng = -54.5854
+    prestador.service_radius_km = 5
+    db.commit()
+
+    from app.services.matching_service import eligible_prestadores
+
+    far = eligible_prestadores(
+        db, city_id=city.id, category_id=category.id, lat=-25.80, lng=-54.90
+    )
+    assert prestador.id not in {u.id for u in far}
+
+    near = eligible_prestadores(
+        db, city_id=city.id, category_id=category.id, lat=-25.520, lng=-54.590
+    )
+    assert prestador.id in {u.id for u in near}
+
+
+@pytest.mark.unit
+def test_eligible_keeps_without_geo(db, city, category, prestador):
+    set_prestador_categories(db, prestador, [category.id])
+    from app.services.matching_service import eligible_prestadores
+
+    users = eligible_prestadores(
+        db, city_id=city.id, category_id=category.id, lat=-25.80, lng=-54.90
+    )
+    assert prestador.id in {u.id for u in users}

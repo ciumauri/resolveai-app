@@ -8,7 +8,7 @@ import {
   type GestureResponderEvent,
 } from "react-native";
 import { router } from "expo-router";
-import { listCategories, setMyCategories, type Category } from "@/lib/api";
+import { listCategories, setMyCategories, updatePrestadorProfile, type Category } from "@/lib/api";
 import {
   RadiusMapPreview,
   resolveCurrentLocation,
@@ -105,6 +105,15 @@ export default function OnboardingCategorias() {
       baseLng: coords?.longitude,
       days,
     });
+    try {
+      await updatePrestadorProfile({
+        service_radius_km: radiusKm,
+        base_lat: coords?.latitude,
+        base_lng: coords?.longitude,
+      });
+    } catch {
+      /* perfil público — segue o onboarding mesmo se a API falhar */
+    }
     router.push("/onboarding/pix");
   };
 

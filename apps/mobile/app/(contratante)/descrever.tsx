@@ -49,12 +49,14 @@ export default function DescreverScreen() {
   const [locating, setLocating] = useState(false);
   const [locationHint, setLocationHint] = useState<string | null>(null);
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
+  const [gpsCoords, setGpsCoords] = useState<{ latitude: number; longitude: number } | null>(null);
 
   const applyGps = useCallback(
     async (cityList: City[], opts?: { force?: boolean }) => {
       setLocating(true);
       try {
         const loc = await resolveServiceAddress();
+        if (loc.coords) setGpsCoords(loc.coords);
         if (!loc.fromGps) {
           setLocationHint("Permissão de localização negada — preencha o endereço manualmente.");
           return;
@@ -153,6 +155,8 @@ export default function DescreverScreen() {
         title: title || undefined,
         neighborhood: neighborhood || undefined,
         urgency,
+        lat: gpsCoords?.latitude,
+        lng: gpsCoords?.longitude,
       });
       for (const uri of photos) {
         try {

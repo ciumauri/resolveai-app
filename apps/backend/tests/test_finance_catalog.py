@@ -105,6 +105,30 @@ def test_gerente_network_respeita_disputa_split(
 
 
 @pytest.mark.integration
+def test_c6_kyc_and_open_dispute_are_real(
+    db, city, category, contratante, gerente, prestador
+):
+    from app.services import dispute_service
+
+    _, _, order = quote_and_accept(
+        db, contratante=contratante, provider=prestador, city=city, category=category, amount="100.00"
+    )
+    pay_order(db, order)
+    prestador.verification_status = "APPROVED"
+    db.commit()
+
+    detail = admin_finance_service.gerente_network_member(db, gerente, prestador.id)
+    assert detail["kyc_status"] == "aprovado"
+    assert detail["open_dispute"] is False
+
+    dispute_service.open_dispute(
+        db, user=contratante, order_id=order.id, reason="Problema no serviço"
+    )
+    detail2 = admin_finance_service.gerente_network_member(db, gerente, prestador.id)
+    assert detail2["open_dispute"] is True
+
+
+@pytest.mark.integration
 def test_catalog_create_patch_and_lists(client, db, city, category, admin_user, prestador):
     cities = catalog_service.list_active_cities(db)
     assert any(c.id == city.id for c in cities)

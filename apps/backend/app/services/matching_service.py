@@ -11,11 +11,14 @@ from app.models.service_request_notification import ServiceRequestNotification
 from app.models.user import User, UserRole
 
 
-def eligible_prestadores(db: Session, *, city_id, category_id) -> list[User]:
+def eligible_prestadores(db: Session, *, city_id, category_id, lat=None, lng=None) -> list[User]:
     """RN: só PRESTADOR/GERENTE ativos na cidade **com a categoria do pedido**.
 
     Quem não configurou categorias (ou tem outras) não recebe push nem entra no matching.
+    Com geo no pedido e raio no perfil, exige estar dentro da área.
     """
+    from app.services.prestador_profile_service import within_service_radius
+
     base = select(User).where(
         User.role.in_([UserRole.PRESTADOR, UserRole.GERENTE]),
         User.deleted_at.is_(None),
@@ -29,7 +32,10 @@ def eligible_prestadores(db: Session, *, city_id, category_id) -> list[User]:
     ).all()
     if not with_cats:
         return []
-    return list(db.scalars(base.where(User.id.in_(with_cats))).all())
+    users = list(db.scalars(base.where(User.id.in_(with_cats))).all())
+    if lat is None or lng is None:
+        return users
+    return [u for u in users if within_service_radius(u, lat=lat, lng=lng)]
 
 
 def prestador_serves_category(db: Session, user_id, category_id) -> bool:
@@ -52,7 +58,9 @@ def notify_eligible(db: Session, req: ServiceRequest) -> int:
     from app.models.service_category import ServiceCategory
     from app.services import push_service
 
-    prestadores = eligible_prestadores(db, city_id=req.city_id, category_id=req.category_id)
+    prestadores = eligible_prestadores(
+        db, city_id=req.city_id, category_id=req.category_id, lat=req.lat, lng=req.lng
+    )
     count = 0
     push_user_ids: list = []
     for p in prestadores:

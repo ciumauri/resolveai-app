@@ -627,7 +627,7 @@ def prestador_profile(
 
         city = db.get(City, user.city_id)
         city_name = city.name if city else None
-    from app.services import review_service
+    from app.services import review_service, prestador_profile_service
 
     rating, rating_count = review_service.average_rating_for_user(db, user_id)
     return PrestadorProfileOut(
@@ -643,7 +643,63 @@ def prestador_profile(
         avg_response_hours=2,
         category_ids=matching_service.list_prestador_category_ids(db, user.id),
         verified=getattr(user, "verification_status", None) == VerificationStatus.APPROVED.value,
+        bio=getattr(user, "bio", None),
+        service_radius_km=getattr(user, "service_radius_km", None),
+        portfolio_urls=prestador_profile_service.portfolio_urls(user),
     )
+
+
+class PrestadorProfileUpdate(BaseModel):
+    bio: str | None = None
+    service_radius_km: float | None = None
+    base_lat: float | None = None
+    base_lng: float | None = None
+
+
+@router.patch("/me/prestador-profile", response_model=PrestadorProfileOut)
+def patch_my_prestador_profile(
+    data: PrestadorProfileUpdate,
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.services import prestador_profile_service
+
+    user = prestador_profile_service.update_profile(
+        db,
+        current_user,
+        bio=data.bio,
+        service_radius_km=data.service_radius_km,
+        base_lat=data.base_lat,
+        base_lng=data.base_lng,
+    )
+    return prestador_profile(
+        user_id=user.id,
+        db=db,
+    )
+
+
+@router.post("/me/prestador-photos")
+async def upload_my_portfolio_photo(
+    file: UploadFile = File(...),
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.services import prestador_profile_service
+
+    urls = await prestador_profile_service.add_portfolio_photo(db, current_user, file)
+    return {"portfolio_urls": urls}
+
+
+@router.delete("/me/prestador-photos")
+def delete_my_portfolio_photo(
+    url: str = Query(...),
+    current_user: User = Depends(require_role(["PRESTADOR", "GERENTE", "ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    from app.services import prestador_profile_service
+
+    urls = prestador_profile_service.remove_portfolio_photo(db, current_user, url)
+    return {"portfolio_urls": urls}
 
 
 @router.post(

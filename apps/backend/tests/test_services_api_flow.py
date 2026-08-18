@@ -103,6 +103,15 @@ def test_api_quote_accept_pay_manual_and_wallet(
     assert profile.status_code == 200
     assert profile.json()["paid_jobs"] >= 1
 
+    patched = client.patch(
+        "/api/me/prestador-profile",
+        headers=auth_header(prestador),
+        json={"bio": "Encanador em Foz", "service_radius_km": 8, "base_lat": -25.52, "base_lng": -54.58},
+    )
+    assert patched.status_code == 200, patched.text
+    assert patched.json()["bio"] == "Encanador em Foz"
+    assert patched.json()["service_radius_km"] == 8
+
     # fees preview
     fees = client.get("/api/fees/preview?amount=100")
     assert fees.status_code == 200

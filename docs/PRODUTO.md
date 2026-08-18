@@ -7,7 +7,7 @@ Documento canônico do produto. Substitui o estudo de Fase 0 para decisões atua
 | Produto / repositório | **resolveai-app** |
 | Negócio | Marketplace de manutenção, construção e instalação |
 | Cidade piloto | Foz do Iguaçu |
-| Fase atual | **4a** (gaps mobile restantes; ledger cidade/5/5 e painéis D8/D9/C6 ✅) |
+| Fase atual | **4e fechada** (PIX-first; 2ª cidade = Fase 5) |
 | Aceite visual | [Hi-fi 47 telas](./MVP%20design%20completo%20e%20fluxos%20fechados/Resolveai%20App.dc.html) |
 
 O design de **24 telas** em [`Design do projeto de matching híbrido/`](./Design%20do%20projeto%20de%20matching%20híbrido/) é **histórico (superseded)** — não usar como aceite.
@@ -94,6 +94,7 @@ Broadcast por **cidade + categoria**: pedido OPEN notifica prestadores elegívei
 | Notificação | Só PRESTADOR/GERENTE **ativos na cidade do pedido** e **com a categoria cadastrada** recebem push / registro de notificação. |
 | Lista de demandas | Prestador só vê OPEN/QUOTED das categorias que configurou. Sem categorias → lista vazia. |
 | Orçamento | Enviar orçamento exige a categoria do pedido no perfil (admin isento). |
+| Raio | Se o prestador gravou base GPS + raio (B8) **e** o pedido tem lat/lng, exige distância ≤ raio. Sem geo de um dos lados, vale só cidade + categoria. |
 | Sem “fallback aberto” | Prestador **sem** categorias **não** entra no matching (legado removido). |
 
 ---
@@ -132,12 +133,12 @@ Cadastro de prestador exige **código de indicação válido** (gerente ou prest
 | Indicação | Gerente e prestador podem ter código; split 10% ou 5%+5% |
 | Escrow | Liberação após confirmação do cliente |
 | Chat | Liberado em PAID; encerrado (sem envio) em DONE/CANCELED |
-| Matching | Cidade + categoria obrigatória no perfil do prestador |
-| PSP | Ledger interno + saque manual |
+| Matching | Cidade + categoria obrigatória; raio quando houver geo |
+| PSP | Ledger interno + saque manual; checkout mobile **PIX** (cartão = pós-MVP) |
 | Multi-cidade schema | Já existe; 2ª praça operacional = Fase 5 |
 
 ---
 
 ## Próximo passo
 
-Ver checklist em [`ROADMAP_PRODUTO_FINAL.md`](./ROADMAP_PRODUTO_FINAL.md) — começar pela **Fase 4a**.
+Ver checklist em [`ROADMAP_PRODUTO_FINAL.md`](./ROADMAP_PRODUTO_FINAL.md) — **Fase 5** (2ª praça). Pós-MVP: upload de arquivo KYC real, cartão no checkout, login Google/Apple.
