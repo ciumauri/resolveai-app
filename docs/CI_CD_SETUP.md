@@ -14,6 +14,11 @@ Deploy automático no droplet DigitalOcean via SSH.
 | `SERVER_USER` | `root` |
 | `SERVER_HOST` | `64.23.143.175` |
 
+> Nomes alternativos aceitos pelo workflow:
+> - Chave SSH: `DEPLOY_SSH_KEY` ou `SSH_KEY`
+> - Host: `DROPLET_HOST` ou `HOST`
+> - Usuário: `DROPLET_USER` (senão cai em `root`)
+
 ## Como funciona
 
 1. Push em `test` ou `main` (ou **Actions → Deploy Resolveaí → Run workflow**)
