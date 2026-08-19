@@ -27,6 +27,8 @@ const CAT_ICON: Record<string, string> = {
   marcenaria: "🪚",
   jardinagem: "🌿",
   pedreiro: "🧱",
+  limpeza: "🧹",
+  diarista: "🧹",
 };
 
 /** A2 — Home · categorias (hi-fi) */

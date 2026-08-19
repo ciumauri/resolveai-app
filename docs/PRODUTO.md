@@ -5,7 +5,7 @@ Documento canônico do produto. Substitui o estudo de Fase 0 para decisões atua
 | Campo | Valor |
 |-------|--------|
 | Produto / repositório | **resolveai-app** |
-| Negócio | Marketplace de manutenção, construção e instalação |
+| Negócio | Marketplace de manutenção, construção, instalação e **limpeza (diaristas)** |
 | Cidade piloto | Foz do Iguaçu |
 | Fase atual | **4e fechada** (PIX-first; 2ª cidade = Fase 5) |
 | Aceite visual | [Hi-fi 47 telas](./MVP%20design%20completo%20e%20fluxos%20fechados/Resolveai%20App.dc.html) |
@@ -36,6 +36,24 @@ O design de **24 telas** em [`Design do projeto de matching híbrido/`](./Design
 | **ADMIN** | Web `/admin` **exclusivo** (inclui Verificação/Chamados no hi-fi) |
 
 Web consumidor legado (`/solicitar`, etc.) não é superfície oficial.
+
+---
+
+## Catálogo de serviços
+
+Categorias ativas vêm da API (`/api/categories`; admin edita em D4). Seed inicial:
+
+| Slug | Nome | Escopo |
+|------|------|--------|
+| `hidraulica` | Hidráulica | Encanamento, vazamentos, torneiras |
+| `eletrica` | Elétrica | Instalações e reparos elétricos |
+| `pintura` | Pintura | Pintura residencial e comercial |
+| `pedreiro` | Pedreiro | Alvenaria e reformas |
+| `montagem` | Montagem | Montagem de móveis e equipamentos |
+| `climatizacao` | Climatização | Ar-condicionado e ventilação |
+| `limpeza` | Diarista / limpeza | Faxina residencial e comercial, diarista |
+
+Diarista entra no matching como qualquer outra categoria: o prestador marca **Diarista / limpeza** no onboarding (B8); o cliente pede pela A2. A landing já listava a categoria; o catálogo da API passou a incluí-la no seed (`018_limpeza_diarista`).
 
 ---
 

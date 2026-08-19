@@ -70,8 +70,8 @@ export function LandingHero({ onJoinList }: Props) {
                   <div className="nm">Pintura</div>
                 </div>
                 <div className="chip">
-                  <div className="ic">🪚</div>
-                  <div className="nm">Montagem</div>
+                  <div className="ic">🧹</div>
+                  <div className="nm">Diarista</div>
                 </div>
               </div>
             </div>

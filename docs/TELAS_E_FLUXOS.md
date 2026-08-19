@@ -17,7 +17,7 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | ID | Design | Rota atual | Status | Gap |
 |----|--------|------------|--------|-----|
 | A1 | Entrada | `/` | ✅ | Hi-fi: hero + Pedir serviço + link prestador |
-| A2 | Home · categorias | `/(contratante)` | ✅ | Header cidade + counts de prestadores |
+| A2 | Home · categorias | `/(contratante)` | ✅ | Inclui Diarista / limpeza; header cidade + counts |
 | A3 | Descrever o serviço | `/(contratante)/descrever` | ✅ | Fotos via upload; endereços salvos |
 | A4 | Publicado · aguardando | `/(contratante)/pedido/[id]` | ✅ | Hero “Pedido no ar” |
 | A5 | Orçamentos recebidos | `…/orcamentos` | ✅ | Ordena por perfil completo (bio/fotos/raio); cards nome/Aceitar |
@@ -78,7 +78,7 @@ Regras de negócio: [`PRODUTO.md`](./PRODUTO.md). Roadmap: [`ROADMAP_PRODUTO_FIN
 | D1 | Dashboard operacional | `/admin` | ✅ | — |
 | D2 | Saques · aprovação | `/admin/saques` | ✅ | — |
 | D3 | Cidades · expansão | `/admin/cidades` | ✅ | 2ª praça = Fase 5 |
-| D4 | Categorias de serviço | `/admin/categorias` | ✅ | — |
+| D4 | Categorias de serviço | `/admin/categorias` | ✅ | Seed inclui Diarista / limpeza (`limpeza`) |
 | D5 | Gateways · roteamento | `/admin/gateways` | ✅ | — |
 | D6 | Fila de verificação | `/admin/verificacao` | ✅ | Preview das fotos KYC; aprovar/rejeitar |
 | D7 | Chamados (disputas) | `/admin/chamados` | ✅ | Fila de problemas do cliente; valor retido; liberar / dividir / reembolsar |
