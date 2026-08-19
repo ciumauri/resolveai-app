@@ -1,39 +1,150 @@
-import { useEffect, useState } from "react";
-import { Alert, ScrollView, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import {
   createServiceRequest,
   listCategories,
   listCities,
+  uploadRequestPhoto,
   type Category,
   type City,
 } from "@/lib/api";
-import { Chip, Field, PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
+import { listAddresses, type SavedAddress } from "@/lib/account";
+import { matchCityId, resolveServiceAddress } from "@/components/radius-map-shared";
+import { PhotoPickerRow } from "@/components/photos";
+import {
+  AlertPopup,
+  BackHeader,
+  Chip,
+  EmptyState,
+  Field,
+  Label,
+  PrimaryButton,
+  ProgressSteps,
+  Screen,
+  Subtitle,
+  Title,
+  UrgencySegment,
+} from "@/components/ui";
+import { colors, fonts, spacing } from "@/lib/theme";
 
-/** A3 — Descrever pedido */
+/** A3 — Descrever o serviço (GPS preenche rua, bairro e cidade) */
 export default function DescreverScreen() {
-  const { categoryId } = useLocalSearchParams<{ categoryId?: string }>();
+  const { categoryId, cityId: cityParam } = useLocalSearchParams<{
+    categoryId?: string;
+    cityId?: string;
+  }>();
   const [cities, setCities] = useState<City[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [cityId, setCityId] = useState("");
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [cityId, setCityId] = useState(cityParam || "");
   const [catId, setCatId] = useState(categoryId || "");
   const [title, setTitle] = useState("");
   const [neighborhood, setNeighborhood] = useState("");
-  const [urgency, setUrgency] = useState<"TODAY" | "THIS_WEEK" | "FLEX">("FLEX");
+  const [urgency, setUrgency] = useState("TODAY");
   const [address, setAddress] = useState("");
   const [description, setDescription] = useState("");
+  const [photos, setPhotos] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [locationHint, setLocationHint] = useState<string | null>(null);
+  const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
+  const [gpsCoords, setGpsCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+
+  const applyGps = useCallback(
+    async (cityList: City[], opts?: { force?: boolean }) => {
+      setLocating(true);
+      try {
+        const loc = await resolveServiceAddress();
+        if (loc.coords) setGpsCoords(loc.coords);
+        if (!loc.fromGps) {
+          setLocationHint("Permissão de localização negada — preencha o endereço manualmente.");
+          return;
+        }
+        if (loc.street && (opts?.force || !address.trim())) {
+          setAddress(loc.street);
+        }
+        if (loc.neighborhood && (opts?.force || !neighborhood.trim())) {
+          setNeighborhood(loc.neighborhood);
+        }
+        const matched = matchCityId(cityList, loc.cityName);
+        if (matched && (opts?.force || !cityParam)) {
+          setCityId(matched);
+        } else if (loc.cityName && !matched) {
+          setLocationHint(
+            `GPS: ${loc.cityName}. Selecione a cidade ativa mais próxima na lista.`
+          );
+        }
+        if (loc.street || loc.neighborhood) {
+          setLocationHint(
+            `Localização detectada${loc.cityName ? ` · ${loc.cityName}` : ""}${
+              loc.neighborhood ? ` · ${loc.neighborhood}` : ""
+            }`
+          );
+        }
+      } catch {
+        setLocationHint("Não foi possível obter a localização.");
+      } finally {
+        setLocating(false);
+      }
+    },
+    [address, neighborhood, cityParam]
+  );
 
   useEffect(() => {
-    Promise.all([listCities(), listCategories()]).then(([c, cat]) => {
-      setCities(c);
-      setCategories(cat);
-      if (c[0]) setCityId(c[0].id);
-      if (!catId && cat[0]) setCatId(cat[0].id);
-    });
+    let cancelled = false;
+    (async () => {
+      try {
+        const [c, cat, addrs] = await Promise.all([
+          listCities(),
+          listCategories(),
+          listAddresses(),
+        ]);
+        if (cancelled) return;
+        setCities(c);
+        setCategories(cat);
+        setSavedAddresses(addrs);
+        if (!cityId && c[0]) setCityId(c[0].id);
+        if (!catId && cat[0]) setCatId(cat[0].id);
+        await applyGps(c);
+      } catch (e) {
+        if (cancelled) return;
+        setAlert({
+          title: "Erro ao carregar",
+          message: e instanceof Error ? e.message : "Não foi possível carregar cidades/categorias.",
+        });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount once
   }, []);
 
+  const catName = categories.find((c) => c.id === catId)?.name || "Serviço";
+
   const onSubmit = async () => {
+    if (!cityId || !catId) {
+      setAlert({
+        title: "Complete o pedido",
+        message: "Selecione cidade e categoria antes de publicar.",
+      });
+      return;
+    }
+    if (description.trim().length < 10) {
+      setAlert({
+        title: "Complete o pedido",
+        message: "Descreva o problema com pelo menos 10 caracteres.",
+      });
+      return;
+    }
+    if (address.trim().length < 5) {
+      setAlert({
+        title: "Complete o pedido",
+        message: "Informe o endereço completo (rua, número, complemento).",
+      });
+      return;
+    }
     setBusy(true);
     try {
       const req = await createServiceRequest({
@@ -44,54 +155,137 @@ export default function DescreverScreen() {
         title: title || undefined,
         neighborhood: neighborhood || undefined,
         urgency,
+        lat: gpsCoords?.latitude,
+        lng: gpsCoords?.longitude,
       });
+      for (const uri of photos) {
+        try {
+          await uploadRequestPhoto(req.id, uri, "REQUEST");
+        } catch {
+          /* pedido já criado — segue */
+        }
+      }
       router.replace(`/(contratante)/pedido/${req.id}`);
     } catch (e) {
-      Alert.alert("Erro", e instanceof Error ? e.message : "Falha");
+      setAlert({
+        title: "Não foi possível publicar",
+        message: e instanceof Error ? e.message : "Falha ao criar o pedido.",
+      });
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Screen>
-      <ScrollView>
-        <Title>Descrever</Title>
-        <Subtitle>Conte o que precisa — vamos notificar prestadores da cidade.</Subtitle>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {categories.map((c) => (
-            <Chip key={c.id} label={c.name} active={catId === c.id} onPress={() => setCatId(c.id)} />
-          ))}
-        </ScrollView>
-        <Field placeholder="Título (opcional)" value={title} onChangeText={setTitle} />
-        <Field placeholder="Bairro" value={neighborhood} onChangeText={setNeighborhood} />
-        <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-          {(
-            [
-              ["TODAY", "Hoje"],
-              ["THIS_WEEK", "Semana"],
-              ["FLEX", "Flex"],
-            ] as const
-          ).map(([v, l]) => (
-            <Chip key={v} label={l} active={urgency === v} onPress={() => setUrgency(v)} />
+    <Screen scroll>
+      <BackHeader overline="Etapa 2 de 3" title={catName} />
+      <ProgressSteps step={2} total={3} />
+      <Subtitle>Descreva o problema com clareza.</Subtitle>
+
+      <Label>Categoria</Label>
+      <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+        {categories.map((c) => (
+          <Chip key={c.id} label={c.name} active={catId === c.id} onPress={() => setCatId(c.id)} />
+        ))}
+      </View>
+
+      <Label>Título (opcional)</Label>
+      <Field placeholder="Ex.: Vazamento na pia" value={title} onChangeText={setTitle} />
+
+      <Label>O que aconteceu?</Label>
+      <Field
+        placeholder="Descreva o problema…"
+        value={description}
+        onChangeText={setDescription}
+        multiline
+        numberOfLines={5}
+        style={{ minHeight: 120, textAlignVertical: "top" }}
+      />
+
+      <PhotoPickerRow uris={photos} onChange={setPhotos} max={4} label="Fotos (opcional)" />
+
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 8,
+        }}
+      >
+        <Label>Endereço</Label>
+        <Pressable
+          onPress={() => applyGps(cities, { force: true })}
+          disabled={locating}
+          style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+        >
+          {locating ? <ActivityIndicator size="small" color={colors.brand} /> : null}
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.brandDark }}>
+            {locating ? "Localizando…" : "Usar minha localização"}
+          </Text>
+        </Pressable>
+      </View>
+      {locationHint ? (
+        <Text
+          style={{
+            fontFamily: fonts.body,
+            fontSize: 13,
+            color: colors.mutedDark,
+            marginBottom: spacing.sm,
+            lineHeight: 18,
+          }}
+        >
+          {locationHint}
+        </Text>
+      ) : null}
+
+      <Label>Bairro</Label>
+      <Field placeholder="Centro" value={neighborhood} onChangeText={setNeighborhood} />
+
+      {savedAddresses.length > 0 ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 8 }}>
+          {savedAddresses.map((a) => (
+            <Chip
+              key={a.id}
+              label={a.label}
+              active={address === a.address_text}
+              onPress={() => {
+                setAddress(a.address_text);
+                if (a.neighborhood) setNeighborhood(a.neighborhood);
+              }}
+            />
           ))}
         </View>
-        <Field placeholder="Endereço" value={address} onChangeText={setAddress} />
-        <Field
-          placeholder="Descrição detalhada"
-          value={description}
-          onChangeText={setDescription}
-          multiline
-          numberOfLines={4}
-          style={{ minHeight: 100, textAlignVertical: "top" }}
-        />
-        <ScrollView horizontal>
-          {cities.map((c) => (
-            <Chip key={c.id} label={c.name} active={cityId === c.id} onPress={() => setCityId(c.id)} />
-          ))}
-        </ScrollView>
-        <PrimaryButton label={busy ? "Publicando…" : "Publicar"} onPress={onSubmit} disabled={busy} />
-      </ScrollView>
+      ) : null}
+      <Field
+        placeholder="Rua, número, complemento"
+        value={address}
+        onChangeText={setAddress}
+        style={{ borderWidth: 2, borderColor: colors.ink, borderRadius: 14 }}
+      />
+
+      <Label>Urgência</Label>
+      <UrgencySegment value={urgency} onChange={setUrgency} />
+
+      <Label>Cidade</Label>
+      <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+        {cities.map((c) => (
+          <Chip key={c.id} label={c.name} active={cityId === c.id} onPress={() => setCityId(c.id)} />
+        ))}
+      </View>
+      {cities.length === 0 && <EmptyState title="Sem cidades ativas" />}
+
+      <PrimaryButton
+        label={busy ? "Publicando…" : "Publicar pedido"}
+        onPress={onSubmit}
+        disabled={busy}
+      />
+
+      <AlertPopup
+        visible={!!alert}
+        title={alert?.title ?? ""}
+        message={alert?.message ?? ""}
+        onClose={() => setAlert(null)}
+      />
     </Screen>
   );
 }

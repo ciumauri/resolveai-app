@@ -1,107 +1,240 @@
 import { useEffect, useState } from "react";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { createQuote, getServiceRequest, previewFee, type ServiceRequest } from "@/lib/api";
-import { Card, Field, Loader, PrimaryButton, Screen, Subtitle, Title } from "@/components/ui";
-import { colors } from "@/lib/theme";
+import {
+  createQuote,
+  getServiceRequest,
+  listQuotes,
+  updateQuote,
+  type ServiceQuote,
+  type ServiceRequest,
+} from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { isQuoteBlockedByVerification } from "@/lib/onboarding";
+import { PhotoGallery } from "@/components/photos";
+import {
+  AlertPopup,
+  BackHeader,
+  Card,
+  Chip,
+  Field,
+  Label,
+  Loader,
+  MoneyField,
+  PrimaryButton,
+  Screen,
+  StatusLabel,
+  Subtitle,
+  Title,
+} from "@/components/ui";
+import { formatBrlInput, parseBrlInput } from "@/lib/money";
+import { colors, fonts, urgencyLabel } from "@/lib/theme";
 
-/** B4 — Orçar com split ao vivo */
+/** B4 — Enviar / editar orçamento pendente */
 export default function OrcarScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { user } = useAuth();
   const [req, setReq] = useState<ServiceRequest | null>(null);
+  const [existingQuote, setExistingQuote] = useState<ServiceQuote | null>(null);
+  const [lockedAccepted, setLockedAccepted] = useState(false);
+  const [ready, setReady] = useState(false);
   const [amount, setAmount] = useState("");
   const [message, setMessage] = useState("");
-  const [split, setSplit] = useState<{
-    platform_fee: string;
-    referral_fee: string;
-    provider_net: string;
-  } | null>(null);
+  const blocked = isQuoteBlockedByVerification(user?.verification_status, user?.role);
   const [busy, setBusy] = useState(false);
+  const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
+
+  const editing = !!existingQuote && existingQuote.status === "PENDING";
+  const formLocked = blocked || lockedAccepted;
 
   useEffect(() => {
-    getServiceRequest(id)
-      .then(setReq)
-      .catch((e) => Alert.alert("Erro", e.message));
+    let cancelled = false;
+    Promise.all([getServiceRequest(id), listQuotes(id)])
+      .then(([request, quotes]) => {
+        if (cancelled) return;
+        setReq(request);
+        const mine = quotes[0] ?? null;
+        if (mine?.status === "PENDING") {
+          setExistingQuote(mine);
+          setAmount(formatBrlInput(Number(mine.amount)));
+          setMessage(mine.message || "");
+          setLockedAccepted(false);
+        } else if (mine?.status === "ACCEPTED") {
+          setExistingQuote(mine);
+          setAmount(formatBrlInput(Number(mine.amount)));
+          setMessage(mine.message || "");
+          setLockedAccepted(true);
+        } else {
+          setExistingQuote(null);
+          setLockedAccepted(false);
+        }
+      })
+      .catch((e) => {
+        if (!cancelled) setAlert({ title: "Erro", message: e.message });
+      })
+      .finally(() => {
+        if (!cancelled) setReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
-  useEffect(() => {
-    const n = Number(amount);
-    if (!n || n <= 0) {
-      setSplit(null);
+  const onSubmit = async () => {
+    if (lockedAccepted) {
+      setAlert({
+        title: "Orçamento aceito",
+        message: "O cliente já aprovou este orçamento. Não é possível alterar.",
+      });
       return;
     }
-    const t = setTimeout(() => {
-      previewFee(n)
-        .then((f) =>
-          setSplit({
-            platform_fee: String(f.platform_fee),
-            referral_fee: String(f.referral_fee),
-            provider_net: String(f.provider_net),
-          })
-        )
-        .catch(() => setSplit(null));
-    }, 250);
-    return () => clearTimeout(t);
-  }, [amount]);
-
-  const onSubmit = async () => {
+    if (blocked) {
+      setAlert({
+        title: "Cadastro em análise",
+        message: "Você ainda não pode orçar até a verificação. Veja o status do cadastro.",
+      });
+      return;
+    }
+    const n = parseBrlInput(amount);
+    if (!Number.isFinite(n) || n <= 0) {
+      setAlert({ title: "Valor inválido", message: "Informe o valor do orçamento." });
+      return;
+    }
     setBusy(true);
     try {
-      await createQuote(id, { amount: Number(amount), message: message || undefined });
-      Alert.alert("Enviado", "Orçamento enviado ao contratante");
-      router.back();
+      const body = { amount: n, message: message.trim() || undefined };
+      if (editing && existingQuote) {
+        await updateQuote(id, existingQuote.id, body);
+        setAlert({ title: "Atualizado", message: "Orçamento atualizado e enviado ao contratante." });
+      } else {
+        const created = await createQuote(id, body);
+        setExistingQuote(created);
+        setAlert({ title: "Enviado", message: "Orçamento enviado ao contratante." });
+      }
     } catch (e) {
-      Alert.alert("Erro", e instanceof Error ? e.message : "Falha");
+      setAlert({
+        title: "Erro",
+        message: e instanceof Error ? e.message : "Falha ao salvar orçamento.",
+      });
     } finally {
       setBusy(false);
     }
   };
 
-  if (!req) return <Loader />;
+  if (!ready || !req) return <Loader />;
+
+  const gross = parseBrlInput(amount);
+  const grossSafe = Number.isFinite(gross) && gross > 0 ? gross : 0;
 
   return (
-    <Screen>
-      <ScrollView>
-        <Title>Orçar</Title>
-        <Subtitle>
-          {req.title || req.category_name} · {req.city_name}
-        </Subtitle>
-        <Card>
-          <Text style={{ color: colors.ink }}>{req.description}</Text>
-          <Text style={{ color: colors.muted, marginTop: 8 }}>{req.address_text}</Text>
-        </Card>
-        <Field
-          placeholder="Valor (R$)"
-          keyboardType="decimal-pad"
-          value={amount}
-          onChangeText={setAmount}
-        />
-        <Field
-          placeholder="Mensagem (opcional)"
-          value={message}
-          onChangeText={setMessage}
-          multiline
-        />
-        {split && (
-          <Card>
-            <Text style={{ fontWeight: "700", color: colors.forest }}>
-              Você recebe R$ {Number(split.provider_net).toFixed(2)}
-            </Text>
-            <Text style={{ color: colors.muted, marginTop: 6, fontSize: 13 }}>
-              Plataforma R$ {Number(split.platform_fee).toFixed(2)} · Indicação R${" "}
-              {Number(split.referral_fee).toFixed(2)}
-            </Text>
-          </Card>
-        )}
-        <View>
-          <PrimaryButton label={busy ? "…" : "Enviar orçamento"} onPress={onSubmit} disabled={busy} />
+    <Screen scroll>
+      <BackHeader title={`Demanda #${id.replace(/-/g, "").slice(0, 4).toUpperCase()}`} />
+      <Title>{req.title || req.category_name}</Title>
+      <Subtitle>{req.city_name}</Subtitle>
+
+      {blocked ? (
+        <Card style={{ borderColor: colors.brand, borderWidth: 1.5, backgroundColor: "#FCF3D9" }}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: colors.error }}>
+            Acesso limitado
+          </Text>
+          <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 8, lineHeight: 20 }}>
+            Seu cadastro ainda está em análise. Você pode ver demandas, mas não enviar orçamento.
+          </Text>
           <PrimaryButton
-            label="Chat (em breve)"
+            label="Ver status do cadastro"
             variant="outline"
-            onPress={() => Alert.alert("Em breve", "Chat em tempo real virá depois.")}
+            onPress={() => router.push("/onboarding/analise")}
           />
-        </View>
-      </ScrollView>
+        </Card>
+      ) : null}
+
+      {editing ? (
+        <Card style={{ borderColor: colors.forest, borderWidth: 1.5, backgroundColor: colors.forestBg }}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: colors.forest }}>
+            Editando orçamento
+          </Text>
+          <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 8, lineHeight: 20 }}>
+            Você já enviou um orçamento pendente. Pode alterar valor e mensagem até o cliente aprovar —
+            não é possível enviar outro.
+          </Text>
+        </Card>
+      ) : null}
+
+      {lockedAccepted ? (
+        <Card style={{ borderColor: colors.ink, borderWidth: 1.5 }}>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: colors.ink }}>
+            Aceito pelo cliente
+          </Text>
+          <Text style={{ fontFamily: fonts.body, color: colors.mutedDark, marginTop: 8, lineHeight: 20 }}>
+            Este orçamento já foi aprovado. Acompanhe o pedido em Andamento; o chat libera após o
+            pagamento.
+          </Text>
+        </Card>
+      ) : null}
+
+      <Card>
+        <StatusLabel label={urgencyLabel(req.urgency)} tone="hot" />
+        <Text style={{ fontFamily: fonts.body, color: colors.ink, marginTop: 10 }}>
+          {req.description}
+        </Text>
+        <Text style={{ fontFamily: fonts.body, color: colors.muted, marginTop: 8 }}>
+          {req.address_text}
+          {req.neighborhood ? ` · ${req.neighborhood}` : ""}
+        </Text>
+        <PhotoGallery
+          urls={(req.photos || []).filter((p) => p.kind === "REQUEST").map((p) => p.url)}
+        />
+      </Card>
+
+      <Label>Valor ao cliente</Label>
+      <MoneyField
+        value={amount}
+        onChangeValue={(masked) => setAmount(masked)}
+        editable={!formLocked}
+      />
+      <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+        {[150, 180, 240, 320].map((v) => (
+          <Chip
+            key={v}
+            label={formatBrlInput(v)}
+            active={parseBrlInput(amount) === v}
+            onPress={() => {
+              if (!formLocked) setAmount(formatBrlInput(v));
+            }}
+          />
+        ))}
+      </View>
+
+      <Label>Mensagem (opcional)</Label>
+      <Field
+        placeholder="Posso ir hoje à tarde…"
+        value={message}
+        onChangeText={setMessage}
+        multiline
+        numberOfLines={5}
+        scrollEnabled={false}
+        style={{ minHeight: 120 }}
+        editable={!formLocked}
+      />
+
+      <PrimaryButton
+        label={busy ? "…" : blocked ? "Orçamento bloqueado" : lockedAccepted ? "Orçamento já aceito" : editing ? "Salvar alterações" : "Enviar orçamento"}
+        onPress={onSubmit}
+        disabled={busy || !grossSafe || formLocked}
+      />
+
+      <AlertPopup
+        visible={!!alert}
+        title={alert?.title ?? ""}
+        message={alert?.message ?? ""}
+        onClose={() => {
+          const goHome = alert?.title === "Enviado" || alert?.title === "Atualizado";
+          const toOnboarding = alert?.title === "Cadastro em análise";
+          setAlert(null);
+          if (goHome) router.replace("/(prestador)");
+          if (toOnboarding) router.push("/onboarding/analise");
+        }}
+      />
     </Screen>
   );
 }

@@ -9,17 +9,34 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.resolveai.mobile"
+      "bundleIdentifier": "app.resolveai.mobile",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Usamos sua localização para definir a área de atendimento no mapa."
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#F2EEE7",
+        "backgroundColor": "#F5F8F1",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "package": "app.resolveai.mobile",
-      "predictiveBackGestureEnabled": false
+      "googleServicesFile": "./google-services.json",
+      "usesCleartextTraffic": true,
+      "softwareKeyboardLayoutMode": "resize",
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -29,17 +46,56 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
+      "./plugins/withCleartextTraffic",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icon.png",
+          "color": "#F2B705",
+          "defaultChannel": "default"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "A Resolveaí precisa acessar suas fotos para anexar imagens ao serviço."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Permitir que a Resolveaí use sua localização para mostrar a área de atendimento."
+        }
+      ],
       [
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#F2EEE7"
+          "backgroundColor": "#F5F8F1"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "enableBundleCompression": true,
+            "useLegacyPackaging": false
+          }
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "6a665b2f-382d-490b-89a3-983d7a2c9b7f"
+      }
+    },
+    "owner": "ciumauri2709"
   }
 }

@@ -20,8 +20,9 @@ def _use_sqlite():
 
 
 class WithdrawalRequestStatus(str, enum.Enum):
-    PENDING = "PENDING"
-    PAID = "PAID"
+    PENDING = "PENDING"  # solicitado, aguardando análise
+    APPROVED = "APPROVED"  # aprovado, PIX ainda não enviado
+    PAID = "PAID"  # pago de fato
     REJECTED = "REJECTED"
 
 

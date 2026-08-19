@@ -5,16 +5,14 @@ from decimal import Decimal
 from typing import Literal, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class UserPayoutProfileUpdate(BaseModel):
     """Cadastro de chave PIX para receber repasses (prestador/gerente)."""
 
     payout_pix_key: Optional[str] = Field(None, max_length=255)
-    payout_pix_key_type: Optional[
-        Literal["email", "cpf", "cnpj", "phone", "random"]
-    ] = None
+    payout_pix_key_type: Optional[str] = Field(None, max_length=32)
     payout_account_holder: Optional[str] = Field(None, max_length=200)
 
     @field_validator("payout_pix_key", "payout_account_holder")
@@ -24,6 +22,29 @@ class UserPayoutProfileUpdate(BaseModel):
             return None
         s = v.strip()
         return s if s else None
+
+    @field_validator("payout_pix_key_type")
+    @classmethod
+    def normalize_pix_type(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        raw = v.strip().lower()
+        aliases = {
+            "email": "email",
+            "e-mail": "email",
+            "cpf": "cpf",
+            "cnpj": "cnpj",
+            "phone": "phone",
+            "celular": "phone",
+            "telefone": "phone",
+            "random": "random",
+            "aleatoria": "random",
+            "aleatória": "random",
+        }
+        mapped = aliases.get(raw)
+        if not mapped:
+            raise ValueError("Tipo de chave PIX inválido")
+        return mapped
 
 
 class WithdrawalCreate(BaseModel):
@@ -42,14 +63,13 @@ class WithdrawalCreate(BaseModel):
 
 
 class WithdrawalRequestResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     amount_brl: Decimal
     status: str
     pix_key_snapshot: str
     created_at: datetime
-
-    class Config:
-        from_attributes = True
 
 
 class AdminWithdrawalRequestItem(BaseModel):

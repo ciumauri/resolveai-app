@@ -20,7 +20,8 @@ const storageCdnHost = process.env.NEXT_PUBLIC_STORAGE_CDN_HOST?.trim()
 
 const nextConfig = {
   reactStrictMode: true,
-  output: 'standalone',
+  // Docker/self-host uses standalone; Vercel runs the standard Next.js build.
+  ...(process.env.VERCEL ? {} : { output: 'standalone' }),
   images: {
     minimumCacheTTL: 86400,
     remotePatterns: [
@@ -107,6 +108,18 @@ const nextConfig = {
         destination: '/suporte',
         permanent: true,
       },
+    ];
+  },
+  // Origin real do backend (droplet). Nunca reescrever para api-resolveai.* —
+  // esse host hoje cai na Vercel e geraria loop/404.
+  async rewrites() {
+    const origin = (
+      process.env.API_ORIGIN_URL ||
+      'http://64.23.143.175'
+    ).replace(/\/$/, '');
+    return [
+      { source: '/health', destination: `${origin}/health` },
+      { source: '/api/:path*', destination: `${origin}/api/:path*` },
     ];
   },
 };

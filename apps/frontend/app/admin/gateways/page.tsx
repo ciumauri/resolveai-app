@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react"
 import { PanelSurface, PanelTopBar, StatusPill } from "@/components/panel-shell"
 import {
+  adminGetLedgerSettings,
   adminGetMercadoPago,
   adminGetPaymentRouting,
   adminGetStripe,
   adminListWebhooks,
+  adminPutLedgerSettings,
   adminPutMercadoPago,
   adminPutPaymentRouting,
   adminPutStripe,
@@ -25,6 +27,10 @@ export default function AdminGatewaysPage() {
   const [mpToken, setMpToken] = useState("")
   const [pixProvider, setPixProvider] = useState("mercado_pago")
   const [cardProvider, setCardProvider] = useState("stripe")
+  const [platformFee, setPlatformFee] = useState("10")
+  const [managerFee, setManagerFee] = useState("5")
+  const [referrerFee, setReferrerFee] = useState("5")
+  const [providerNet, setProviderNet] = useState("80")
   const [meta, setMeta] = useState({ stripeSecret: false, mpToken: false })
   const [webhooks, setWebhooks] = useState<
     Awaited<ReturnType<typeof adminListWebhooks>>["items"]
@@ -36,9 +42,10 @@ export default function AdminGatewaysPage() {
       adminGetStripe(),
       adminGetMercadoPago(),
       adminGetPaymentRouting(),
+      adminGetLedgerSettings(),
       adminListWebhooks({ limit: 40 }).catch(() => ({ items: [], total: 0 })),
     ])
-      .then(([s, m, r, wh]) => {
+      .then(([s, m, r, ledger, wh]) => {
         setStripeMode(s.stripe_mode || "test")
         setStripePub(
           (s.stripe_mode === "live"
@@ -62,6 +69,10 @@ export default function AdminGatewaysPage() {
         }))
         setPixProvider(r.pix_provider)
         setCardProvider(r.card_provider)
+        setPlatformFee(String(ledger.platform_fee_percent))
+        setManagerFee(String(ledger.manager_fee_percent ?? 5))
+        setReferrerFee(String(ledger.referrer_fee_percent ?? 5))
+        setProviderNet(String(ledger.provider_net_percent))
         setWebhooks(wh.items)
         setWebhookTotal(wh.total)
       })
@@ -71,8 +82,8 @@ export default function AdminGatewaysPage() {
   return (
     <>
       <PanelTopBar
-        title="Gateways"
-        subtitle="Credenciais e roteamento de PIX / cartão"
+        title="Pagamentos"
+        subtitle="Roteamento por método · constantes do ledger"
         actions={
           <>
             <StatusPill label={meta.mpToken ? "MP · online" : "MP · off"} tone={meta.mpToken ? "ok" : "off"} />
@@ -88,14 +99,14 @@ export default function AdminGatewaysPage() {
         <PanelSurface className="space-y-4 p-5">
           <h2 className="font-display text-lg font-extrabold">Roteamento</h2>
           <div className="grid gap-2 text-sm">
-            <div className="flex items-center justify-between rounded-lg border border-[#E0D9CD] bg-white px-3 py-2">
+            <div className="flex items-center justify-between rounded-lg border border-[#D0DCC8] bg-white px-3 py-2">
               <span>PIX → {pixProvider === "none" ? "nenhum" : pixProvider}</span>
               <StatusPill
                 label={pixProvider === "none" ? "Standby" : "Ativo"}
                 tone={pixProvider === "none" ? "off" : "ok"}
               />
             </div>
-            <div className="flex items-center justify-between rounded-lg border border-[#E0D9CD] bg-white px-3 py-2">
+            <div className="flex items-center justify-between rounded-lg border border-[#D0DCC8] bg-white px-3 py-2">
               <span>Cartão → {cardProvider === "none" ? "nenhum" : cardProvider}</span>
               <StatusPill
                 label={cardProvider === "none" ? "Standby" : "Ativo"}
@@ -106,7 +117,7 @@ export default function AdminGatewaysPage() {
           <div className="space-y-2">
             <Label>PIX</Label>
             <select
-              className="flex h-10 w-full rounded-md border border-[#D4CDC2] bg-white px-3 text-sm"
+              className="flex h-10 w-full rounded-md border border-[#C5D4BE] bg-white px-3 text-sm"
               value={pixProvider}
               onChange={(e) => setPixProvider(e.target.value)}
             >
@@ -118,7 +129,7 @@ export default function AdminGatewaysPage() {
           <div className="space-y-2">
             <Label>Cartão</Label>
             <select
-              className="flex h-10 w-full rounded-md border border-[#D4CDC2] bg-white px-3 text-sm"
+              className="flex h-10 w-full rounded-md border border-[#C5D4BE] bg-white px-3 text-sm"
               value={cardProvider}
               onChange={(e) => setCardProvider(e.target.value)}
             >
@@ -145,11 +156,122 @@ export default function AdminGatewaysPage() {
           </Button>
         </PanelSurface>
 
+        <PanelSurface className="space-y-4 bg-ink p-5 text-cream">
+          <div>
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand">
+              Constantes do ledger
+            </p>
+            <p className="text-xs text-cream/55">
+              Alterar afeta só pedidos futuros. Cada pedido congela os valores no aceite.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label className="text-cream/70">Taxa da plataforma (%)</Label>
+              <Input
+                type="number"
+                min={0}
+                max={100}
+                step="0.01"
+                value={platformFee}
+                onChange={(e) => {
+                  setPlatformFee(e.target.value)
+                  const p = Number(e.target.value) || 0
+                  const m = Number(managerFee) || 0
+                  const r = Number(referrerFee) || 0
+                  setProviderNet(String(Math.max(0, +(100 - p - m - r).toFixed(2))))
+                }}
+                className="border-white/15 bg-white/10 text-cream placeholder:text-cream/40 focus-visible:ring-brand/40"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-cream/70">Comissão do gerente (%)</Label>
+              <Input
+                type="number"
+                min={0}
+                max={100}
+                step="0.01"
+                value={managerFee}
+                onChange={(e) => {
+                  setManagerFee(e.target.value)
+                  const m = Number(e.target.value) || 0
+                  const p = Number(platformFee) || 0
+                  const r = Number(referrerFee) || 0
+                  setProviderNet(String(Math.max(0, +(100 - p - m - r).toFixed(2))))
+                }}
+                className="border-white/15 bg-white/10 text-cream placeholder:text-cream/40 focus-visible:ring-brand/40"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-cream/70">Taxa do prestador indicador (%)</Label>
+              <Input
+                type="number"
+                min={0}
+                max={100}
+                step="0.01"
+                value={referrerFee}
+                onChange={(e) => {
+                  setReferrerFee(e.target.value)
+                  const r = Number(e.target.value) || 0
+                  const p = Number(platformFee) || 0
+                  const m = Number(managerFee) || 0
+                  setProviderNet(String(Math.max(0, +(100 - p - m - r).toFixed(2))))
+                }}
+                className="border-white/15 bg-white/10 text-cream placeholder:text-cream/40 focus-visible:ring-brand/40"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-cream/70">Líquido do prestador (%)</Label>
+              <Input
+                type="number"
+                min={0}
+                max={100}
+                step="0.01"
+                value={providerNet}
+                onChange={(e) => {
+                  setProviderNet(e.target.value)
+                  const n = Number(e.target.value) || 0
+                  const p = Number(platformFee) || 0
+                  const r = Number(referrerFee) || 0
+                  setManagerFee(String(Math.max(0, +(100 - p - r - n).toFixed(2))))
+                }}
+                className="border-white/15 bg-white/10 text-cream placeholder:text-cream/40 focus-visible:ring-brand/40"
+              />
+            </div>
+          </div>
+          <p className="text-xs text-cream/55">
+            Soma = 100%. Se o gerente indicou direto, ele recebe gerente + indicador. Se um
+            prestador indicou, divide nesses dois percentuais.
+          </p>
+          <Button
+            className="bg-brand text-ink hover:bg-brand-hover"
+            onClick={async () => {
+              try {
+                const saved = await adminPutLedgerSettings({
+                  platform_fee_percent: Number(platformFee),
+                  manager_fee_percent: Number(managerFee),
+                  referrer_fee_percent: Number(referrerFee),
+                  provider_net_percent: Number(providerNet),
+                })
+                setPlatformFee(String(saved.platform_fee_percent))
+                setManagerFee(String(saved.manager_fee_percent))
+                setReferrerFee(String(saved.referrer_fee_percent))
+                setProviderNet(String(saved.provider_net_percent))
+                toast.success("Ledger salvo")
+              } catch (e) {
+                toast.error("Erro", { description: e instanceof Error ? e.message : "Falha" })
+              }
+            }}
+          >
+            Salvar constantes
+          </Button>
+        </PanelSurface>
+
         <PanelSurface className="space-y-3 p-5 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-lg font-extrabold">Webhooks</h2>
-              <p className="text-xs text-[#8A827A]">
+              <p className="text-xs text-[#7A8C7C]">
                 Últimos eventos em <code className="text-[11px]">/api/webhooks/*</code>
                 {webhookTotal > 0 ? ` · ${webhookTotal} no total` : ""}
               </p>
@@ -157,7 +279,7 @@ export default function AdminGatewaysPage() {
             <Button
               variant="outline"
               size="sm"
-              className="border-[#D4CDC2] bg-white"
+              className="border-[#C5D4BE] bg-white"
               onClick={() =>
                 adminListWebhooks({ limit: 40 })
                   .then((r) => {
@@ -171,14 +293,14 @@ export default function AdminGatewaysPage() {
             </Button>
           </div>
           <ul className="mb-3 space-y-2 text-sm">
-            <li className="flex items-center justify-between rounded-lg border border-dashed border-[#D4CDC2] px-3 py-2">
+            <li className="flex items-center justify-between rounded-lg border border-dashed border-[#C5D4BE] px-3 py-2">
               <span>Mercado Pago</span>
               <StatusPill
                 label={meta.mpToken ? "Credenciais ok" : "Sem token"}
                 tone={meta.mpToken ? "ok" : "warn"}
               />
             </li>
-            <li className="flex items-center justify-between rounded-lg border border-dashed border-[#D4CDC2] px-3 py-2">
+            <li className="flex items-center justify-between rounded-lg border border-dashed border-[#C5D4BE] px-3 py-2">
               <span>Stripe</span>
               <StatusPill
                 label={meta.stripeSecret ? "Credenciais ok" : "Sem secret"}
@@ -187,13 +309,13 @@ export default function AdminGatewaysPage() {
             </li>
           </ul>
           {webhooks.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-[#D4CDC2] px-3 py-6 text-center text-sm text-[#8A827A]">
+            <p className="rounded-lg border border-dashed border-[#C5D4BE] px-3 py-6 text-center text-sm text-[#7A8C7C]">
               Nenhum webhook registrado ainda. Quando o PSP notificar, os eventos aparecem aqui.
             </p>
           ) : (
-            <div className="max-h-72 overflow-auto rounded-lg border border-[#E0D9CD]">
+            <div className="max-h-72 overflow-auto rounded-lg border border-[#D0DCC8]">
               <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 bg-[#F7F3EC] text-[10px] font-bold uppercase tracking-wide text-[#8A827A]">
+                <thead className="sticky top-0 bg-[#EFF4EA] text-[10px] font-bold uppercase tracking-wide text-[#7A8C7C]">
                   <tr>
                     <th className="px-3 py-2">Quando</th>
                     <th className="px-3 py-2">PSP</th>
@@ -203,8 +325,8 @@ export default function AdminGatewaysPage() {
                 </thead>
                 <tbody>
                   {webhooks.map((w) => (
-                    <tr key={w.id} className="border-t border-[#E0D9CD] bg-white">
-                      <td className="whitespace-nowrap px-3 py-2 text-[#8A827A]">
+                    <tr key={w.id} className="border-t border-[#D0DCC8] bg-white">
+                      <td className="whitespace-nowrap px-3 py-2 text-[#7A8C7C]">
                         {w.created_at
                           ? new Date(w.created_at).toLocaleString("pt-BR")
                           : "—"}
@@ -222,7 +344,7 @@ export default function AdminGatewaysPage() {
                           }
                         />
                       </td>
-                      <td className="max-w-[280px] truncate px-3 py-2 text-[#8A827A]" title={w.detail || ""}>
+                      <td className="max-w-[280px] truncate px-3 py-2 text-[#7A8C7C]" title={w.detail || ""}>
                         {w.topic ? `${w.topic} · ` : ""}
                         {w.detail || w.external_id || "—"}
                       </td>
@@ -234,7 +356,7 @@ export default function AdminGatewaysPage() {
           )}
         </PanelSurface>
 
-        <PanelSurface className="space-y-4 p-5">
+        <PanelSurface className="flex h-full flex-col space-y-4 p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-lg font-extrabold">Stripe</h2>
             <StatusPill
@@ -242,38 +364,40 @@ export default function AdminGatewaysPage() {
               tone={meta.stripeSecret ? "ok" : "off"}
             />
           </div>
-          <div className="space-y-2">
-            <Label>Modo</Label>
-            <select
-              className="flex h-10 w-full rounded-md border border-[#D4CDC2] bg-white px-3 text-sm"
-              value={stripeMode}
-              onChange={(e) => setStripeMode(e.target.value)}
-            >
-              <option value="test">test</option>
-              <option value="live">live</option>
-            </select>
-          </div>
-          <div className="space-y-2">
-            <Label>Publishable key</Label>
-            <Input
-              value={stripePub}
-              onChange={(e) => setStripePub(e.target.value)}
-              className="border-[#D4CDC2] bg-white"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label>Secret (deixe vazio para manter)</Label>
-            <Input
-              type="password"
-              value={stripeSecret}
-              onChange={(e) => setStripeSecret(e.target.value)}
-              placeholder="sk_…"
-              className="border-[#D4CDC2] bg-white"
-            />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label>Modo</Label>
+              <select
+                className="flex h-10 w-full rounded-md border border-[#C5D4BE] bg-white px-3 text-sm"
+                value={stripeMode}
+                onChange={(e) => setStripeMode(e.target.value)}
+              >
+                <option value="test">test</option>
+                <option value="live">live</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label>Publishable key</Label>
+              <Input
+                value={stripePub}
+                onChange={(e) => setStripePub(e.target.value)}
+                className="border-[#C5D4BE] bg-white"
+              />
+            </div>
+            <div className="space-y-2 sm:col-span-2">
+              <Label>Secret (deixe vazio para manter)</Label>
+              <Input
+                type="password"
+                value={stripeSecret}
+                onChange={(e) => setStripeSecret(e.target.value)}
+                placeholder="sk_…"
+                className="border-[#C5D4BE] bg-white"
+              />
+            </div>
           </div>
           <Button
             variant="outline"
-            className="border-ink bg-white"
+            className="mt-auto border-ink bg-white"
             onClick={async () => {
               try {
                 const body: Record<string, unknown> = { stripe_mode: stripeMode }
@@ -296,7 +420,7 @@ export default function AdminGatewaysPage() {
           </Button>
         </PanelSurface>
 
-        <PanelSurface className="space-y-4 p-5 lg:col-span-2">
+        <PanelSurface className="flex h-full flex-col space-y-4 p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-lg font-extrabold">Mercado Pago</h2>
             <StatusPill
@@ -304,11 +428,11 @@ export default function AdminGatewaysPage() {
               tone={meta.mpToken ? "ok" : "off"}
             />
           </div>
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>Modo</Label>
               <select
-                className="flex h-10 w-full rounded-md border border-[#D4CDC2] bg-white px-3 text-sm"
+                className="flex h-10 w-full rounded-md border border-[#C5D4BE] bg-white px-3 text-sm"
                 value={mpMode}
                 onChange={(e) => setMpMode(e.target.value)}
               >
@@ -316,28 +440,28 @@ export default function AdminGatewaysPage() {
                 <option value="production">production</option>
               </select>
             </div>
-            <div className="space-y-2 md:col-span-2">
+            <div className="space-y-2">
               <Label>Public key</Label>
               <Input
                 value={mpPub}
                 onChange={(e) => setMpPub(e.target.value)}
-                className="border-[#D4CDC2] bg-white"
+                className="border-[#C5D4BE] bg-white"
               />
             </div>
-            <div className="space-y-2 md:col-span-3">
+            <div className="space-y-2 sm:col-span-2">
               <Label>Access token (deixe vazio para manter)</Label>
               <Input
                 type="password"
                 value={mpToken}
                 onChange={(e) => setMpToken(e.target.value)}
                 placeholder="APP_USR-…"
-                className="border-[#D4CDC2] bg-white"
+                className="border-[#C5D4BE] bg-white"
               />
             </div>
           </div>
           <Button
             variant="outline"
-            className="border-ink bg-white"
+            className="mt-auto border-ink bg-white"
             onClick={async () => {
               try {
                 const body: Record<string, unknown> = { mp_mode: mpMode }

@@ -1,4 +1,4 @@
-"""Categorias de serviço (hidráulica, elétrica, etc.)."""
+"""Categorias de serviço (hidráulica, elétrica, limpeza/diarista, etc.)."""
 
 from __future__ import annotations
 

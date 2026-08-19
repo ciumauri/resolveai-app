@@ -16,7 +16,7 @@ from app.services.stripe_settings_service import StripeSettingsService
 from app.services.mercado_pago_settings_service import MercadoPagoSettingsService
 from app.services.payment_routing_service import PaymentRoutingService
 from app.services import catalog_service
-from app.schemas.user import AdminCreateGerente, AdminUserResponse, AdminUserUpdate
+from app.schemas.user import AdminCreateGerente, AdminResetPassword, AdminUserResponse, AdminUserUpdate
 from app.schemas.admin_stripe import AdminStripeSettingsResponse, AdminStripeSettingsUpdate
 from app.schemas.admin_mercado_pago import (
     AdminMercadoPagoSettingsResponse,
@@ -24,6 +24,11 @@ from app.schemas.admin_mercado_pago import (
 )
 from app.schemas.payment_routing import AdminPaymentRoutingResponse, AdminPaymentRoutingUpdate
 from app.schemas.services import AdminCategoryOut, AdminCityOut, CityOut, ServiceCategoryOut
+from app.services.ledger_settings_service import (
+    LedgerSettingsResponse,
+    LedgerSettingsService,
+    LedgerSettingsUpdate,
+)
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -113,6 +118,27 @@ def regenerate_referral_code(
     return service.to_admin_response(user)
 
 
+@router.post(
+    "/users/{user_id}/reset-password",
+    response_model=dict,
+    summary="Redefinir senha de um usuário",
+)
+def reset_user_password(
+    user_id: UUID,
+    data: AdminResetPassword = AdminResetPassword(),
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    service = AdminService(db)
+    user = service.reset_user_password(user_id, data.new_password, current_user.id)
+    return {
+        "message": "Senha redefinida. Usuário deve trocar no próximo acesso.",
+        "email": user.email,
+        "temporary_password": data.new_password,
+        "must_change_password": True,
+    }
+
+
 @router.delete("/users/{user_id}", status_code=204, summary="Excluir usuário")
 def delete_user(
     user_id: UUID,
@@ -183,6 +209,23 @@ def update_payment_routing(
     return PaymentRoutingService(db).update(data)
 
 
+@router.get("/ledger-settings", response_model=LedgerSettingsResponse)
+def get_ledger_settings(
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    return LedgerSettingsService(db).get_response()
+
+
+@router.put("/ledger-settings", response_model=LedgerSettingsResponse)
+def update_ledger_settings(
+    data: LedgerSettingsUpdate,
+    current_user: User = Depends(require_role(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    return LedgerSettingsService(db).update(data)
+
+
 # --- Catálogo (cidades / categorias) ---
 
 
@@ -195,6 +238,8 @@ class CityCreateBody(BaseModel):
 class CityPatchBody(BaseModel):
     name: str | None = Field(None, min_length=2, max_length=120)
     active: bool | None = None
+    manager_user_id: UUID | None = None
+    clear_manager: bool = False
 
 
 class CategoryCreateBody(BaseModel):
@@ -239,7 +284,14 @@ def admin_patch_city(
     current_user: User = Depends(require_role(["ADMIN"])),
     db: Session = Depends(get_db),
 ):
-    return catalog_service.patch_city(db, city_id, name=data.name, active=data.active)
+    return catalog_service.patch_city(
+        db,
+        city_id,
+        name=data.name,
+        active=data.active,
+        manager_user_id=data.manager_user_id,
+        clear_manager=data.clear_manager,
+    )
 
 
 @router.get("/categories", response_model=list[AdminCategoryOut])

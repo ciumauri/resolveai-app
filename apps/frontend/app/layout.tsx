@@ -8,8 +8,9 @@ import "./fonts.css"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Resolveaí — Painel",
-  description: "Painel do gerente e admin Resolveaí.",
+  title: "Resolveaí — Marketplace de serviços em Foz do Iguaçu",
+  description:
+    "Peça, receba orçamentos e pague no app. Prestadores verificados em Foz do Iguaçu. Entre na lista de espera.",
   icons: {
     icon: [
       { url: "/favicon.ico" },

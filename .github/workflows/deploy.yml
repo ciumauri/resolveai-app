@@ -1,0 +1,128 @@
+name: Deploy Resolveaí
+
+on:
+  push:
+    branches:
+      - test
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          # Suporte a nomes alternativos caso o repositório tenha sido configurado com outro padrão.
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY || secrets.DEPLOY_SSH_KEY || secrets.SSH_KEY }}
+
+      - name: Validar secrets SSH
+        run: |
+          KEY="${{ secrets.SSH_PRIVATE_KEY || secrets.DEPLOY_SSH_KEY || secrets.SSH_KEY }}"
+          HOST="${{ secrets.SERVER_HOST || secrets.DROPLET_HOST || secrets.HOST }}"
+          USER="${{ secrets.SERVER_USER || secrets.DROPLET_USER || 'root' }}"
+          if [ -z "$KEY" ]; then
+            echo "Erro: nenhuma secret SSH encontrada. Defina SSH_PRIVATE_KEY (ou DEPLOY_SSH_KEY / SSH_KEY) em Settings → Secrets."
+            exit 1
+          fi
+          if [ -z "$HOST" ]; then
+            echo "Erro: nenhuma secret de host encontrada. Defina SERVER_HOST (ou DROPLET_HOST / HOST) em Settings → Secrets."
+            exit 1
+          fi
+
+      - name: Adicionar servidor ao known_hosts
+        run: |
+          HOST="${{ secrets.SERVER_HOST || secrets.DROPLET_HOST || secrets.HOST }}"
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+
+      - name: Enviar arquivos para o servidor
+        run: |
+          set -e
+          USER="${{ secrets.SERVER_USER || secrets.DROPLET_USER || 'root' }}"
+          HOST="${{ secrets.SERVER_HOST || secrets.DROPLET_HOST || secrets.HOST }}"
+          REMOTE="${USER}@${HOST}"
+          DEST="/opt/repositories/resolveai-app"
+
+          ssh "$REMOTE" "mkdir -p $DEST/apps/backend $DEST/apps/frontend $DEST/nginx/conf.d"
+
+          echo "Enviando compose e lockfiles..."
+          scp docker-compose.resolveai.yml \
+            package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json \
+            "$REMOTE:$DEST/"
+
+          echo "Enviando backend..."
+          rsync -az --delete \
+            --exclude '__pycache__' \
+            --exclude '.venv' \
+            --exclude '*.pyc' \
+            --exclude '.pytest_cache' \
+            --exclude 'htmlcov' \
+            apps/backend/ "$REMOTE:$DEST/apps/backend/"
+
+          echo "Enviando frontend..."
+          rsync -az --delete \
+            --exclude 'node_modules' \
+            --exclude '.next' \
+            --exclude 'coverage' \
+            apps/frontend/ "$REMOTE:$DEST/apps/frontend/"
+
+          echo "Enviando nginx..."
+          rsync -az nginx/ "$REMOTE:$DEST/nginx/"
+
+          echo "Arquivos enviados"
+
+      - name: Deploy no servidor
+        run: |
+          USER="${{ secrets.SERVER_USER || secrets.DROPLET_USER || 'root' }}"
+          HOST="${{ secrets.SERVER_HOST || secrets.DROPLET_HOST || secrets.HOST }}"
+          ssh "${USER}@${HOST}" 'set -e
+            cd /opt/repositories/resolveai-app
+
+            if command -v docker-compose >/dev/null 2>&1; then
+              DCOMPOSE="docker-compose"
+            else
+              DCOMPOSE="docker compose"
+            fi
+            echo "Usando: $DCOMPOSE"
+
+            if [ ! -f "docker-compose.resolveai.yml" ]; then
+              echo "Erro: docker-compose.resolveai.yml não encontrado"
+              exit 1
+            fi
+
+            if [ ! -f ".env" ]; then
+              echo "Erro: .env ausente em /opt/repositories/resolveai-app"
+              echo "Crie o .env no servidor antes do primeiro deploy (ver docs/CI_CD_SETUP.md)"
+              exit 1
+            fi
+
+            echo "Build e up..."
+            $DCOMPOSE -f docker-compose.resolveai.yml up -d --build
+
+            echo "Limpando imagens antigas..."
+            docker image prune -f
+
+            echo "Aguardando containers..."
+            sleep 20
+
+            echo "Status:"
+            $DCOMPOSE -f docker-compose.resolveai.yml ps
+
+            echo "Deploy concluído"'
+
+      - name: Health Check
+        run: |
+          sleep 15
+          HOST="${{ secrets.SERVER_HOST || secrets.DROPLET_HOST || secrets.HOST }}"
+          if curl -fsS -H "Host: api-resolveai.registraae.com" "http://${HOST}/health"; then
+            echo ""
+            echo "Health check OK"
+          else
+            echo "Health check falhou — containers podem ainda estar subindo"
+            exit 1
+          fi
