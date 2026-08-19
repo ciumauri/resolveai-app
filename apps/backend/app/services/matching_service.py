@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.prestador_category import PrestadorCategory
@@ -11,8 +11,14 @@ from app.models.service_request_notification import ServiceRequestNotification
 from app.models.user import User, UserRole
 
 
-def eligible_prestadores(db: Session, *, city_id, category_id) -> list[User]:
-    """Quem pode prestar (PRESTADOR/GERENTE) ativos na cidade; filtra por categorias se houver."""
+def eligible_prestadores(db: Session, *, city_id, category_id, lat=None, lng=None) -> list[User]:
+    """RN: só PRESTADOR/GERENTE ativos na cidade **com a categoria do pedido**.
+
+    Quem não configurou categorias (ou tem outras) não recebe push nem entra no matching.
+    Com geo no pedido e raio no perfil, exige estar dentro da área.
+    """
+    from app.services.prestador_profile_service import within_service_radius
+
     base = select(User).where(
         User.role.in_([UserRole.PRESTADOR, UserRole.GERENTE]),
         User.deleted_at.is_(None),
@@ -20,28 +26,43 @@ def eligible_prestadores(db: Session, *, city_id, category_id) -> list[User]:
         User.city_id == city_id,
     )
     with_cats = db.scalars(
-        select(PrestadorCategory.user_id).where(PrestadorCategory.category_id == category_id).distinct()
+        select(PrestadorCategory.user_id)
+        .where(PrestadorCategory.category_id == category_id)
+        .distinct()
     ).all()
-    any_cats = db.scalar(select(func.count()).select_from(PrestadorCategory)) or 0
+    if not with_cats:
+        return []
+    users = list(db.scalars(base.where(User.id.in_(with_cats))).all())
+    if lat is None or lng is None:
+        return users
+    return [u for u in users if within_service_radius(u, lat=lat, lng=lng)]
 
-    if any_cats and with_cats:
-        # Inclui quem tem a categoria OU quem ainda não configurou categorias (legado)
-        users_with_any = set(db.scalars(select(PrestadorCategory.user_id).distinct()).all())
-        q = base.where(
-            or_(
-                User.id.in_(with_cats),
-                User.id.notin_(users_with_any),
+
+def prestador_serves_category(db: Session, user_id, category_id) -> bool:
+    """True se o prestador tem a categoria cadastrada."""
+    if not user_id or not category_id:
+        return False
+    return (
+        db.scalar(
+            select(PrestadorCategory.id).where(
+                PrestadorCategory.user_id == user_id,
+                PrestadorCategory.category_id == category_id,
             )
         )
-    else:
-        q = base
-    return list(db.scalars(q).all())
+        is not None
+    )
 
 
 def notify_eligible(db: Session, req: ServiceRequest) -> int:
-    """Cria registros de notificação para elegíveis. Retorna contagem."""
-    prestadores = eligible_prestadores(db, city_id=req.city_id, category_id=req.category_id)
+    """Cria registros de notificação para elegíveis e dispara push. Retorna contagem."""
+    from app.models.service_category import ServiceCategory
+    from app.services import push_service
+
+    prestadores = eligible_prestadores(
+        db, city_id=req.city_id, category_id=req.category_id, lat=req.lat, lng=req.lng
+    )
     count = 0
+    push_user_ids: list = []
     for p in prestadores:
         existing = db.scalar(
             select(ServiceRequestNotification).where(
@@ -58,7 +79,24 @@ def notify_eligible(db: Session, req: ServiceRequest) -> int:
             )
         )
         count += 1
+        push_user_ids.append(p.id)
+
     db.flush()
+
+    if push_user_ids:
+        cat = db.get(ServiceCategory, req.category_id) if req.category_id else None
+        try:
+            push_service.notify_prestadores_nova_demanda(
+                db,
+                user_ids=push_user_ids,
+                request_id=str(req.id),
+                category_name=cat.name if cat else None,
+                neighborhood=req.neighborhood,
+            )
+        except Exception:
+            # Matching não deve falhar por push
+            pass
+
     return count
 
 

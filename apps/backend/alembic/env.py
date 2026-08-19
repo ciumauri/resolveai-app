@@ -22,6 +22,9 @@ from app.models import (  # noqa: F401 — register metadata
     PrestadorCategory,
     ServiceRequestNotification,
     WebhookEvent,
+    ServiceReview,
+    ServiceDispute,
+    ServiceMedia,
 )
 
 config = context.config

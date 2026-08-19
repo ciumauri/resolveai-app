@@ -1,19 +1,25 @@
-# Roadmap dos painéis (Admin / Gerente)
+# Roadmap dos painéis (Admin / Gerente) — ARQUIVADO
 
-Plano e checklist da **Fase 3b · Painéis v2**. Complementa o [estudo de produto](./ESTUDO_PRODUTO.md).
+> **Fase 3b concluída e arquivada.**  
+> Fonte de verdade: [`PRODUTO.md`](./PRODUTO.md) · Roadmap ativo: [`ROADMAP_PRODUTO_FINAL.md`](./ROADMAP_PRODUTO_FINAL.md) · Telas: [`TELAS_E_FLUXOS.md`](./TELAS_E_FLUXOS.md).  
+> **Aceite visual atual:** hi-fi **47** telas em [`MVP design completo e fluxos fechados/`](./MVP%20design%20completo%20e%20fluxos%20fechados/).  
+> O design de 24 telas (C1–C4 / D1–D5) em [`Design do projeto de matching híbrido/`](./Design%20do%20projeto%20de%20matching%20híbrido/) é **histórico (superseded)**.  
+> Gaps C5–C9 / D6–D9 e ledger 5/5 → fases **4a–4e** no roadmap do produto final.
 
-## Fontes
+Plano e checklist da **Fase 3b · Painéis v2** (histórico). Complementava o [estudo de produto](./ESTUDO_PRODUTO.md).
+
+## Fontes (à época da 3b)
 
 | Fonte | Papel |
 |-------|--------|
 | [`ESTUDO_PRODUTO.md`](./ESTUDO_PRODUTO.md) | Requisitos de produto (ex.: admin cria gerentes §8) |
-| [`Design …/Resolveai App.dc.html`](./Design%20do%20projeto%20de%20matching%20híbrido/Resolveai%20App.dc.html) | Aceitação visual C1–C4 / D1–D5 |
+| Design 24 telas (matching híbrido) | Aceitação visual C1–C4 / D1–D5 — **agora superseded** |
 
-Web = só **GERENTE** e **ADMIN**. CONTRATANTE → app mobile A. PRESTADOR e GERENTE (quando prestam) → app mobile B. **GERENTE** = elevação com painel `/gerente` (C1–C4); PRESTADOR também indica pelo mobile (sem painel web de rede no MVP). Ver capacidades em [ESTUDO_PRODUTO.md §6](./ESTUDO_PRODUTO.md).
+Web = só **GERENTE** e **ADMIN**. CONTRATANTE → app mobile A. PRESTADOR e GERENTE (quando prestam) → app mobile B.
 
 ---
 
-## Estado atual (Fase 3 MVP)
+## Estado ao fechar a 3b
 
 ### Admin (`/admin`)
 
@@ -21,7 +27,7 @@ Web = só **GERENTE** e **ADMIN**. CONTRATANTE → app mobile A. PRESTADOR e GER
 |------|------|--------|
 | `/admin` | D1 | KPIs, funil, ledger 10/10/80, pills gateway |
 | `/admin/pedidos` | — | Pedidos pagos + split |
-| `/admin/usuarios` | — | Lista, filtro, criar/promover gerente (também a partir de PRESTADOR), categorias, regenerar código, bloquear |
+| `/admin/usuarios` | — | Lista, filtro, criar/promover gerente, categorias, regenerar código, bloquear |
 | `/admin/saques` | D2 | Filtro status, ref, notas, aprovar/recusar |
 | `/admin/cidades` | D3 | Criar, toggle, stats + GMV do mês |
 | `/admin/categorias` | D4 | Cards, editar, #prestadores, toggle |
@@ -35,73 +41,50 @@ Web = só **GERENTE** e **ADMIN**. CONTRATANTE → app mobile A. PRESTADOR e GER
 | `/gerente/indicados` | C2 | Status, jobs, comissão |
 | `/gerente/comissoes` | C3 | Resumo + extrato |
 | `/gerente/convidar` | C4 | Código + WhatsApp + copiar link |
-| `/gerente/carteira` | — | Saldo, PIX, saque |
+| `/gerente/carteira` | C5 | Saldo, PIX, saque |
 
 Shell compartilhado: [`apps/frontend/components/panel-shell.tsx`](../apps/frontend/components/panel-shell.tsx).
 
 ---
 
-## Fase 3b — etapas e tasks
+## Fase 3b — etapas (todas feitas)
 
 ### 3b.1 — Produto explícito (§8)
 
 - [x] **Criar gerente** no admin (e-mail + senha ou promover usuário existente para `GERENTE`).
-  - Pronto: usuário `GERENTE` ativo e com `ReferralCode` gerado.
-- [x] **Regenerar código** de indicação (admin ou gerente, conforme regra escolhida na UI).
-  - Pronto: código antigo invalida; histórico de indicação não migra.
-- [x] Expor ação na UI `/admin/usuarios` (e API se faltar endpoint de promote/create).
+- [x] **Regenerar código** de indicação.
+- [x] Expor ação na UI `/admin/usuarios`.
 
 ### 3b.2 — Métricas honestas
 
-- [x] **Filtro temporal** em `finance_summary` / dashboard: labels “do mês” = mês calendário corrente (timezone BR).
-  - Pronto: GMV, funil e ledger do dashboard batem com o mês selecionado (default = mês atual).
-- [x] **GMV do mês** por cidade em `/admin/cidades` (mock D3), não lifetime.
-  - Pronto: coluna/card “GMV mês” usa o mesmo recorte temporal.
+- [x] **Filtro temporal** em `finance_summary` / dashboard.
+- [x] **GMV do mês** por cidade em `/admin/cidades`.
 
 ### 3b.3 — Gerente = mock C1–C3
 
-- [x] Migrar telas gerente de `resolve-card` para `PanelSurface` / tokens do shell admin.
-- [x] **C1:** série/gráfico de comissão no tempo; ativos vs indicados (conforme mock).
-  - Pronto: home `/gerente` alinhada visualmente a C1 com dados reais ou empty states claros.
-- [x] **C2:** colunas/status do mock (não só e-mail).
-  - Pronto: lista de indicados com campos do design ou N/A explícito se dado não existir.
-- [x] **C3:** resumo (bruto / % / creditado) + extrato com status por linha.
-- [x] Sidebar **“Copiar link”** copia o link de convite (não só navega para `/convidar`).
+- [x] Migrar telas gerente para `PanelSurface` / tokens do shell admin.
+- [x] C1 / C2 / C3 alinhados ao mock da época.
+- [x] Sidebar **“Copiar link”**.
 
 ### 3b.4 — Polish admin D2 / D4 / D5
 
-- [x] **Saques (D2):** filtro PENDING/histórico; coluna ref; `admin_notes` na recusa/aprovação.
-  - Pronto: API `status`/`skip`/`limit` usadas na UI.
-- [x] **Categorias (D4):** editar nome/descrição; cards mais próximos do mock (contagens se disponíveis).
-- [x] **Gateways (D5):** status online/off consistente; painel mínimo de health/webhooks se houver dados; senão empty state honesto.
+- [x] Saques (D2), Categorias (D4), Gateways (D5).
+
+### Nice-to-haves pós-3b
+
+- [x] Seletor de mês; CSV; vincular categorias; log de webhooks.
 
 ---
 
-## Nice-to-haves pós-3b (feitos)
+## Fora de escopo da 3b (hoje no roadmap 4a–5)
 
-- [x] **Seletor de mês** no dashboard e GMV de cidades (`year`/`month`).
-- [x] **Export CSV** client-side em pedidos, saques e usuários.
-- [x] **Admin vincula prestador ↔ categorias** (`GET/PUT /api/admin/users/{id}/categories`).
-- [x] **Log de webhooks PSP** (`webhook_events` + `GET /api/admin/webhooks` no painel Gateways).
-
----
-
-## Fora de escopo da 3b
-
-| Tema | Onde |
-|------|------|
-| Multi-cidade real (2ª praça operacional) | Fase **5** |
+| Tema | Onde agora |
+|------|------------|
+| Multi-cidade real (2ª praça) | Fase **5** |
 | Split automático no PSP / Connect | Decisão travada: ledger + saque manual |
-| Chat, avaliação, disputa, agenda | Fase posterior (estudo §5) |
+| Chat, disputa, agenda, KYC, D6–D9, C6 | Fases **4b–4e** |
+| Ledger gerente da cidade + 5/5 | Fase **4a** |
 
 ---
 
-## Ordem sugerida de execução
-
-1. **3b.1** (requisito explícito do estudo) — feito
-2. **3b.2** (métricas “do mês”) — feito
-3. **3b.3** (gerente C1–C3) — feito
-4. **3b.4** (polish admin) — feito
-5. Nice-to-haves pós-3b (mês / CSV / categorias admin / webhooks) — feito
-
-Atualizar checkboxes neste arquivo conforme as tasks forem concluídas.
+*Arquivo mantido só como histórico da Fase 3b. Não usar como backlog ativo.*

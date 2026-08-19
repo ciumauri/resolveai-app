@@ -30,8 +30,8 @@ function FunnelRow({
 }) {
   const pct = max > 0 ? Math.max(8, Math.round((value / max) * 100)) : 8
   return (
-    <div className="grid grid-cols-[140px_1fr_48px] items-center gap-3 py-2.5">
-      <span className="text-sm text-ink/80">{label}</span>
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(48px,1.2fr)_40px] items-center gap-2 py-2.5 sm:grid-cols-[140px_1fr_48px] sm:gap-3">
+      <span className="truncate text-sm text-ink/80">{label}</span>
       <div className="h-2.5 overflow-hidden rounded-full bg-[#EDE8E0]">
         <div
           className={tone === "forest" ? "h-full rounded-full bg-forest" : "h-full rounded-full bg-brand"}
@@ -115,7 +115,7 @@ export default function AdminDashboardPage() {
         actions={
           <>
             <select
-              className="h-9 rounded-md border border-[#D4CDC2] bg-white px-2 text-sm capitalize"
+              className="h-9 rounded-md border border-[#C5D4BE] bg-white px-2 text-sm capitalize"
               value={periodKey}
               onChange={(e) => {
                 const [y, m] = e.target.value.split("-").map(Number)
@@ -139,21 +139,21 @@ export default function AdminDashboardPage() {
         }
       />
 
-      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 md:gap-3.5 xl:grid-cols-4">
         <div className="rounded-[14px] bg-ink p-[18px] text-cream">
           <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-cream/50">
             GMV do mês
           </p>
           <p className="font-display text-2xl font-black">{brl(gross)}</p>
         </div>
-        <div className="rounded-[14px] border border-ink/15 bg-[#FBF8F3] p-[18px]">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">
+        <div className="rounded-[14px] border border-ink/15 bg-[#FFFFFF] p-[18px]">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A8C7C]">
             Receita plataforma
           </p>
           <p className="font-display text-2xl font-black">{brl(platform)}</p>
         </div>
-        <div className="rounded-[14px] border border-ink/15 bg-[#FBF8F3] p-[18px]">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">
+        <div className="rounded-[14px] border border-ink/15 bg-[#FFFFFF] p-[18px]">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A8C7C]">
             Serviços concluídos
           </p>
           <p className="font-display text-2xl font-black">
@@ -162,9 +162,9 @@ export default function AdminDashboardPage() {
         </div>
         <Link
           href="/admin/saques"
-          className="rounded-[14px] border-2 border-[#E11D48]/35 bg-[#FBF8F3] p-[18px] transition hover:border-[#E11D48]"
+          className="rounded-[14px] border-2 border-[#E11D48]/35 bg-[#FFFFFF] p-[18px] transition hover:border-[#E11D48]"
         >
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A827A]">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A8C7C]">
             Saques a aprovar
           </p>
           <p className="font-display text-2xl font-black text-[#E11D48]">{pendingSaques}</p>
@@ -174,7 +174,7 @@ export default function AdminDashboardPage() {
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <PanelSurface className="p-5">
           <h2 className="font-display mb-1 text-lg font-extrabold">Funil do mês</h2>
-          <p className="mb-3 text-xs text-[#8A827A]">Do pedido publicado ao serviço concluído</p>
+          <p className="mb-3 text-xs text-[#7A8C7C]">Do pedido publicado ao serviço concluído</p>
           <FunnelRow label="Pedidos publicados" value={funnel.published} max={funnelMax} />
           <FunnelRow label="Com orçamento" value={funnel.with_quote} max={funnelMax} />
           <FunnelRow label="Orçamento aceito" value={funnel.accepted} max={funnelMax} />
@@ -184,7 +184,7 @@ export default function AdminDashboardPage() {
 
         <PanelSurface className="p-5">
           <h2 className="font-display mb-1 text-lg font-extrabold">Ledger 10 / 10 / 80</h2>
-          <p className="mb-4 text-xs text-[#8A827A]">Split acumulado dos pedidos pagos</p>
+          <p className="mb-4 text-xs text-[#7A8C7C]">Split acumulado dos pedidos pagos</p>
           <div className="mb-5 flex h-3 overflow-hidden rounded-full">
             <div
               className="bg-brand"

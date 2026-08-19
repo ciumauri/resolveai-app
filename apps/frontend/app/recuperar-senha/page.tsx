@@ -1,36 +1,41 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { toast } from "@/lib/utils/toast"
-import { PageHero } from "@/components/page-hero"
-import { PageShell } from "@/components/page-shell"
-import { PAGE_MAIN_FORM_CLASS } from "@/lib/page-layout"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { requestPasswordReset } from "@/lib/api/auth"
-import { Loader2, AlertCircle, CheckCircle2, ArrowLeft } from "lucide-react"
+import { Loader2 } from "lucide-react"
+import {
+  AuthFieldLabel,
+  AuthInput,
+  AuthPanelShell,
+} from "@/components/auth-panel-shell"
 
+const RESEND_SECONDS = 120
+
+/** C8 — Recuperar senha */
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("")
   const [error, setError] = useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [sent, setSent] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [cooldown, setCooldown] = useState(0)
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000)
+    return () => clearTimeout(t)
+  }, [cooldown])
+
+  const send = async () => {
     setError(null)
-    setSuccessMessage(null)
     setIsLoading(true)
-
     try {
       const result = await requestPasswordReset(email.trim())
-      setSuccessMessage(result.message)
-      toast.success("E-mail enviado", {
-        description: "Verifique sua caixa de entrada e o spam.",
+      setSent(true)
+      setCooldown(RESEND_SECONDS)
+      toast.success("Link enviado", {
+        description: result.message || "Verifique sua caixa de entrada e o spam.",
       })
     } catch (err) {
       const message =
@@ -42,72 +47,116 @@ export default function ForgotPasswordPage() {
     }
   }
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!email.trim()) return
+    if (sent && cooldown > 0) return
+    await send()
+  }
+
+  const mm = String(Math.floor(cooldown / 60)).padStart(2, "0")
+  const ss = String(cooldown % 60).padStart(2, "0")
+
   return (
-    <PageShell>
-      <PageHero
-        size="compact"
-        title="Recuperar senha"
-        description="Enviaremos um link para redefinir sua senha."
-      />
-      <main className={PAGE_MAIN_FORM_CLASS}>
-        <Card className="w-full max-w-md">
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl font-bold">Esqueceu a senha?</CardTitle>
-            <CardDescription>
-              Informe o e-mail da sua conta. Se existir cadastro, enviaremos instruções.
-            </CardDescription>
-          </CardHeader>
-          <form onSubmit={handleSubmit}>
-            <CardContent className="space-y-4">
-              {successMessage && (
-                <Alert>
-                  <CheckCircle2 className="h-4 w-4" />
-                  <AlertDescription>{successMessage}</AlertDescription>
-                </Alert>
-              )}
-              {error && (
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="seu@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  disabled={isLoading || !!successMessage}
-                />
+    <AuthPanelShell
+      title={
+        <>
+          Dinheiro de
+          <br />
+          gente real.
+        </>
+      }
+      subtitle="Por isso o acesso ao painel é protegido e o link de recuperação vale por 30 minutos."
+    >
+      <Link
+        href="/login"
+        className="mb-6 inline-block text-sm font-bold text-brand-hover hover:underline"
+      >
+        ← Voltar para o login
+      </Link>
+
+      <h2 className="font-display mb-3 text-[34px] font-black tracking-tight text-ink">
+        Esqueci minha senha
+      </h2>
+      <p className="mb-7 text-[15px] leading-relaxed text-[#57504A]">
+        Informe o e-mail da sua conta. Mandamos um link para você criar uma nova senha.
+      </p>
+
+      <form className="space-y-5" onSubmit={handleSubmit}>
+        <div>
+          <AuthFieldLabel htmlFor="email">E-mail</AuthFieldLabel>
+          <AuthInput
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="seu@email.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            disabled={isLoading}
+          />
+        </div>
+
+        {error ? (
+          <div className="rounded-[13px] border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {error}
+          </div>
+        ) : null}
+
+        {sent ? (
+          <div className="flex gap-3 rounded-[13px] border border-forest bg-[#E3F1EA] p-4">
+            <span className="text-[15px] text-forest">✓</span>
+            <div>
+              <div className="mb-1 text-sm font-bold text-forest">Link enviado</div>
+              <div className="text-[13px] leading-relaxed text-forest">
+                Confira a caixa de entrada de {email.trim()}. O link expira em 30 minutos.
               </div>
-            </CardContent>
-            <CardFooter className="flex flex-col space-y-4">
-              {!successMessage && (
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Enviando...
-                    </>
-                  ) : (
-                    "Enviar link de redefinição"
-                  )}
-                </Button>
-              )}
-              <Link
-                href="/login"
-                className="inline-flex items-center justify-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Voltar ao login
-              </Link>
-            </CardFooter>
-          </form>
-        </Card>
-      </main>
-    </PageShell>
+            </div>
+          </div>
+        ) : null}
+
+        {sent ? (
+          <button
+            type="submit"
+            disabled={isLoading || cooldown > 0}
+            className="flex w-full items-center justify-center rounded-[13px] border border-ink bg-white py-[17px] text-base font-bold text-ink transition hover:bg-[#EFF4EA] disabled:opacity-60"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Enviando…
+              </>
+            ) : cooldown > 0 ? (
+              `Reenviar em ${mm}:${ss}`
+            ) : (
+              "Reenviar link"
+            )}
+          </button>
+        ) : (
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="flex w-full items-center justify-center rounded-[13px] bg-brand py-[17px] text-base font-bold text-ink transition hover:bg-brand-hover disabled:opacity-60"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Enviando…
+              </>
+            ) : (
+              "Enviar link"
+            )}
+          </button>
+        )}
+      </form>
+
+      <p className="mt-4 text-center text-[13px] leading-relaxed text-[#7A8C7C]">
+        Não é mais o seu e-mail?{" "}
+        <Link href="/suporte" className="font-semibold text-brand-hover hover:underline">
+          Fale com o suporte
+        </Link>
+        .
+      </p>
+    </AuthPanelShell>
   )
 }

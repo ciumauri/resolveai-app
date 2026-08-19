@@ -33,6 +33,9 @@ yarn-error.*
 # local env files
 .env*.local
 
+# Chave privada FCM V1 (nunca commitar)
+*firebase-adminsdk*.json
+
 # typescript
 *.tsbuildinfo
 

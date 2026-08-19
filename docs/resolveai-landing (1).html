@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resolveaí — Marketplace de serviços em Foz do Iguaçu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F8F1;
+    --sage:#DBE6D2;
+    --ink:#10251A;
+    --accent:#F2B705;
+    --green:#146B3F;
+    --cream:#EFF4EA;
+    --muted:#43584A;
+    --muted2:#7A8C7C;
+    --line:#DCE6D4;
+    --display:'Archivo',sans-serif;
+    --body:'Instrument Sans',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--bg); font-family:var(--body); color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--green); text-decoration:none;}
+  ::selection{background:var(--accent); color:var(--ink);}
+  img,svg{display:block; max-width:100%;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px;}
+  .eyebrow{
+    font-family:var(--display); font-weight:800; font-size:11px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--green);
+  }
+  h1,h2,h3{font-family:var(--display); letter-spacing:-0.03em; margin:0;}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    font-weight:700; font-size:16px; padding:16px 26px; border-radius:14px;
+    cursor:pointer; border:1px solid transparent; transition:transform .15s ease, box-shadow .15s ease;
+    font-family:var(--body);
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--accent); color:var(--ink);}
+  .btn-primary:hover{box-shadow:0 6px 0 #0000001a;}
+  .btn-ghost{background:transparent; color:var(--cream); border-color:#ffffff33;}
+  .btn-ghost:hover{border-color:#ffffff88;}
+  .btn-dark{background:var(--ink); color:var(--cream);}
+  .btn-dark:hover{box-shadow:0 6px 0 #0000001a;}
+  .btn-outline{background:transparent; color:var(--ink); border-color:var(--ink);}
+  .btn-outline:hover{background:var(--ink); color:var(--cream);}
+  .nav-actions{display:flex; align-items:center; gap:10px;}
+
+  /* ---------- NAV ---------- */
+  header{position:sticky; top:0; z-index:40; background:var(--bg)ee; backdrop-filter:blur(6px); border-bottom:1px solid #10251A22;}
+  nav{display:flex; align-items:center; justify-content:space-between; padding:18px 0;}
+  .logo{display:flex; align-items:center; gap:10px;}
+  .logo-mark{
+    width:34px; height:34px; border-radius:10px; background:var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--display); font-weight:900; font-size:19px; color:var(--ink);
+  }
+  .logo-word{font-family:var(--display); font-weight:800; font-size:19px;}
+  .nav-links{display:flex; align-items:center; gap:28px; font-weight:600; font-size:14px;}
+  .nav-links a{color:var(--ink);}
+  .nav-links a:hover{color:var(--green);}
+  .nav-cta{font-size:14px; padding:12px 20px; border-radius:11px;}
+
+  /* ---------- HERO ---------- */
+  .hero-panel{
+    max-width:1180px; margin:20px auto 0; padding:56px 44px;
+    background:var(--sage); border-radius:28px;
+  }
+  .hero{display:grid; grid-template-columns:1.1fr .9fr; gap:56px; align-items:center;}
+  .hero h1{font-weight:900; font-size:clamp(38px,5.2vw,64px); line-height:0.98;}
+  .hero h1 .hl{color:var(--green);}
+  .hero p{margin:22px 0 30px; font-size:18px; line-height:1.55; color:var(--muted); max-width:520px;}
+  .hero-ctas{display:flex; gap:14px; flex-wrap:wrap;}
+  .hero-note{margin-top:18px; font-size:13px; color:var(--muted2); display:flex; align-items:center; gap:8px;}
+  .dot{width:7px; height:7px; border-radius:50%; background:var(--green); display:inline-block;}
+
+  .phone{
+    width:100%; max-width:300px; margin:0 auto; aspect-ratio:390/770;
+    background:var(--ink); border-radius:34px; padding:10px; box-shadow:10px 12px 0 #10251A14;
+  }
+  .phone-screen{
+    height:100%; background:var(--cream); border-radius:26px; overflow:hidden;
+    display:flex; flex-direction:column; padding:0;
+  }
+  .phone-status{display:flex; justify-content:space-between; padding:14px 22px 0; font-size:11px; color:var(--muted2); font-weight:600;}
+  .phone-body{flex:1; padding:22px 20px; display:flex; flex-direction:column;}
+  .phone-card{background:var(--ink); color:var(--cream); border-radius:16px; padding:16px; margin-bottom:16px;}
+  .phone-card .lab{font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:6px;}
+  .phone-card .val{font-family:var(--display); font-weight:800; font-size:16px;}
+  .phone-card .sub{font-size:12px; color:#EFF4EAA6; margin-top:2px;}
+  .chip-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .chip{background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; font-size:12px;}
+  .chip .ic{font-size:18px; margin-bottom:6px;}
+  .chip .nm{font-weight:600;}
+
+  /* ---------- TRUST BAR ---------- */
+  .trust{padding:20px 0 64px;}
+  .trust-row{
+    display:flex; flex-wrap:wrap; gap:14px; background:#fff; border:1px solid var(--ink);
+    border-radius:16px; padding:22px 26px;
+  }
+  .trust-item{flex:1; min-width:150px;}
+  .trust-item .n{font-family:var(--display); font-weight:900; font-size:26px; letter-spacing:-.02em;}
+  .trust-item .l{font-size:12px; color:var(--muted2); font-weight:600; margin-top:4px;}
+  .trust-div{width:1px; background:var(--line); align-self:stretch;}
+
+  /* ---------- SECTIONS shared ---------- */
+  section{padding:76px 0;}
+  .section-head{max-width:640px; margin-bottom:44px;}
+  .section-head h2{font-weight:800; font-size:clamp(28px,3.6vw,40px); margin-top:10px;}
+  .section-head p{color:var(--muted); font-size:16px; line-height:1.55; margin:14px 0 0;}
+
+  /* ---------- COMO FUNCIONA ---------- */
+  .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:20px;}
+  .step{background:#fff; border:1px solid var(--line); border-radius:16px; padding:24px;}
+  .step .num{font-family:var(--display); font-weight:900; font-size:34px; color:var(--accent); -webkit-text-stroke:1.5px var(--ink); color:transparent;}
+  .step h3{font-size:17px; font-weight:800; margin:14px 0 8px;}
+  .step p{font-size:14px; line-height:1.5; color:var(--muted); margin:0;}
+
+  /* ---------- CATEGORIAS ---------- */
+  .cat-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:12px;}
+  .cat{background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 16px; text-align:center; transition:border-color .15s;}
+  .cat:hover{border-color:var(--ink);}
+  .cat .ic{font-size:26px; margin-bottom:10px;}
+  .cat .nm{font-weight:700; font-size:14px;}
+
+  /* ---------- MODELO / RECIBO ---------- */
+  .modelo{background:var(--sage); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .modelo-grid{display:grid; grid-template-columns:.95fr 1.05fr; gap:56px; align-items:center;}
+  .receipt{
+    background:#fff; border:1px solid var(--ink); border-radius:4px; padding:26px 24px 30px;
+    max-width:340px; box-shadow:8px 8px 0 #10251A0f; position:relative;
+    font-family:'Courier New',monospace;
+  }
+  .receipt::before{
+    content:""; position:absolute; left:0; right:0; bottom:-9px; height:18px;
+    background:
+      radial-gradient(circle at 9px 0, transparent 9px, #fff 9.5px) repeat-x;
+    background-size:18px 18px;
+  }
+  .receipt-head{text-align:center; border-bottom:1px dashed var(--ink); padding-bottom:14px; margin-bottom:14px;}
+  .receipt-head .t1{font-weight:700; font-size:13px; letter-spacing:.08em;}
+  .receipt-head .t2{font-size:11px; color:var(--muted2); margin-top:4px;}
+  .receipt-row{display:flex; justify-content:space-between; font-size:13px; padding:7px 0; border-bottom:1px dotted var(--line);}
+  .receipt-row.total{border-bottom:none; border-top:1px dashed var(--ink); margin-top:6px; padding-top:12px; font-weight:700;}
+  .receipt-row .tag{font-size:10px; color:var(--muted2); display:block; font-family:var(--body);}
+  .split-list{display:flex; flex-direction:column; gap:14px;}
+  .split-item{display:flex; gap:16px; align-items:flex-start; background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px;}
+  .split-pct{
+    font-family:var(--display); font-weight:900; font-size:22px; min-width:64px;
+    padding:8px 0; text-align:center; border-radius:10px; color:#fff; background:var(--ink);
+  }
+  .split-item.hi .split-pct{background:var(--accent); color:var(--ink);}
+  .split-copy h4{margin:0 0 4px; font-size:15px; font-weight:700;}
+  .split-copy p{margin:0; font-size:13.5px; color:var(--muted); line-height:1.45;}
+
+  /* ---------- PRESTADORES (dark) ---------- */
+  .prestadores{background:var(--ink); color:var(--cream);}
+  .prestadores .eyebrow{color:var(--accent);}
+  .prestadores .section-head p{color:#EFF4EAA6;}
+  .provider-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; margin-bottom:36px;}
+  .provider-card{background:#ffffff0d; border:1px solid #ffffff22; border-radius:16px; padding:22px;}
+  .provider-card .ic{font-size:24px; margin-bottom:12px;}
+  .provider-card h4{font-size:16px; font-weight:700; margin:0 0 8px;}
+  .provider-card p{font-size:13.5px; color:#EFF4EAA6; line-height:1.5; margin:0;}
+
+  /* ---------- FORM ---------- */
+  .lead{background:var(--sage);}
+  .lead-panel{
+    background:#fff; border:1px solid var(--ink); border-radius:22px; padding:44px;
+    display:grid; grid-template-columns:.85fr 1.15fr; gap:48px;
+  }
+  .lead-side h2{font-size:clamp(26px,3vw,34px); font-weight:800; line-height:1.05;}
+  .lead-side p{color:var(--muted); font-size:15px; line-height:1.55; margin:16px 0 24px;}
+  .lead-count{
+    display:inline-flex; align-items:center; gap:10px; background:var(--cream); border:1px solid var(--line);
+    border-radius:12px; padding:12px 16px; font-size:13px; font-weight:600; color:var(--muted);
+  }
+  .lead-count .n{font-family:var(--display); font-weight:900; color:var(--green); font-size:16px;}
+
+  .tabs{display:flex; gap:8px; margin-bottom:22px; flex-wrap:wrap;}
+  .tab{
+    flex:1; min-width:110px; text-align:center; padding:12px 10px; border-radius:11px; border:1px solid var(--line);
+    background:var(--cream); font-weight:700; font-size:13.5px; cursor:pointer; color:var(--muted); user-select:none;
+  }
+  .tab.active{background:var(--ink); color:var(--cream); border-color:var(--ink);}
+
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted2); margin-bottom:8px;}
+  .field input, .field select{
+    width:100%; padding:14px 16px; border-radius:12px; border:1px solid var(--line); background:var(--cream);
+    font-family:var(--body); font-size:15px; color:var(--ink); outline:none; transition:border-color .15s;
+  }
+  .field input:focus, .field select:focus{border-color:var(--ink);}
+  .field-row{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .cat-field{display:none;}
+  .cat-field.show{display:block;}
+  .submit-btn{width:100%; margin-top:6px;}
+  .form-note{font-size:12px; color:var(--muted2); margin-top:14px; line-height:1.5;}
+  .success{display:none; text-align:center; padding:40px 10px;}
+  .success.show{display:block;}
+  .success .ic{font-size:44px; margin-bottom:16px;}
+  .success h3{font-size:22px; font-weight:800;}
+  .success p{color:var(--muted); font-size:14px; margin-top:8px;}
+  .error-msg{display:none; background:#FCF3D9; border:1px solid var(--accent); color:var(--ink); font-size:13px; padding:12px 14px; border-radius:10px; margin-bottom:14px;}
+  .error-msg.show{display:block;}
+
+  /* ---------- MODAL LOGIN PAINEL ---------- */
+  .modal-overlay{
+    display:none; position:fixed; inset:0; background:#10251Ab3; z-index:100;
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal-box{
+    background:#fff; border-radius:20px; border:1px solid var(--ink); max-width:400px; width:100%;
+    padding:34px; position:relative; box-shadow:10px 10px 0 #10251A14;
+  }
+  .modal-close{
+    position:absolute; top:16px; right:16px; width:32px; height:32px; border-radius:9px;
+    border:1px solid var(--line); background:var(--cream); display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:16px; color:var(--muted);
+  }
+  .modal-box .eyebrow{display:block; margin-bottom:10px;}
+  .modal-box h3{font-family:var(--display); font-weight:800; font-size:24px; letter-spacing:-.02em; margin:0 0 6px;}
+  .modal-box p{font-size:14px; color:var(--muted); margin:0 0 22px; line-height:1.5;}
+  .modal-note{
+    display:none; font-size:13px; background:var(--cream); border:1px solid var(--line);
+    border-radius:10px; padding:12px 14px; margin-top:14px; color:var(--muted); line-height:1.5;
+  }
+  .modal-note.show{display:block;}
+
+  /* ---------- FOOTER ---------- */
+  footer{border-top:1px solid #10251A22; padding:36px 0;}
+  .foot-row{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;}
+  .foot-row .logo-word{font-size:15px;}
+  footer .muted{font-size:13px; color:var(--muted2);}
+
+  @media (max-width: 880px){
+    .hero-panel{padding:36px 24px; border-radius:22px; margin-top:12px;}
+    .hero{grid-template-columns:1fr; padding-top:0;}
+    .hero p{max-width:none;}
+    .steps{grid-template-columns:1fr 1fr;}
+    .cat-grid{grid-template-columns:repeat(3,1fr);}
+    .modelo-grid{grid-template-columns:1fr;}
+    .provider-grid{grid-template-columns:1fr;}
+    .lead-panel{grid-template-columns:1fr; padding:26px;}
+    .nav-links{display:none;}
+    .field-row{grid-template-columns:1fr;}
+    .trust-div{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <div class="logo">
+        <div class="logo-mark">R</div>
+        <span class="logo-word">Resolveaí</span>
+      </div>
+      <div class="nav-links">
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#categorias">Categorias</a>
+        <a href="#modelo">O modelo</a>
+        <a href="#prestadores">Sou prestador</a>
+      </div>
+      <div class="nav-actions">
+        <a href="#painel-login" class="btn btn-outline nav-cta">Entrar no painel</a>
+        <a href="#lead" class="btn btn-dark nav-cta">Entrar na lista</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero-panel">
+  <div class="hero">
+    <div>
+      <span class="eyebrow">Foz do Iguaçu · em breve</span>
+      <h1 style="margin-top:14px;">Quebrou?<br>Alguém <span class="hl">resolve</span><br>hoje.</h1>
+      <p>O marketplace de serviços de Foz do Iguaçu. Peça, receba orçamentos e pague direto no app — com prestadores verificados perto de você.</p>
+      <div class="hero-ctas">
+        <a href="#lead" class="btn btn-primary" onclick="selectTab('cliente')">Quero contratar</a>
+        <a href="#lead" class="btn btn-dark" onclick="selectTab('prestador')">Quero prestar serviço</a>
+      </div>
+      <div class="hero-note"><span class="dot"></span> Ainda não abrimos em Foz — a lista garante seu lugar na fila.</div>
+    </div>
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="phone-status"><span>9:41</span><span>▮▮▮</span></div>
+        <div class="phone-body">
+          <div class="phone-card">
+            <div class="lab">Em andamento</div>
+            <div class="val">Vazamento na pia</div>
+            <div class="sub">2 orçamentos recebidos · aguardando você</div>
+          </div>
+          <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:16px; margin-bottom:12px;">O que você precisa?</div>
+          <div class="chip-grid">
+            <div class="chip"><div class="ic">⚡</div><div class="nm">Elétrica</div></div>
+            <div class="chip"><div class="ic">🔧</div><div class="nm">Hidráulica</div></div>
+            <div class="chip"><div class="ic">🎨</div><div class="nm">Pintura</div></div>
+            <div class="chip"><div class="ic">🪚</div><div class="nm">Montagem</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <!-- TRUST BAR -->
+  <section class="trust wrap">
+    <div class="trust-row">
+      <div class="trust-item"><div class="n">80%</div><div class="l">Fica com o prestador</div></div>
+      <div class="trust-div"></div>
+      <div class="trust-item"><div class="n">10min</div><div class="l">Tempo médio p/ 1º orçamento*</div></div>
+      <div class="trust-div"></div>
+      <div class="trust-item"><div class="n">10+</div><div class="l">Categorias de serviço no lançamento</div></div>
+      <div class="trust-div"></div>
+      <div class="trust-item"><div class="n">PIX</div><div class="l">Saque e cadastro de indicador</div></div>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section id="como-funciona" class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Como funciona</span>
+      <h2>Do problema ao serviço feito, em 4 passos</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="num">01</div><h3>Descreva o problema</h3><p>Conte o que precisa, mande fotos e diga a urgência: hoje, essa semana ou sem pressa.</p></div>
+      <div class="step"><div class="num">02</div><h3>Receba orçamentos</h3><p>Prestadores verificados da sua região respondem com preço e prazo, muitas vezes em minutos.</p></div>
+      <div class="step"><div class="num">03</div><h3>Escolha e pague no app</h3><p>Compare preço e avaliação. O pagamento fica protegido até o serviço ser concluído.</p></div>
+      <div class="step"><div class="num">04</div><h3>Confirme e avalie</h3><p>Serviço feito, você confirma e avalia. O prestador recebe na hora, direto no PIX.</p></div>
+    </div>
+  </section>
+
+  <!-- CATEGORIAS -->
+  <section id="categorias" class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Categorias</span>
+      <h2>Prestadores para o que quebra em casa</h2>
+      <p>Se a lista abaixo não cobrir o seu caso, é só descrever no pedido — a gente direciona para quem resolve.</p>
+    </div>
+    <div class="cat-grid">
+      <div class="cat"><div class="ic">⚡</div><div class="nm">Elétrica</div></div>
+      <div class="cat"><div class="ic">🔧</div><div class="nm">Hidráulica</div></div>
+      <div class="cat"><div class="ic">🎨</div><div class="nm">Pintura</div></div>
+      <div class="cat"><div class="ic">🪚</div><div class="nm">Montagem</div></div>
+      <div class="cat"><div class="ic">🧱</div><div class="nm">Reformas</div></div>
+      <div class="cat"><div class="ic">🌿</div><div class="nm">Jardinagem</div></div>
+      <div class="cat"><div class="ic">🧹</div><div class="nm">Diarista</div></div>
+      <div class="cat"><div class="ic">❄️</div><div class="nm">Ar-condicionado</div></div>
+      <div class="cat"><div class="ic">🔑</div><div class="nm">Chaveiro</div></div>
+      <div class="cat"><div class="ic">➕</div><div class="nm">Outros</div></div>
+    </div>
+  </section>
+
+  <!-- MODELO / RECIBO -->
+  <section id="modelo" class="modelo">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">O modelo</span>
+        <h2>Todo real dividido de forma justa</h2>
+      </div>
+      <div class="modelo-grid">
+        <div class="receipt">
+          <div class="receipt-head">
+            <div class="t1">RESOLVEAÍ · RECIBO</div>
+            <div class="t2">Pedido #1042 · Hidráulica · Foz do Iguaçu</div>
+          </div>
+          <div class="receipt-row"><span>Vazamento no sifão da pia</span><span>R$ 100,00</span></div>
+          <div class="receipt-row"><span>Prestador<span class="tag">quem faz o serviço</span></span><span>R$ 80,00</span></div>
+          <div class="receipt-row"><span>Indicador<span class="tag">quem te trouxe pra rede</span></span><span>R$ 10,00</span></div>
+          <div class="receipt-row"><span>Plataforma<span class="tag">verificação e suporte</span></span><span>R$ 10,00</span></div>
+          <div class="receipt-row total"><span>Total pago</span><span>R$ 100,00</span></div>
+        </div>
+        <div class="split-list">
+          <div class="split-item hi">
+            <div class="split-pct">80%</div>
+            <div class="split-copy"><h4>Prestador</h4><p>Sem mensalidade. O valor combinado no orçamento é o que cai na conta, menos a taxa de serviço.</p></div>
+          </div>
+          <div class="split-item">
+            <div class="split-pct">10%</div>
+            <div class="split-copy"><h4>Indicador</h4><p>Quem convida um prestador de confiança para a rede ganha uma fatia de cada serviço que essa pessoa realizar.</p></div>
+          </div>
+          <div class="split-item">
+            <div class="split-pct">10%</div>
+            <div class="split-copy"><h4>Plataforma</h4><p>Cobre verificação de documentos, suporte, mediação de chamados e o pagamento protegido.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRESTADORES -->
+  <section id="prestadores" class="prestadores">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Para prestadores</span>
+        <h2>Prestador não paga mensalidade. Só recebe.</h2>
+        <p>O cadastro é por indicação: alguém que já está na rede precisa te convidar. Isso mantém a qualidade — e faz o indicador ganhar junto com você.</p>
+      </div>
+      <div class="provider-grid">
+        <div class="provider-card"><div class="ic">📨</div><h4>Entra por convite</h4><p>Peça um código de indicação a quem já trabalha pela plataforma, ou entre na lista abaixo para ser chamado no lançamento.</p></div>
+        <div class="provider-card"><div class="ic">📍</div><h4>Pedidos perto de você</h4><p>Escolha suas categorias e sua área de atuação em Foz. Você só vê demandas que fazem sentido pra sua rotina.</p></div>
+        <div class="provider-card"><div class="ic">💸</div><h4>Saque via PIX</h4><p>O que você recebe é seu. Peça o saque quando quiser, direto na carteira do app.</p></div>
+      </div>
+      <a href="#lead" class="btn btn-primary" onclick="selectTab('prestador')">Quero ser prestador</a>
+    </div>
+  </section>
+
+  <!-- LEAD FORM -->
+  <section id="lead" class="lead">
+    <div class="wrap">
+      <div class="lead-panel">
+        <div class="lead-side">
+          <span class="eyebrow">Lista de espera</span>
+          <h2>Foz do Iguaçu entra primeiro</h2>
+          <p>Deixe seu contato e diga qual é o seu papel. A gente avisa no WhatsApp assim que abrir na sua região — sem spam, sem mensalidade escondida.</p>
+          <div class="lead-count">
+            <span>👥</span>
+            <span><span class="n" id="leadCountNum">—</span> pessoas já entraram na lista</span>
+          </div>
+        </div>
+
+        <div>
+          <form id="leadForm">
+            <div class="error-msg" id="formError">Preencha nome e WhatsApp para continuar.</div>
+
+            <div class="tabs" role="tablist">
+              <div class="tab active" data-role="cliente" onclick="selectTab('cliente')">Sou cliente</div>
+              <div class="tab" data-role="prestador" onclick="selectTab('prestador')">Sou prestador</div>
+              <div class="tab" data-role="indicador" onclick="selectTab('indicador')">Quero indicar</div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="nome">Nome</label>
+                <input id="nome" type="text" placeholder="Seu nome" autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="whatsapp">WhatsApp</label>
+                <input id="whatsapp" type="tel" placeholder="(45) 9 9999-9999" autocomplete="tel">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="bairro">Bairro / região em Foz do Iguaçu</label>
+              <input id="bairro" type="text" placeholder="Ex: Centro, Jardim América, Três Lagoas...">
+            </div>
+
+            <div class="field cat-field" id="catField">
+              <label for="categoria">Categoria de serviço que você presta</label>
+              <select id="categoria">
+                <option value="">Selecione</option>
+                <option>Elétrica</option>
+                <option>Hidráulica</option>
+                <option>Pintura</option>
+                <option>Montagem de móveis</option>
+                <option>Reformas</option>
+                <option>Jardinagem</option>
+                <option>Diarista / limpeza</option>
+                <option>Ar-condicionado</option>
+                <option>Chaveiro</option>
+                <option>Outra</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary submit-btn" id="submitBtn">Quero entrar na lista</button>
+            <div class="form-note">Ao enviar, você concorda em ser contatado pelo Resolveaí sobre o lançamento em Foz do Iguaçu.</div>
+          </form>
+
+          <div class="success" id="successBox">
+            <div class="ic">📣</div>
+            <h3>Prontinho, você tá na lista</h3>
+            <p>A gente chama no WhatsApp assim que o Resolveaí abrir em Foz do Iguaçu.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-overlay" id="painelModal">
+  <div class="modal-box">
+    <div class="modal-close" onclick="closePainelModal()">✕</div>
+    <span class="eyebrow">Área restrita</span>
+    <h3>Entrar no painel</h3>
+    <p>Acesso para gerentes e prestadores já cadastrados na rede Resolveaí.</p>
+    <form id="painelForm">
+      <div class="field">
+        <label for="painelEmail">E-mail</label>
+        <input id="painelEmail" type="email" placeholder="voce@email.com" autocomplete="email">
+      </div>
+      <div class="field" style="margin-bottom:6px;">
+        <label for="painelSenha">Senha</label>
+        <input id="painelSenha" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <a href="#" style="font-size:12px; font-weight:600;">Esqueci minha senha</a>
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:18px;">Entrar</button>
+    </form>
+    <div class="modal-note" id="painelNote">O painel ainda não está disponível ao público — essa área abre junto com o lançamento em Foz do Iguaçu. Se você já é gerente ou prestador cadastrado, fale com o time pelo WhatsApp.</div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap foot-row">
+    <div class="logo">
+      <div class="logo-mark" style="width:28px;height:28px;font-size:15px;border-radius:8px;">R</div>
+      <span class="logo-word">Resolveaí</span>
+    </div>
+    <span class="muted">Marketplace de serviços · Foz do Iguaçu, PR</span>
+    <span class="muted">© 2026 Resolveaí</span>
+  </div>
+</footer>
+
+<script>
+  function openPainelModal(){
+    document.getElementById('painelModal').classList.add('show');
+    document.getElementById('painelNote').classList.remove('show');
+  }
+  function closePainelModal(){
+    document.getElementById('painelModal').classList.remove('show');
+  }
+  document.querySelector('a[href="#painel-login"]').addEventListener('click', function(e){
+    e.preventDefault();
+    openPainelModal();
+  });
+  document.getElementById('painelModal').addEventListener('click', function(e){
+    if(e.target === this) closePainelModal();
+  });
+  document.getElementById('painelForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    document.getElementById('painelNote').classList.add('show');
+  });
+
+  let currentRole = 'cliente';
+
+  function selectTab(role){
+    currentRole = role;
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.role === role);
+    });
+    document.getElementById('catField').classList.toggle('show', role === 'prestador');
+  }
+
+  async function refreshLeadCount(){
+    const el = document.getElementById('leadCountNum');
+    try{
+      const res = await window.storage.list('lead:', true);
+      const base = 38; // contagem inicial de divulgação orgânica pré-lançamento
+      el.textContent = (res && res.keys ? res.keys.length : 0) + base;
+    }catch(e){
+      el.textContent = '38';
+    }
+  }
+  refreshLeadCount();
+
+  document.getElementById('leadForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const nome = document.getElementById('nome').value.trim();
+    const whatsapp = document.getElementById('whatsapp').value.trim();
+    const bairro = document.getElementById('bairro').value.trim();
+    const categoria = document.getElementById('categoria').value;
+    const errorBox = document.getElementById('formError');
+    const btn = document.getElementById('submitBtn');
+
+    if(!nome || !whatsapp){
+      errorBox.classList.add('show');
+      return;
+    }
+    errorBox.classList.remove('show');
+
+    const lead = {
+      nome, whatsapp, bairro,
+      papel: currentRole,
+      categoria: currentRole === 'prestador' ? categoria : null,
+      criadoEm: new Date().toISOString()
+    };
+
+    btn.textContent = 'Enviando...';
+    btn.disabled = true;
+
+    try{
+      const key = 'lead:' + Date.now() + ':' + Math.random().toString(36).slice(2,7);
+      await window.storage.set(key, JSON.stringify(lead), true);
+    }catch(err){
+      console.error('Falha ao salvar lead', err);
+    }
+
+    document.getElementById('leadForm').style.display = 'none';
+    document.getElementById('successBox').classList.add('show');
+    refreshLeadCount();
+  });
+</script>
+
+</body>
+</html>

@@ -24,6 +24,7 @@ def create_pix_payment(
     payer_identification_number: str,
     description: str | None = None,
     external_reference: str | None = None,
+    notification_url: str | None = None,
     timeout_s: float = 30.0,
 ) -> dict:
     """
@@ -40,7 +41,7 @@ def create_pix_payment(
     if id_type not in ("CPF", "CNPJ") or not id_num:
         raise ValueError("Tipo ou número de documento inválido.")
 
-    payload = {
+    payload: dict = {
         "transaction_amount": amount,
         "description": (description or "Pagamento — resolveai-app").strip()[:240],
         "payment_method_id": "pix",
@@ -52,6 +53,8 @@ def create_pix_payment(
         },
         "external_reference": (external_reference or str(uuid.uuid4())).strip()[:256],
     }
+    if notification_url:
+        payload["notification_url"] = notification_url.strip()[:500]
     headers = {
         "Authorization": f"Bearer {access_token}",
         "Content-Type": "application/json",

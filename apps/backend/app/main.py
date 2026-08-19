@@ -9,13 +9,19 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import auth, admin, admin_finance, google_oauth, webhooks, services
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
+
+from app.api import auth, admin, admin_finance, google_oauth, notifications, webhooks, services
 from app.core.config import settings
 from app.core.rate_limit import RateLimitMiddleware
 from app.core.security_headers import SecurityHeadersMiddleware
 from app.redoc_wrapper import get_redoc_html_fixed
 
 logger = logging.getLogger(__name__)
+
+_UPLOADS_DIR = Path(__file__).resolve().parents[1] / "uploads"
+_UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 @asynccontextmanager
@@ -75,10 +81,13 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.trusted_hosts_l
 
 app.include_router(auth.router)
 app.include_router(services.router)
+app.include_router(notifications.router)
 app.include_router(admin.router)
 app.include_router(admin_finance.router, prefix="/api/admin")
 app.include_router(google_oauth.router)
 app.include_router(webhooks.router)
+
+app.mount("/uploads", StaticFiles(directory=str(_UPLOADS_DIR)), name="uploads")
 
 
 if _docs:

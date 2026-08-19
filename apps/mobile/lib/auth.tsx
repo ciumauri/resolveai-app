@@ -10,6 +10,8 @@ import {
   setAccessToken,
   type User,
 } from "./api";
+import { registerDeviceForPush, unregisterCurrentDevice } from "./push";
+import { resetUnread } from "./unread";
 
 const TOKEN_KEY = "resolveai_access_token";
 
@@ -35,6 +37,7 @@ type AuthContextValue = {
   register: (data: {
     email: string;
     password: string;
+    full_name?: string;
     role?: string;
     referral_code?: string;
     city_id?: string;
@@ -69,6 +72,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setAccessToken(token);
           const u = await me();
           setUser(u);
+          void registerDeviceForPush();
         }
       } catch {
         await saveToken(null);
@@ -84,14 +88,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const res = await apiLogin(email.trim(), password);
     setAccessToken(res.access_token);
     await saveToken(res.access_token);
-    setUser(res.user);
-    return res.user;
+    try {
+      const u = await me();
+      setUser(u);
+      void registerDeviceForPush();
+      return u;
+    } catch {
+      setUser(res.user);
+      void registerDeviceForPush();
+      return res.user;
+    }
   }, []);
 
   const register = useCallback(
     async (data: {
       email: string;
       password: string;
+      full_name?: string;
       role?: string;
       referral_code?: string;
       city_id?: string;
@@ -103,8 +116,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logout = useCallback(async () => {
+    await unregisterCurrentDevice();
     setUser(null);
     setAccessToken(null);
+    resetUnread();
     await saveToken(null);
   }, []);
 

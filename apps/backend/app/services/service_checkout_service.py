@@ -3,16 +3,23 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from uuid import UUID
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.models.service_order import ServiceOrder, ServiceOrderPaymentStatus
 from app.models.user import User
 from app.services.mercado_pago_pix_service import create_pix_payment
 from app.services.mercado_pago_settings_service import MercadoPagoSettingsService
 from app.services.payment_routing_service import PaymentRoutingService
+
+
+def _pix_notification_url() -> str | None:
+    base = (settings.api_public_url or "").strip().rstrip("/")
+    if not base:
+        return None
+    return f"{base}/api/webhooks/mercadopago"
 
 
 def create_pix_for_order(
@@ -52,6 +59,7 @@ def create_pix_for_order(
             payer_identification_number=payer_document_number,
             description=f"resolveai-app pedido {order.id}",
             external_reference=str(order.id),
+            notification_url=_pix_notification_url(),
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e

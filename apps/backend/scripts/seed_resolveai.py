@@ -53,6 +53,16 @@ def main() -> None:
         else:
             print(f"Gerente já existe: {gerente_email}")
 
+        from app.models.city import City
+
+        foz = db.scalar(select(City).where(City.slug == "foz-do-iguacu"))
+        if foz:
+            foz.manager_user_id = gerente.id
+            if not gerente.city_id:
+                gerente.city_id = foz.id
+            db.commit()
+            print(f"Gerente vinculado à cidade: {foz.name}")
+
         rc = ensure_referral_code(db, gerente)
         print(f"Código de indicação: {rc.code}")
         print(f"Senha padrão: {password}")

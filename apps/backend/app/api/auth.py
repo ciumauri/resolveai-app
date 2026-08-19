@@ -1,6 +1,6 @@
 """Rotas de autenticação e cadastro (skeleton resolveai-app)."""
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
@@ -14,9 +14,11 @@ from app.schemas.user import (
     UserUpdateSlug,
     ForgotPasswordRequest,
     ResetPasswordRequest,
+    ChangePasswordRequest,
     MessageResponse,
 )
 from app.schemas.withdrawal import UserPayoutProfileUpdate
+from app.schemas.verification import VerificationSubmit
 from app.api.dependencies import get_current_user, require_role
 from app.models.user import User
 
@@ -109,6 +111,32 @@ def update_payout(
     return UserResponse.model_validate(current_user)
 
 
+@router.post("/me/verification-docs")
+async def upload_verification_doc(
+    kind: str = Query(..., description="FRONT, BACK ou SELFIE"),
+    file: UploadFile = File(...),
+    current_user: User = Depends(require_role(["PRESTADOR"])),
+    db: Session = Depends(get_db),
+):
+    """B7: sobe foto do documento / selfie para a fila D6."""
+    from app.services import verification_service
+
+    return await verification_service.upload_kyc_doc(db, current_user, kind=kind, file=file)
+
+
+@router.post("/me/verification", response_model=UserResponse)
+def submit_verification(
+    data: VerificationSubmit,
+    current_user: User = Depends(require_role(["PRESTADOR"])),
+    db: Session = Depends(get_db),
+):
+    """B7–B10: prestador envia dados KYC → PENDING até D6."""
+    from app.services import verification_service
+
+    user = verification_service.submit_verification(db, current_user, data)
+    return UserResponse.model_validate(user)
+
+
 @router.post("/forgot-password", response_model=MessageResponse)
 def forgot_password(data: ForgotPasswordRequest, db: Session = Depends(get_db)):
     return AuthService(db).request_password_reset(data)
@@ -117,6 +145,15 @@ def forgot_password(data: ForgotPasswordRequest, db: Session = Depends(get_db)):
 @router.post("/reset-password", response_model=MessageResponse)
 def reset_password(data: ResetPasswordRequest, db: Session = Depends(get_db)):
     return AuthService(db).reset_password(data)
+
+
+@router.post("/change-password", response_model=MessageResponse)
+def change_password(
+    data: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return AuthService(db).change_password(current_user, data)
 
 
 @router.delete("/me", status_code=204)

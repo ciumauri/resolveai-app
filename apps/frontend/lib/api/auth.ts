@@ -40,6 +40,10 @@ export interface User {
   payout_pix_key?: string | null
   payout_pix_key_type?: string | null
   payout_account_holder?: string | null
+  must_change_password?: boolean
+  verification_status?: string
+  full_name?: string | null
+  verification_reject_reason?: string | null
 }
 
 export interface AuthResponse {
@@ -214,6 +218,34 @@ export async function resetPassword(token: string, newPassword: string): Promise
         ? data.detail
         : "Link inválido ou expirado. Solicite uma nova redefinição.",
     )
+  }
+
+  return response.json()
+}
+
+/** Troca senha autenticada (obrigatória após reset temporário do admin). */
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string
+): Promise<{ message: string }> {
+  const token = getAccessToken()
+  if (!token) throw new Error("Usuário não autenticado")
+
+  const response = await fetch(`${API_BASE_URL}/api/auth/change-password`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      current_password: currentPassword,
+      new_password: newPassword,
+    }),
+  })
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}))
+    throw new Error(typeof data.detail === "string" ? data.detail : "Erro ao alterar senha.")
   }
 
   return response.json()

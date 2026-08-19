@@ -18,6 +18,10 @@ function mapUserFromApi(raw: {
   payout_pix_key?: string | null
   payout_pix_key_type?: string | null
   payout_account_holder?: string | null
+  must_change_password?: boolean
+  full_name?: string | null
+  verification_status?: string
+  verification_reject_reason?: string | null
 }): User {
   return {
     id: raw.id,
@@ -29,6 +33,10 @@ function mapUserFromApi(raw: {
     payout_pix_key: raw.payout_pix_key ?? undefined,
     payout_pix_key_type: raw.payout_pix_key_type ?? undefined,
     payout_account_holder: raw.payout_account_holder ?? undefined,
+    must_change_password: Boolean(raw.must_change_password),
+    full_name: raw.full_name ?? null,
+    verification_status: raw.verification_status,
+    verification_reject_reason: raw.verification_reject_reason ?? null,
   }
 }
 
@@ -76,6 +84,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (data: LoginData) => {
     const authResponse = await apiLogin(data)
     const nextUser = mapUserFromApi(authResponse.user)
+    if (nextUser.must_change_password) {
+      setUser(nextUser)
+      toast.info("Troca de senha obrigatória", {
+        description: "Defina uma nova senha para continuar.",
+      })
+      router.push("/nova-senha")
+      return
+    }
     const dest = panelHomeForRole(nextUser.role)
     if (!dest) {
       apiLogout()

@@ -34,6 +34,8 @@ export type City = {
   slug: string
   name: string
   active: boolean
+  manager_user_id?: string | null
+  manager_email?: string | null
   prestadores_count?: number
   gerentes_count?: number
   gmv_brl?: string
@@ -131,6 +133,15 @@ export const createQuote = (requestId: string, body: { amount: number; message?:
     method: "POST",
     body: JSON.stringify(body),
   })
+export const updateQuote = (
+  requestId: string,
+  quoteId: string,
+  body: { amount: number; message?: string }
+) =>
+  api<ServiceQuote>(`/api/service-requests/${requestId}/quotes/${quoteId}`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  })
 export const listQuotes = (requestId: string) =>
   api<ServiceQuote[]>(`/api/service-requests/${requestId}/quotes`)
 export const acceptQuote = (requestId: string, quoteId: string) =>
@@ -183,11 +194,18 @@ export const getMyNetwork = () =>
       prestador_id?: string
       prestador_email?: string | null
       referral_fee: string
+      expected_fee?: string
+      credited_fee?: string
+      pending_fee?: string
+      manager_fee?: string
+      referrer_fee?: string
       gross_amount: string
+      expected_gross?: string
       paid_at?: string | null
       status?: string
     }>
     total_commission_brl: string
+    total_pending_brl?: string
     prestadores_count: number
     ativos_count?: number
     commission_series?: Array<{
@@ -197,6 +215,33 @@ export const getMyNetwork = () =>
       commission_brl: string
     }>
   }>("/api/me/network")
+
+export const getMyNetworkMember = (userId: string) =>
+  api<{
+    prestador: {
+      id: string
+      email: string
+      city_id?: string | null
+      created_at?: string | null
+      paid_jobs?: number
+      commission_brl?: string
+      gross_brl?: string
+      status?: string
+    }
+    jobs: Array<{
+      order_id: string
+      prestador_id?: string
+      prestador_email?: string | null
+      referral_fee: string
+      manager_fee?: string
+      referrer_fee?: string
+      gross_amount: string
+      paid_at?: string | null
+      status?: string
+    }>
+    kyc_status: string
+    open_dispute: boolean
+  }>(`/api/me/network/${userId}`)
 export const createWithdrawal = (amount: number) =>
   api<{ id: string; amount_brl: string; status: string }>("/api/me/withdrawals", {
     method: "POST",
@@ -265,7 +310,11 @@ export const adminListWithdrawals = (params?: {
     total: number
   }>(`/api/admin/finance/withdrawals${qs ? `?${qs}` : ""}`)
 }
-export const adminPatchWithdrawal = (id: string, status: "PAID" | "REJECTED", admin_notes?: string) =>
+export const adminPatchWithdrawal = (
+  id: string,
+  status: "APPROVED" | "PAID" | "REJECTED",
+  admin_notes?: string
+) =>
   api(`/api/admin/finance/withdrawals/${id}`, {
     method: "PATCH",
     body: JSON.stringify({ status, admin_notes }),
@@ -298,21 +347,225 @@ export const adminPromoteGerente = (id: string) =>
   api<AdminUser>(`/api/admin/users/${id}/promote-gerente`, { method: "POST" })
 export const adminRegenerateReferralCode = (id: string) =>
   api<AdminUser>(`/api/admin/users/${id}/regenerate-referral-code`, { method: "POST" })
+export const adminResetUserPassword = (id: string) =>
+  api<{
+    message: string
+    email: string
+    temporary_password: string
+    must_change_password: boolean
+  }>(`/api/admin/users/${id}/reset-password`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  })
 export const adminListOrders = () =>
   api<{
     items: Array<{
       id: string
+      request_id?: string
       gross_amount: string
       platform_fee: string
       referral_fee: string
+      manager_fee?: string
+      referrer_fee?: string
       provider_net: string
       contratante_email?: string
       prestador_email?: string
+      city_manager_email?: string | null
+      referrer_email?: string | null
       paid_at?: string
       psp_provider?: string | null
     }>
     total: number
   }>("/api/admin/finance/orders")
+
+export const adminGetOrder = (id: string) =>
+  api<{
+    id: string
+    request_id: string
+    gross_amount: string
+    platform_fee: string
+    referral_fee: string
+    manager_fee: string
+    referrer_fee: string
+    provider_net: string
+    payment_status: string
+    psp_provider?: string | null
+    open_dispute?: boolean
+    dispute?: {
+      id: string
+      status: string
+      reason: string
+      held_amount: string
+      resolution?: string | null
+    } | null
+    created_at?: string | null
+    paid_at?: string | null
+    request?: {
+      id?: string | null
+      title?: string | null
+      status?: string | null
+      address_text?: string | null
+      neighborhood?: string | null
+      description?: string | null
+    } | null
+    parties: {
+      contratante?: { id: string; email: string } | null
+      prestador?: { id: string; email: string } | null
+      city_manager?: { id: string; email: string } | null
+      referrer?: { id: string; email: string } | null
+    }
+    quotes: Array<{
+      id: string
+      prestador_id: string
+      amount: string
+      status: string
+      created_at?: string | null
+    }>
+    ledger_transactions: Array<{
+      id: string
+      amount: string
+      type: string
+      reason: string
+      created_at?: string | null
+    }>
+    timeline: Array<{
+      at?: string | null
+      event: string
+      status?: string
+      detail?: string
+    }>
+  }>(`/api/admin/finance/orders/${id}`)
+
+export type AdminDispute = {
+  id: string
+  service_order_id: string
+  request_id: string
+  reason: string
+  client_message?: string | null
+  provider_message?: string | null
+  held_amount: string
+  status: string
+  resolution?: string | null
+  admin_notes?: string | null
+  deadline_at?: string | null
+  created_at?: string | null
+  resolved_at?: string | null
+  contratante_email?: string | null
+  prestador_email?: string | null
+  gross_amount?: string | null
+  order_ref?: string | null
+}
+
+export const adminListDisputes = (params?: { status?: string; limit?: number }) => {
+  const q = new URLSearchParams()
+  if (params?.status) q.set("status", params.status)
+  if (params?.limit) q.set("limit", String(params.limit))
+  const qs = q.toString()
+  return api<{
+    items: AdminDispute[]
+    total: number
+    held_open: string
+  }>(`/api/admin/disputes${qs ? `?${qs}` : ""}`)
+}
+
+export const adminResolveDispute = (
+  id: string,
+  body: {
+    resolution: "RELEASE_FULL" | "SPLIT" | "REFUND"
+    admin_notes?: string
+    provider_message?: string
+  }
+) =>
+  api<AdminDispute>(`/api/admin/disputes/${id}/resolve`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  })
+
+export type AdminVerification = {
+  id: string
+  email: string
+  full_name?: string | null
+  cpf?: string | null
+  birth_date?: string | null
+  verification_status: string
+  verification_doc_front: boolean
+  verification_doc_back: boolean
+  verification_selfie: boolean
+  verification_doc_front_url?: string | null
+  verification_doc_back_url?: string | null
+  verification_selfie_url?: string | null
+  verification_submitted_at?: string | null
+  verification_reviewed_at?: string | null
+  verification_admin_notes?: string | null
+  verification_reject_reason?: string | null
+  city_id?: string | null
+  city_name?: string | null
+  created_at?: string | null
+  payout_pix_key?: string | null
+  payout_pix_key_type?: string | null
+  payout_account_holder?: string | null
+  referred_by_email?: string | null
+  referred_by_name?: string | null
+  referral_code?: string | null
+}
+
+export const adminListVerifications = (params?: {
+  status?: string
+  limit?: number
+  oldest_first?: boolean
+}) => {
+  const q = new URLSearchParams()
+  if (params?.status) q.set("status", params.status)
+  if (params?.limit) q.set("limit", String(params.limit))
+  if (params?.oldest_first === false) q.set("oldest_first", "false")
+  const qs = q.toString()
+  return api<{
+    items: AdminVerification[]
+    total: number
+    pending_count: number
+    oldest_pending_at?: string | null
+  }>(`/api/admin/verifications${qs ? `?${qs}` : ""}`)
+}
+
+export const adminApproveVerification = (userId: string, body?: { admin_notes?: string }) =>
+  api<AdminVerification>(`/api/admin/verifications/${userId}/approve`, {
+    method: "POST",
+    body: JSON.stringify(body || {}),
+  })
+
+export const adminRejectVerification = (
+  userId: string,
+  body: { reason: string; admin_notes?: string }
+) =>
+  api<AdminVerification>(`/api/admin/verifications/${userId}/reject`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  })
+
+export const adminListRequests = (params?: { status?: string; limit?: number }) => {
+  const q = new URLSearchParams()
+  if (params?.status) q.set("status", params.status)
+  if (params?.limit) q.set("limit", String(params.limit))
+  const qs = q.toString()
+  return api<{
+    items: Array<{
+      id: string
+      title?: string | null
+      description: string
+      status: string
+      urgency: string
+      neighborhood?: string | null
+      address_text: string
+      city_name?: string | null
+      category_name?: string | null
+      contratante_email?: string | null
+      quotes_count: number
+      notified_count: number
+      created_at?: string | null
+    }>
+    total: number
+  }>(`/api/admin/finance/requests${qs ? `?${qs}` : ""}`)
+}
 
 export const adminListCities = (params?: { year?: number; month?: number }) => {
   const q = new URLSearchParams()
@@ -323,8 +576,15 @@ export const adminListCities = (params?: { year?: number; month?: number }) => {
 }
 export const adminCreateCity = (body: { name: string; slug?: string; active?: boolean }) =>
   api<City>("/api/admin/cities", { method: "POST", body: JSON.stringify(body) })
-export const adminPatchCity = (id: string, body: { name?: string; active?: boolean }) =>
-  api<City>(`/api/admin/cities/${id}`, { method: "PATCH", body: JSON.stringify(body) })
+export const adminPatchCity = (
+  id: string,
+  body: {
+    name?: string
+    active?: boolean
+    manager_user_id?: string | null
+    clear_manager?: boolean
+  }
+) => api<City>(`/api/admin/cities/${id}`, { method: "PATCH", body: JSON.stringify(body) })
 
 export const adminListCategories = () => api<Category[]>("/api/admin/categories")
 export const adminCreateCategory = (body: {
@@ -335,7 +595,7 @@ export const adminCreateCategory = (body: {
 }) => api<Category>("/api/admin/categories", { method: "POST", body: JSON.stringify(body) })
 export const adminPatchCategory = (
   id: string,
-  body: { name?: string; description?: string; active?: boolean }
+  body: { name?: string; description?: string | null; active?: boolean }
 ) => api<Category>(`/api/admin/categories/${id}`, { method: "PATCH", body: JSON.stringify(body) })
 
 export const adminGetStripe = () =>
@@ -366,6 +626,29 @@ export const adminPutPaymentRouting = (body: {
   pix_provider?: string
   card_provider?: string
 }) => api("/api/admin/payment-routing", { method: "PUT", body: JSON.stringify(body) })
+
+export const adminGetLedgerSettings = () =>
+  api<{
+    platform_fee_percent: number | string
+    referral_fee_percent: number | string
+    manager_fee_percent: number | string
+    referrer_fee_percent: number | string
+    provider_net_percent: number | string
+  }>("/api/admin/ledger-settings")
+export const adminPutLedgerSettings = (body: {
+  platform_fee_percent?: number
+  manager_fee_percent?: number
+  referrer_fee_percent?: number
+  provider_net_percent?: number
+  referral_fee_percent?: number
+}) =>
+  api<{
+    platform_fee_percent: number | string
+    referral_fee_percent: number | string
+    manager_fee_percent: number | string
+    referrer_fee_percent: number | string
+    provider_net_percent: number | string
+  }>("/api/admin/ledger-settings", { method: "PUT", body: JSON.stringify(body) })
 
 export const adminGetPrestadorCategories = (userId: string) =>
   api<string[]>(`/api/admin/users/${userId}/categories`)

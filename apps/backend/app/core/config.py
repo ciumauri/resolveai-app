@@ -94,8 +94,13 @@ class Settings(BaseSettings):
     sendgrid_from_name: str = "resolveai-app"
     # URL pública do site (links em emails). Ex.: http://localhost:3000
     frontend_url: str = Field(default="", validation_alias="FRONTEND_URL")
+    # URL pública da API (notification_url PIX / webhooks). Ex.: https://api.resolveai.app
+    api_public_url: str = Field(default="", validation_alias="API_PUBLIC_URL")
     # Recebe cópia de pedidos de saque (PIX); vazio = não envia email ao admin
     platform_finance_notification_email: str = ""
+
+    # Expo Push API (opcional; sem token o envio ainda funciona).
+    expo_access_token: str = Field(default="", validation_alias="EXPO_ACCESS_TOKEN")
 
     # Processamento com IA (Hugging Face ou Pillow local — substitui Gemini)
     huggingface_token: str = ""  # Token em https://huggingface.co/settings/tokens (opcional; sem token usa Pillow)
