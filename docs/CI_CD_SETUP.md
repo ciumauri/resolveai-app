@@ -14,19 +14,20 @@ Deploy automático no droplet DigitalOcean via SSH.
 | `SERVER_USER` | `root` |
 | `SERVER_HOST` | `64.23.143.175` |
 
-> **Erro comum:** `ssh-private-key argument is empty` → o repositório **resolveai-app** ainda não tem essas secrets (o tubequant no mesmo droplet já tem). Copie os mesmos valores ou rode:
+> **Erro comum:** workflow diz que `SSH_PRIVATE_KEY` está vazia mesmo depois de “adicionar”:
+>
+> 1. Tem que ser **Repository secrets** em  
+>    https://github.com/ciumauri/resolveai-app/settings/secrets/actions  
+>    (aba **Actions** → seção **Repository secrets**).  
+>    Se estiver só em **Environments** (ex.: `production`), o job **não vê**.
+> 2. Nomes **exatos**: `SSH_PRIVATE_KEY`, `SERVER_HOST`, `SERVER_USER`
+> 3. Depois de criar/editar, **Re-run** o workflow (ou push em `main`)
+> 4. Valor de `SSH_PRIVATE_KEY` = saída completa de `cat ~/.ssh/id_rsa`
 >
 > ```bash
 > gh auth login
 > ./scripts/setup-github-deploy-secrets.sh
 > ```
->
-> Manual: GitHub → **ciumauri/resolveai-app** → Settings → Secrets → Actions → New secret.
-
-> Nomes alternativos aceitos pelo workflow:
-> - Chave SSH: `DEPLOY_SSH_KEY` ou `SSH_KEY`
-> - Host: `DROPLET_HOST` ou `HOST`
-> - Usuário: `DEPLOY_USER` (senão cai em `root`)
 
 ## Como funciona
 
