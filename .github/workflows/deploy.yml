@@ -1,9 +1,11 @@
+# Secrets obrigatórios (Settings → Secrets → Actions):
+#   SSH_PRIVATE_KEY, SERVER_HOST, SERVER_USER (root)
+# Setup rápido: ./scripts/setup-github-deploy-secrets.sh
 name: Deploy Resolveaí
 
 on:
   push:
     branches:
-      - test
       - main
   workflow_dispatch:
 
@@ -15,48 +17,50 @@ jobs:
       - name: Checkout código
         uses: actions/checkout@v4
 
-      - name: Configurar SSH
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          # Suporte a nomes alternativos caso o repositório tenha sido configurado com outro padrão.
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY || secrets.DEPLOY_SSH_KEY || secrets.SSH_KEY }}
-
-      - name: Validar secrets SSH
+      - name: Validar e configurar SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY || secrets.DEPLOY_SSH_KEY || secrets.SSH_KEY }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST || secrets.DROPLET_HOST || secrets.HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER || secrets.DROPLET_USER }}
         run: |
-          KEY="${{ secrets.SSH_PRIVATE_KEY || secrets.DEPLOY_SSH_KEY || secrets.SSH_KEY }}"
-          HOST="${{ secrets.SERVER_HOST || secrets.DROPLET_HOST || secrets.HOST }}"
-          USER="${{ secrets.SERVER_USER || secrets.DROPLET_USER || 'root' }}"
-          if [ -z "$KEY" ]; then
-            echo "Erro: nenhuma secret SSH encontrada. Defina SSH_PRIVATE_KEY (ou DEPLOY_SSH_KEY / SSH_KEY) em Settings → Secrets."
+          set -e
+          if [ -z "$SSH_PRIVATE_KEY" ]; then
+            echo "::error title=Secret SSH ausente::Configure SSH_PRIVATE_KEY em https://github.com/ciumauri/resolveai-app/settings/secrets/actions — use a mesma chave privada do deploy do tubequant (cat ~/.ssh/id_rsa ou a chave deploy do droplet)."
             exit 1
           fi
-          if [ -z "$HOST" ]; then
-            echo "Erro: nenhuma secret de host encontrada. Defina SERVER_HOST (ou DROPLET_HOST / HOST) em Settings → Secrets."
+          if [ -z "$SERVER_HOST" ]; then
+            echo "::error title=Secret SERVER_HOST ausente::Configure SERVER_HOST=64.23.143.175 em Settings → Secrets → Actions."
             exit 1
           fi
-
-      - name: Adicionar servidor ao known_hosts
-        run: |
-          HOST="${{ secrets.SERVER_HOST || secrets.DROPLET_HOST || secrets.HOST }}"
-          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+          USER="${SERVER_USER:-root}"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          eval "$(ssh-agent -s)"
+          ssh-add ~/.ssh/deploy_key
+          ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          echo "SSH_USER=$USER" >> "$GITHUB_ENV"
+          echo "SSH_HOST=$SERVER_HOST" >> "$GITHUB_ENV"
 
       - name: Enviar arquivos para o servidor
         run: |
           set -e
-          USER="${{ secrets.SERVER_USER || secrets.DROPLET_USER || 'root' }}"
-          HOST="${{ secrets.SERVER_HOST || secrets.DROPLET_HOST || secrets.HOST }}"
-          REMOTE="${USER}@${HOST}"
+          REMOTE="${SSH_USER}@${SSH_HOST}"
           DEST="/opt/repositories/resolveai-app"
 
-          ssh "$REMOTE" "mkdir -p $DEST/apps/backend $DEST/apps/frontend $DEST/nginx/conf.d"
+          ssh -o StrictHostKeyChecking=yes "$REMOTE" "mkdir -p $DEST/apps/backend $DEST/apps/frontend $DEST/nginx/conf.d"
 
           echo "Enviando compose e lockfiles..."
-          scp docker-compose.resolveai.yml \
+          scp -o StrictHostKeyChecking=yes \
+            docker-compose.resolveai.yml \
             package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json \
             "$REMOTE:$DEST/"
 
           echo "Enviando backend..."
           rsync -az --delete \
+            -e "ssh -o StrictHostKeyChecking=yes" \
             --exclude '__pycache__' \
             --exclude '.venv' \
             --exclude '*.pyc' \
@@ -66,21 +70,20 @@ jobs:
 
           echo "Enviando frontend..."
           rsync -az --delete \
+            -e "ssh -o StrictHostKeyChecking=yes" \
             --exclude 'node_modules' \
             --exclude '.next' \
             --exclude 'coverage' \
             apps/frontend/ "$REMOTE:$DEST/apps/frontend/"
 
           echo "Enviando nginx..."
-          rsync -az nginx/ "$REMOTE:$DEST/nginx/"
+          rsync -az -e "ssh -o StrictHostKeyChecking=yes" nginx/ "$REMOTE:$DEST/nginx/"
 
           echo "Arquivos enviados"
 
       - name: Deploy no servidor
         run: |
-          USER="${{ secrets.SERVER_USER || secrets.DROPLET_USER || 'root' }}"
-          HOST="${{ secrets.SERVER_HOST || secrets.DROPLET_HOST || secrets.HOST }}"
-          ssh "${USER}@${HOST}" 'set -e
+          ssh -o StrictHostKeyChecking=yes "${SSH_USER}@${SSH_HOST}" 'set -e
             cd /opt/repositories/resolveai-app
 
             if command -v docker-compose >/dev/null 2>&1; then
@@ -118,8 +121,7 @@ jobs:
       - name: Health Check
         run: |
           sleep 15
-          HOST="${{ secrets.SERVER_HOST || secrets.DROPLET_HOST || secrets.HOST }}"
-          if curl -fsS -H "Host: api-resolveai.registraae.com" "http://${HOST}/health"; then
+          if curl -fsS -H "Host: api-resolveai.registraae.com" "http://${SSH_HOST}/health"; then
             echo ""
             echo "Health check OK"
           else
