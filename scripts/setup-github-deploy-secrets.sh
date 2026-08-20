@@ -42,5 +42,5 @@ gh secret set SERVER_USER -R "$REPO" -b "$SERVER_USER"
 
 echo ""
 echo "Secrets configurados. Rode o workflow:"
-echo "  gh workflow run deploy.yml -R $REPO --ref test"
+echo "  gh workflow run deploy.yml -R $REPO --ref main"
 echo "Ou: GitHub → Actions → Deploy Resolveaí → Run workflow"

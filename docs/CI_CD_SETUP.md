@@ -30,7 +30,7 @@ Deploy automático no droplet DigitalOcean via SSH.
 
 ## Como funciona
 
-1. Push em `test` ou `main` (ou **Actions → Deploy Resolveaí → Run workflow**)
+1. Push em `main` (ou **Actions → Deploy Resolveaí → Run workflow**)
 2. O workflow envia compose, backend, frontend e nginx para `/opt/repositories/resolveai-app`
 3. Roda `docker compose -f docker-compose.resolveai.yml up -d --build`
 4. Health check em `http://HOST:8003/health`

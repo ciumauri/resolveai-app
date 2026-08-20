@@ -6,7 +6,6 @@ name: Deploy Resolveaí
 on:
   push:
     branches:
-      - test
       - main
   workflow_dispatch:
 
