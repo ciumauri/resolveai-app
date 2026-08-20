@@ -1,6 +1,4 @@
-# Secrets obrigatórios (Repository secrets — NÃO Environment):
-#   SSH_PRIVATE_KEY, SERVER_HOST, SERVER_USER
-# Setup: ./scripts/setup-github-deploy-secrets.sh
+# Secrets: SSH_PRIVATE_KEY, SERVER_HOST, SERVER_USER (Repository secrets)
 name: Deploy Resolveaí
 
 on:
@@ -19,21 +17,15 @@ jobs:
 
       - name: Diagnóstico das secrets
         run: |
-          echo "Checando se as Repository secrets existem (sem revelar valores)..."
           echo "SSH_PRIVATE_KEY set? ${{ secrets.SSH_PRIVATE_KEY != '' }}"
           echo "SERVER_HOST set? ${{ secrets.SERVER_HOST != '' }}"
           echo "SERVER_USER set? ${{ secrets.SERVER_USER != '' }}"
           if [ "${{ secrets.SSH_PRIVATE_KEY != '' }}" != "true" ]; then
-            echo ""
-            echo "::error::SSH_PRIVATE_KEY vazia ou inexistente neste repositório."
-            echo "Abra: https://github.com/ciumauri/resolveai-app/settings/secrets/actions"
-            echo "Precisa ser 'Repository secrets' (aba Actions), NÃO 'Environment secrets'."
-            echo "Nome EXATO: SSH_PRIVATE_KEY"
-            echo "Valor: chave privada completa (-----BEGIN ... -----END ...)"
+            echo "::error::SSH_PRIVATE_KEY vazia. Repository secrets em Settings → Secrets → Actions."
             exit 1
           fi
           if [ "${{ secrets.SERVER_HOST != '' }}" != "true" ]; then
-            echo "::error::SERVER_HOST vazia. Crie a secret SERVER_HOST=64.23.143.175"
+            echo "::error::SERVER_HOST vazia."
             exit 1
           fi
 
@@ -47,39 +39,59 @@ jobs:
           USER="${SERVER_USER:-root}"
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          # Chave pode vir com \n literais se colada mal no GitHub
-          printf '%s\n' "$SSH_PRIVATE_KEY" | sed 's/\r$//' > ~/.ssh/deploy_key
+
+          # Normaliza chave (CRLF, \n literais se colaram numa linha só)
+          printf '%s' "$SSH_PRIVATE_KEY" | tr -d '\r' | sed 's/\\n/\n/g' > ~/.ssh/deploy_key
+          # Garante newline final (OpenSSH exige)
+          printf '\n' >> ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
           if ! grep -q "BEGIN .*PRIVATE KEY" ~/.ssh/deploy_key; then
-            echo "::error::SSH_PRIVATE_KEY não parece uma chave privada PEM (falta BEGIN PRIVATE KEY)."
-            echo "Cole o arquivo inteiro: cat ~/.ssh/id_rsa"
+            echo "::error::SSH_PRIVATE_KEY não parece PEM (falta BEGIN PRIVATE KEY)."
             exit 1
           fi
-          chmod 600 ~/.ssh/deploy_key
-          eval "$(ssh-agent -s)"
-          ssh-add ~/.ssh/deploy_key
+
+          # Config persiste entre steps (o ssh-agent NÃO persiste sozinho)
+          cat > ~/.ssh/config <<EOF
+Host deploy-target
+  HostName ${SERVER_HOST}
+  User ${USER}
+  IdentityFile ~/.ssh/deploy_key
+  IdentitiesOnly yes
+  StrictHostKeyChecking yes
+EOF
+          chmod 600 ~/.ssh/config
+
           ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
           chmod 644 ~/.ssh/known_hosts
+
+          # Teste real de autenticação neste step
+          ssh -o BatchMode=yes deploy-target 'echo SSH_AUTH_OK'
+
           echo "SSH_USER=$USER" >> "$GITHUB_ENV"
           echo "SSH_HOST=$SERVER_HOST" >> "$GITHUB_ENV"
-          echo "SSH ok para ${USER}@${SERVER_HOST}"
+          echo "SSH_OPTS=-F $HOME/.ssh/config" >> "$GITHUB_ENV"
+          echo "SSH ok: ${USER}@${SERVER_HOST}"
 
       - name: Enviar arquivos para o servidor
         run: |
           set -e
-          REMOTE="${SSH_USER}@${SSH_HOST}"
+          REMOTE="deploy-target"
           DEST="/opt/repositories/resolveai-app"
+          SSH="ssh -F $HOME/.ssh/config"
+          SCP="scp -F $HOME/.ssh/config"
+          RSH="ssh -F $HOME/.ssh/config"
 
-          ssh -o StrictHostKeyChecking=yes "$REMOTE" "mkdir -p $DEST/apps/backend $DEST/apps/frontend $DEST/nginx/conf.d"
+          $SSH "$REMOTE" "mkdir -p $DEST/apps/backend $DEST/apps/frontend $DEST/nginx/conf.d"
 
           echo "Enviando compose e lockfiles..."
-          scp -o StrictHostKeyChecking=yes \
+          $SCP \
             docker-compose.resolveai.yml \
             package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json \
             "$REMOTE:$DEST/"
 
           echo "Enviando backend..."
-          rsync -az --delete \
-            -e "ssh -o StrictHostKeyChecking=yes" \
+          rsync -az --delete -e "$RSH" \
             --exclude '__pycache__' \
             --exclude '.venv' \
             --exclude '*.pyc' \
@@ -88,21 +100,20 @@ jobs:
             apps/backend/ "$REMOTE:$DEST/apps/backend/"
 
           echo "Enviando frontend..."
-          rsync -az --delete \
-            -e "ssh -o StrictHostKeyChecking=yes" \
+          rsync -az --delete -e "$RSH" \
             --exclude 'node_modules' \
             --exclude '.next' \
             --exclude 'coverage' \
             apps/frontend/ "$REMOTE:$DEST/apps/frontend/"
 
           echo "Enviando nginx..."
-          rsync -az -e "ssh -o StrictHostKeyChecking=yes" nginx/ "$REMOTE:$DEST/nginx/"
+          rsync -az -e "$RSH" nginx/ "$REMOTE:$DEST/nginx/"
 
           echo "Arquivos enviados"
 
       - name: Deploy no servidor
         run: |
-          ssh -o StrictHostKeyChecking=yes "${SSH_USER}@${SSH_HOST}" 'set -e
+          ssh -F "$HOME/.ssh/config" deploy-target 'set -e
             cd /opt/repositories/resolveai-app
 
             if command -v docker-compose >/dev/null 2>&1; then
