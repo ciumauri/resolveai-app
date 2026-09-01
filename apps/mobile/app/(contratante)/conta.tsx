@@ -13,6 +13,7 @@ import {
 } from "@/lib/account";
 import {
   AlertPopup,
+  BackButton,
   Chip,
   Field,
   Label,
@@ -67,9 +68,7 @@ export default function ContaScreen() {
   if (section === "addresses") {
     return (
       <Screen scroll>
-        <Pressable onPress={() => setSection("menu")} style={{ marginBottom: spacing.sm }}>
-          <Text style={{ fontFamily: fonts.bodySemi, color: colors.ink }}>← Conta</Text>
-        </Pressable>
+        <BackButton label="Conta" onPress={() => setSection("menu")} style={{ marginBottom: spacing.sm }} />
         <Title>Meus endereços</Title>
         <Subtitle>Usados ao descrever um serviço.</Subtitle>
 
@@ -136,9 +135,7 @@ export default function ContaScreen() {
   if (section === "payment") {
     return (
       <Screen scroll>
-        <Pressable onPress={() => setSection("menu")} style={{ marginBottom: spacing.sm }}>
-          <Text style={{ fontFamily: fonts.bodySemi, color: colors.ink }}>← Conta</Text>
-        </Pressable>
+        <BackButton label="Conta" onPress={() => setSection("menu")} style={{ marginBottom: spacing.sm }} />
         <Title>Formas de pagamento</Title>
         <Subtitle>Dados para agilizar o checkout PIX.</Subtitle>
 

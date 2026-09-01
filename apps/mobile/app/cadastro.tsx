@@ -3,7 +3,7 @@ import { Linking, Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useAuth } from "@/lib/auth";
 import { listCities, type City } from "@/lib/api";
-import { AlertPopup, Field, PasswordField, PrimaryButton, Screen } from "@/components/ui";
+import { AlertPopup, BackButton, Field, PasswordField, PrimaryButton, Screen } from "@/components/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 /** A16 — Completar cadastro (contratante; hi-fi sem SMS) */
@@ -63,9 +63,7 @@ export default function CadastroScreen() {
 
   return (
     <Screen scroll>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ marginBottom: 20 }}>
-        <Text style={{ fontSize: 22, color: colors.ink }}>←</Text>
-      </Pressable>
+      <BackButton style={{ marginBottom: 20 }} />
 
       <View
         style={{

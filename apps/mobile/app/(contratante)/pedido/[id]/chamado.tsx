@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { getOrderForRequest, openOrderDispute } from "@/lib/api";
 import {
   AlertPopup,
+  BackButton,
   Card,
   Field,
   Label,
@@ -69,9 +70,7 @@ export default function AbrirChamadoScreen() {
 
   return (
     <Screen scroll>
-      <Pressable onPress={() => router.back()} style={{ marginBottom: spacing.sm }}>
-        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: colors.ink }}>← Voltar</Text>
-      </Pressable>
+      <BackButton label="Voltar" style={{ marginBottom: spacing.sm }} />
       <Title>Abrir chamado</Title>
       <Subtitle>Problema com o serviço — o escrow fica travado até a decisão.</Subtitle>
 
