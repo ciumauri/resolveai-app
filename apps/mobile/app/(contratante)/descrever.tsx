@@ -39,9 +39,11 @@ export default function DescreverScreen() {
   const params = useLocalSearchParams<{
     categoryId?: string | string[];
     cityId?: string | string[];
+    draft?: string | string[];
   }>();
   const categoryId = firstParam(params.categoryId);
   const cityParam = firstParam(params.cityId);
+  const draftKey = firstParam(params.draft);
   const [cities, setCities] = useState<City[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
@@ -59,7 +61,24 @@ export default function DescreverScreen() {
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
   const [gpsCoords, setGpsCoords] = useState<{ latitude: number; longitude: number } | null>(null);
 
-  /** Aba reutiliza a tela — sync sempre que a home manda outra categoria/cidade. */
+  const resetDraftFields = useCallback(() => {
+    setTitle("");
+    setDescription("");
+    setPhotos([]);
+    setUrgency("TODAY");
+    setAlert(null);
+    setBusy(false);
+  }, []);
+
+  /** Aba reutiliza a tela — novo draft da home limpa o formulário do pedido anterior. */
+  useEffect(() => {
+    if (!draftKey) return;
+    if (categoryId) setCatId(categoryId);
+    if (cityParam) setCityId(cityParam);
+    resetDraftFields();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só limpa em novo draft da home
+  }, [draftKey, resetDraftFields]);
+
   useEffect(() => {
     if (categoryId) setCatId(categoryId);
   }, [categoryId]);
@@ -189,6 +208,7 @@ export default function DescreverScreen() {
           /* pedido já criado — segue */
         }
       }
+      resetDraftFields();
       router.replace(`/(contratante)/pedido/${req.id}`);
     } catch (e) {
       setAlert({
