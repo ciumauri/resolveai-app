@@ -2,7 +2,7 @@ import { Tabs } from "expo-router";
 import { Text } from "react-native";
 import { AuthGate } from "@/components/auth-gate";
 import { TabBarIcon } from "@/components/tab-bar-icon";
-import { hiddenTabBar, useAppTabBarStyle } from "@/lib/tab-bar";
+import { appTabBarSafeAreaInsets, hiddenTabBar, useAppTabBarStyle } from "@/lib/tab-bar";
 import { useUnreadMessages } from "@/lib/unread";
 import { colors, fonts } from "@/lib/theme";
 
@@ -33,6 +33,7 @@ export default function ContratanteLayout() {
           tabBarActiveTintColor: colors.brand,
           tabBarInactiveTintColor: colors.muted,
           tabBarStyle,
+          safeAreaInsets: appTabBarSafeAreaInsets,
           headerShown: false,
         }}
       >

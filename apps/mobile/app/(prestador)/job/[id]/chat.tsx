@@ -3,6 +3,7 @@ import { Linking, Pressable, Text, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { getOrderForRequest, getServiceRequest, type ServiceRequest } from "@/lib/api";
 import { useChat } from "@/lib/use-chat";
+import { BackButton } from "@/components/ui";
 import { ChatBubble, ChatShell } from "@/components/chat-shell";
 import { colors, fonts, spacing } from "@/lib/theme";
 
@@ -65,9 +66,7 @@ export default function PrestadorChatScreen() {
             gap: 12,
           }}
         >
-          <Pressable onPress={() => router.back()}>
-            <Text style={{ fontSize: 20, color: colors.ink }}>←</Text>
-          </Pressable>
+          <BackButton />
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: fonts.display, fontSize: 17, color: colors.ink }}>
               Cliente

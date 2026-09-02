@@ -12,6 +12,18 @@ function minTopInset() {
   return 44;
 }
 
+/** Barra de navegação do Android (3 botões) quando edge-to-edge reporta inset 0. */
+function minBottomInset() {
+  if (Platform.OS === "android") return 48;
+  return 0;
+}
+
+/** Inset inferior da tab bar — respeita gesture nav quando o sistema informa valor > 0. */
+export function useTabBarBottomInset() {
+  const insets = useSafeAreaInsets();
+  return Math.max(insets.bottom, minBottomInset());
+}
+
 export function useSafeTopPad(extra = 0) {
   const insets = useSafeAreaInsets();
   return Math.max(insets.top, minTopInset()) + extra;
@@ -23,5 +35,5 @@ export function useSafeTopPad(extra = 0) {
  */
 export function useSafeBottomPad(extra = 32) {
   const insets = useSafeAreaInsets();
-  return Math.max(insets.bottom, 16) + extra;
+  return Math.max(insets.bottom, minBottomInset(), 16) + extra;
 }

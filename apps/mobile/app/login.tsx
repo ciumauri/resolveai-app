@@ -3,7 +3,7 @@ import { Linking, Pressable, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/lib/auth";
 import { friendlyErrorMessage } from "@/lib/errors";
-import { AlertPopup, Field, PasswordField, PrimaryButton, Screen } from "@/components/ui";
+import { AlertPopup, BackButton, Field, PasswordField, PrimaryButton, Screen } from "@/components/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 /** A14 — Entrar (e-mail/senha; hi-fi sem SMS) */
@@ -52,9 +52,7 @@ export default function LoginScreen() {
 
   return (
     <Screen scroll>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ marginBottom: 28 }}>
-        <Text style={{ fontSize: 22, color: colors.ink }}>←</Text>
-      </Pressable>
+      <BackButton style={{ marginBottom: 28 }} />
 
       <Text
         style={{

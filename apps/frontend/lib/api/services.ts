@@ -68,6 +68,8 @@ export type ServiceRequest = {
   category_name?: string | null
   notified_count?: number
   quotes_count?: number
+  quoted_by_me?: boolean
+  my_quote_id?: string | null
 }
 export type ServiceQuote = {
   id: string

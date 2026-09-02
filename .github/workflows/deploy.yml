@@ -51,15 +51,16 @@ jobs:
             exit 1
           fi
 
-          # Config persiste entre steps (o ssh-agent NÃO persiste sozinho)
-          cat > ~/.ssh/config <<EOF
-Host deploy-target
-  HostName ${SERVER_HOST}
-  User ${USER}
-  IdentityFile ~/.ssh/deploy_key
-  IdentitiesOnly yes
-  StrictHostKeyChecking yes
-EOF
+          # Config persiste entre steps (o ssh-agent NÃO persiste sozinho).
+          # Evita heredoc: linhas na coluna 0 quebram o YAML do workflow.
+          {
+            echo "Host deploy-target"
+            echo "  HostName ${SERVER_HOST}"
+            echo "  User ${USER}"
+            echo "  IdentityFile ~/.ssh/deploy_key"
+            echo "  IdentitiesOnly yes"
+            echo "  StrictHostKeyChecking yes"
+          } > ~/.ssh/config
           chmod 600 ~/.ssh/config
 
           ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts

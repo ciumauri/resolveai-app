@@ -7,7 +7,7 @@ import {
   View,
   type GestureResponderEvent,
 } from "react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { listCategories, setMyCategories, updatePrestadorProfile, type Category } from "@/lib/api";
 import {
   RadiusMapPreview,
@@ -35,6 +35,8 @@ const RADIUS_MAX = 20;
 
 /** B8 — Categorias e área · 3 de 4 · slider + Google Maps */
 export default function OnboardingCategorias() {
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const editOnly = mode === "edit";
   const [cats, setCats] = useState<Category[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [radiusKm, setRadiusKm] = useState(12);
@@ -114,18 +116,26 @@ export default function OnboardingCategorias() {
     } catch {
       /* perfil público — segue o onboarding mesmo se a API falhar */
     }
+    if (editOnly) {
+      router.replace("/(prestador)/conta");
+      return;
+    }
     router.push("/onboarding/pix");
   };
 
   return (
     <Screen scroll>
       <BackHeader />
-      <ProgressSteps step={3} total={4} />
+      {!editOnly ? <ProgressSteps step={3} total={4} /> : null}
       <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted, letterSpacing: 1.2 }}>
-        CADASTRO · 3 DE 4
+        {editOnly ? "PERFIL" : "CADASTRO · 3 DE 4"}
       </Text>
-      <Title>O que você faz</Title>
-      <Subtitle>Escolha até 3 categorias e a área de atendimento.</Subtitle>
+      <Title>{editOnly ? "Categorias e área" : "O que você faz"}</Title>
+      <Subtitle>
+        {editOnly
+          ? "Atualize até 3 categorias e o raio de atendimento."
+          : "Escolha até 3 categorias e a área de atendimento."}
+      </Subtitle>
 
       <Label>Categorias (até 3)</Label>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: spacing.md }}>
@@ -217,7 +227,7 @@ export default function OnboardingCategorias() {
         })}
       </View>
 
-      <PrimaryButton label="Continuar" onPress={continueNext} />
+      <PrimaryButton label={editOnly ? "Salvar" : "Continuar"} onPress={continueNext} />
     </Screen>
   );
 }

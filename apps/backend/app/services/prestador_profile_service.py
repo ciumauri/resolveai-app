@@ -91,12 +91,29 @@ def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
     return 2 * r * math.asin(math.sqrt(min(1.0, a)))
 
 
-def within_service_radius(prestador: User, *, lat: float | None, lng: float | None) -> bool:
-    """Se o prestador configurou base+raio e o pedido tem geo, exige estar no raio.
+# Centro de Foz usado como fallback no app quando o GPS falha — não deve ativar filtro de raio.
+_FOZ_FALLBACK = (-25.5165, -54.5854)
 
-    Sem geo de um dos lados, não exclui (matching continua cidade + categoria).
-    """
+
+def is_real_request_geo(lat: float | None, lng: float | None) -> bool:
+    """False se sem coord ou se for o fallback sintético do app mobile."""
     if lat is None or lng is None:
+        return False
+    try:
+        la, ln = float(lat), float(lng)
+    except (TypeError, ValueError):
+        return False
+    return not (
+        abs(la - _FOZ_FALLBACK[0]) < 1e-4 and abs(ln - _FOZ_FALLBACK[1]) < 1e-4
+    )
+
+
+def within_service_radius(prestador: User, *, lat: float | None, lng: float | None) -> bool:
+    """Se o prestador configurou base+raio e o pedido tem geo real, exige estar no raio.
+
+    Sem geo real de um dos lados, não exclui (matching continua cidade + categoria).
+    """
+    if not is_real_request_geo(lat, lng):
         return True
     plat = getattr(prestador, "base_lat", None)
     plng = getattr(prestador, "base_lng", None)

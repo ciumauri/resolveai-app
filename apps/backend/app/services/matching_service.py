@@ -15,9 +15,9 @@ def eligible_prestadores(db: Session, *, city_id, category_id, lat=None, lng=Non
     """RN: só PRESTADOR/GERENTE ativos na cidade **com a categoria do pedido**.
 
     Quem não configurou categorias (ou tem outras) não recebe push nem entra no matching.
-    Com geo no pedido e raio no perfil, exige estar dentro da área.
+    Com geo real no pedido e raio no perfil, exige estar dentro da área.
     """
-    from app.services.prestador_profile_service import within_service_radius
+    from app.services.prestador_profile_service import is_real_request_geo, within_service_radius
 
     base = select(User).where(
         User.role.in_([UserRole.PRESTADOR, UserRole.GERENTE]),
@@ -33,7 +33,7 @@ def eligible_prestadores(db: Session, *, city_id, category_id, lat=None, lng=Non
     if not with_cats:
         return []
     users = list(db.scalars(base.where(User.id.in_(with_cats))).all())
-    if lat is None or lng is None:
+    if not is_real_request_geo(lat, lng):
         return users
     return [u for u in users if within_service_radius(u, lat=lat, lng=lng)]
 

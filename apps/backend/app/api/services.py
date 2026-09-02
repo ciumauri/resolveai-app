@@ -65,19 +65,31 @@ def _quotes_count(db: Session, request_id) -> int:
     )
 
 
-def _request_out(db: Session, req) -> ServiceRequestOut:
+def _my_quote_id(db: Session, request_id, prestador_id) -> UUID | None:
+    return db.scalar(
+        select(ServiceQuote.id).where(
+            ServiceQuote.request_id == request_id,
+            ServiceQuote.prestador_id == prestador_id,
+        )
+    )
+
+
+def _request_out(db: Session, req, *, viewer: User | None = None) -> ServiceRequestOut:
     from app.services import service_media_service
 
     base = ServiceRequestOut.model_validate(req)
-    return base.model_copy(
-        update={
-            "city_name": req.city.name if req.city else None,
-            "category_name": req.category.name if req.category else None,
-            "notified_count": matching_service.notified_count(db, req.id),
-            "quotes_count": _quotes_count(db, req.id),
-            "photos": service_media_service.media_dicts(db, req.id),
-        }
-    )
+    update: dict = {
+        "city_name": req.city.name if req.city else None,
+        "category_name": req.category.name if req.category else None,
+        "notified_count": matching_service.notified_count(db, req.id),
+        "quotes_count": _quotes_count(db, req.id),
+        "photos": service_media_service.media_dicts(db, req.id),
+    }
+    if viewer and viewer.role in (UserRole.PRESTADOR, UserRole.GERENTE, UserRole.ADMIN):
+        qid = _my_quote_id(db, req.id, viewer.id)
+        update["quoted_by_me"] = qid is not None
+        update["my_quote_id"] = qid
+    return base.model_copy(update=update)
 
 
 @router.get("/cities", response_model=list[CityOut])
@@ -160,7 +172,7 @@ def open_requests(
         neighborhood=bairro,
         category_id=category_id,
     )
-    return [_request_out(db, req) for req in items]
+    return [_request_out(db, req, viewer=current_user) for req in items]
 
 
 @router.get("/service-requests/{request_id}", response_model=ServiceRequestOut)
@@ -172,7 +184,7 @@ def get_request(
     req = marketplace_service.get_request(db, request_id)
     if current_user.role not in (UserRole.ADMIN, UserRole.PRESTADOR, UserRole.GERENTE) and req.contratante_id != current_user.id:
         raise HTTPException(status_code=403, detail="Sem acesso")
-    return _request_out(db, req)
+    return _request_out(db, req, viewer=current_user)
 
 
 @router.post("/service-requests/{request_id}/photos", status_code=201)

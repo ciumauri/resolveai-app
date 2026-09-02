@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Alert, Image, Pressable, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { acceptQuote, getPrestadorProfile, mediaUrl } from "@/lib/api";
-import { Loader, Screen } from "@/components/ui";
+import { BackButton, Loader, Screen } from "@/components/ui";
 import { initialsFromName, shortDisplayName } from "@/lib/names";
 import { brl, colors, fonts, spacing } from "@/lib/theme";
 import { useSafeBottomPad } from "@/lib/safe-area";
@@ -57,9 +57,7 @@ export default function PrestadorProfileScreen() {
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       <Screen scroll padded={false} style={{ paddingBottom: 120 + footerPad }}>
         <View style={{ backgroundColor: colors.ink, paddingHorizontal: 22, paddingBottom: 28, paddingTop: 8 }}>
-          <Pressable onPress={() => router.back()} style={{ marginBottom: 20 }}>
-            <Text style={{ color: colors.cream, fontSize: 22 }}>←</Text>
-          </Pressable>
+          <BackButton light style={{ marginBottom: 20 }} />
           <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
             <View
               style={{

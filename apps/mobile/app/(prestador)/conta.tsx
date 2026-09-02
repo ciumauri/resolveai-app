@@ -166,7 +166,9 @@ export default function PrestadorConta() {
           setBioDraft(bio);
           setEditBio(true);
         }}
-        onEditCats={() => router.push("/onboarding/categorias")}
+        onEditCats={() =>
+          router.push({ pathname: "/onboarding/categorias", params: { mode: "edit" } })
+        }
         onAddPhoto={async () => {
           const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
           if (!perm.granted) {
@@ -544,20 +546,38 @@ function ProfileBody({
             </View>
           ))
         )}
-        <View
-          style={{
-            backgroundColor: colors.white,
-            borderWidth: 1,
-            borderColor: colors.border,
-            borderRadius: 9,
-            paddingVertical: 9,
-            paddingHorizontal: 13,
-          }}
-        >
-          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink }}>
-            {radiusKm} km{base ? ` · ${base.split("—")[0].trim()}` : ""}
-          </Text>
-        </View>
+        {editing ? (
+          <Pressable
+            onPress={onEditCats}
+            style={{
+              backgroundColor: colors.white,
+              borderWidth: 1,
+              borderColor: colors.border,
+              borderRadius: 9,
+              paddingVertical: 9,
+              paddingHorizontal: 13,
+            }}
+          >
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink }}>
+              {radiusKm} km{base ? ` · ${base.split("—")[0].trim()}` : ""}
+            </Text>
+          </Pressable>
+        ) : (
+          <View
+            style={{
+              backgroundColor: colors.white,
+              borderWidth: 1,
+              borderColor: colors.border,
+              borderRadius: 9,
+              paddingVertical: 9,
+              paddingHorizontal: 13,
+            }}
+          >
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.ink }}>
+              {radiusKm} km{base ? ` · ${base.split("—")[0].trim()}` : ""}
+            </Text>
+          </View>
+        )}
       </View>
 
       <SectionHeader title="Trabalhos anteriores" meta={`${portfolioUrls.length} fotos`} />

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { createContext, useContext, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -18,7 +18,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
 import { useSafeBottomPad, useSafeTopPad } from "@/lib/safe-area";
+import { useKeyboardAwareScroll } from "@/lib/keyboard-scroll";
 import { formatBrlInput, parseBrlInput } from "@/lib/money";
+
+const ScrollIntoViewContext = createContext<(() => void) | null>(null);
+
+function useScrollIntoViewOnFocus() {
+  return useContext(ScrollIntoViewContext);
+}
 
 export function Screen({
   children,
@@ -33,29 +40,34 @@ export function Screen({
   padded?: boolean;
   ink?: boolean;
 }) {
+  const scrollRef = useRef<ScrollView>(null);
+  const { keyboardPad, scrollToFocused } = useKeyboardAwareScroll(scrollRef);
   const topPad = useSafeTopPad(padded ? spacing.md : 8);
   const bottomPad = useSafeBottomPad(padded ? 40 : 24);
   const bg = ink ? colors.ink : colors.cream;
   /** Padding do conteúdo — sem `flex:1` (isso trava o scroll no nativo). */
   const contentPad: ViewStyle = {
     paddingTop: topPad,
-    paddingBottom: bottomPad,
+    paddingBottom: bottomPad + keyboardPad,
     paddingHorizontal: padded ? spacing.lg : 0,
   };
 
   if (scroll) {
     const body = (
       <ScrollView
+        ref={scrollRef}
         style={{ flex: 1, backgroundColor: bg }}
         contentContainerStyle={[contentPad, { flexGrow: 1 }, style]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        automaticallyAdjustKeyboardInsets={Platform.OS !== "web"}
+        automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled
         bounces
       >
-        {children}
+        <ScrollIntoViewContext.Provider value={scrollToFocused}>
+          {children}
+        </ScrollIntoViewContext.Provider>
       </ScrollView>
     );
 
@@ -64,7 +76,7 @@ export function Screen({
     return (
       <KeyboardAvoidingView
         style={{ flex: 1, backgroundColor: bg }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
         enabled
       >
         {body}
@@ -109,6 +121,57 @@ export function Label({ children }: { children: React.ReactNode }) {
   return <Text style={styles.label}>{children}</Text>;
 }
 
+/** Botão voltar — alvo de toque 44pt, ícone legível e feedback visual. */
+export function BackButton({
+  onPress,
+  light,
+  label,
+  style,
+}: {
+  onPress?: () => void;
+  light?: boolean;
+  label?: string;
+  style?: ViewStyle;
+}) {
+  const goBack = onPress ?? (() => (router.canGoBack() ? router.back() : router.replace("/")));
+  const fg = light ? colors.cream : colors.ink;
+  const bg = light ? "rgba(255,255,255,0.14)" : colors.white;
+  const border = light ? "rgba(255,255,255,0.28)" : colors.border;
+
+  return (
+    <Pressable
+      onPress={goBack}
+      accessibilityRole="button"
+      accessibilityLabel={label ? `Voltar para ${label}` : "Voltar"}
+      style={({ pressed }) => [
+        {
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 6,
+          alignSelf: "flex-start",
+          minHeight: 44,
+          paddingHorizontal: label ? 14 : 0,
+          paddingVertical: 0,
+          borderRadius: radius.md,
+          backgroundColor: bg,
+          borderWidth: 1,
+          borderColor: border,
+          justifyContent: "center",
+          opacity: pressed ? 0.82 : 1,
+          transform: [{ scale: pressed ? 0.97 : 1 }],
+        },
+        label ? { paddingRight: 16 } : { width: 44 },
+        style,
+      ]}
+    >
+      <Ionicons name="chevron-back" size={26} color={fg} />
+      {label ? (
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: fg }}>{label}</Text>
+      ) : null}
+    </Pressable>
+  );
+}
+
 /** Cabeçalho com seta de voltar dentro do conteúdo (design não usa header nativo). */
 export function BackHeader({
   title,
@@ -126,7 +189,6 @@ export function BackHeader({
   style?: ViewStyle;
 }) {
   const color = light ? colors.cream : colors.ink;
-  const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace("/")));
   return (
     <View
       style={[
@@ -134,9 +196,7 @@ export function BackHeader({
         style,
       ]}
     >
-      <Pressable onPress={goBack} hitSlop={12} accessibilityLabel="Voltar">
-        <Text style={{ fontSize: 22, color }}>←</Text>
-      </Pressable>
+      <BackButton onPress={onBack} light={light} />
       {title || overline ? (
         <View style={{ flex: 1 }}>
           {overline ? (
@@ -200,13 +260,18 @@ export function Card({
   );
 }
 
-export function Field(props: TextInputProps) {
+export function Field({ onFocus, ...props }: TextInputProps) {
+  const scrollIntoView = useScrollIntoViewOnFocus();
   const multiline = Boolean(props.multiline);
   return (
     <TextInput
       placeholderTextColor={colors.muted}
       textAlignVertical={multiline ? "top" : "center"}
       {...props}
+      onFocus={(e) => {
+        onFocus?.(e);
+        scrollIntoView?.();
+      }}
       style={[styles.input, multiline && styles.inputMultiline, props.style]}
     />
   );

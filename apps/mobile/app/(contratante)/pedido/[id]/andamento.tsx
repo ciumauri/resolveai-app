@@ -11,6 +11,7 @@ import {
 } from "@/lib/api";
 import {
   AlertPopup,
+  BackButton,
   Loader,
   PrimaryButton,
   Screen,
@@ -118,13 +119,11 @@ export default function AndamentoScreen() {
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <Pressable
-            onPress={() => (router.canGoBack() ? router.back() : router.replace("/(contratante)/pedidos"))}
-            hitSlop={12}
-            accessibilityLabel="Voltar"
-          >
-            <Text style={{ fontSize: 22, color: colors.ink }}>←</Text>
-          </Pressable>
+          <BackButton
+            onPress={() =>
+              router.canGoBack() ? router.back() : router.replace("/(contratante)/pedidos")
+            }
+          />
           <Text style={{ fontFamily: fonts.displayBlack, fontSize: 26, color: colors.ink }}>
             Pedido #{short}
           </Text>

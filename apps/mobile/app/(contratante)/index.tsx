@@ -226,7 +226,12 @@ export default function ContratanteHome() {
               onPress={() =>
                 router.push({
                   pathname: "/(contratante)/descrever",
-                  params: { categoryId: c.id, cityId: cityId || city?.id },
+                  params: {
+                    categoryId: c.id,
+                    cityId: cityId || city?.id,
+                    /** Novo rascunho a cada toque — limpa título/fotos do pedido anterior. */
+                    draft: String(Date.now()),
+                  },
                 })
               }
               style={{
