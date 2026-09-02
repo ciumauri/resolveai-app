@@ -28,17 +28,25 @@ import {
 } from "@/components/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
+/** Expo Router pode devolver string | string[] nos params. */
+function firstParam(value: string | string[] | undefined): string {
+  if (Array.isArray(value)) return value[0] ?? "";
+  return value ?? "";
+}
+
 /** A3 — Descrever o serviço (GPS preenche rua, bairro e cidade) */
 export default function DescreverScreen() {
-  const { categoryId, cityId: cityParam } = useLocalSearchParams<{
-    categoryId?: string;
-    cityId?: string;
+  const params = useLocalSearchParams<{
+    categoryId?: string | string[];
+    cityId?: string | string[];
   }>();
+  const categoryId = firstParam(params.categoryId);
+  const cityParam = firstParam(params.cityId);
   const [cities, setCities] = useState<City[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
-  const [cityId, setCityId] = useState(cityParam || "");
-  const [catId, setCatId] = useState(categoryId || "");
+  const [cityId, setCityId] = useState(cityParam);
+  const [catId, setCatId] = useState(categoryId);
   const [title, setTitle] = useState("");
   const [neighborhood, setNeighborhood] = useState("");
   const [urgency, setUrgency] = useState("TODAY");
@@ -50,6 +58,15 @@ export default function DescreverScreen() {
   const [locationHint, setLocationHint] = useState<string | null>(null);
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
   const [gpsCoords, setGpsCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+
+  /** Aba reutiliza a tela — sync sempre que a home manda outra categoria/cidade. */
+  useEffect(() => {
+    if (categoryId) setCatId(categoryId);
+  }, [categoryId]);
+
+  useEffect(() => {
+    if (cityParam) setCityId(cityParam);
+  }, [cityParam]);
 
   const applyGps = useCallback(
     async (cityList: City[], opts?: { force?: boolean }) => {
@@ -101,11 +118,18 @@ export default function DescreverScreen() {
           listAddresses(),
         ]);
         if (cancelled) return;
+        const activeCats = cat.filter((item) => item.active !== false);
         setCities(c);
-        setCategories(cat);
+        setCategories(activeCats);
         setSavedAddresses(addrs);
-        if (!cityId && c[0]) setCityId(c[0].id);
-        if (!catId && cat[0]) setCatId(cat[0].id);
+        setCityId((prev) => cityParam || prev || c[0]?.id || "");
+        setCatId((prev) => {
+          if (categoryId && activeCats.some((item) => item.id === categoryId)) {
+            return categoryId;
+          }
+          if (prev && activeCats.some((item) => item.id === prev)) return prev;
+          return activeCats[0]?.id || "";
+        });
         await applyGps(c);
       } catch (e) {
         if (cancelled) return;
@@ -118,7 +142,7 @@ export default function DescreverScreen() {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount once
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount once; params sync via effects acima
   }, []);
 
   const catName = categories.find((c) => c.id === catId)?.name || "Serviço";
