@@ -166,7 +166,9 @@ export default function PrestadorConta() {
           setBioDraft(bio);
           setEditBio(true);
         }}
-        onEditCats={() => router.push("/onboarding/categorias")}
+        onEditCats={() =>
+          router.push({ pathname: "/onboarding/categorias", params: { mode: "edit" } })
+        }
         onAddPhoto={async () => {
           const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
           if (!perm.granted) {

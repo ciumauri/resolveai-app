@@ -1,4 +1,4 @@
-import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Component, type ErrorInfo, type ReactNode, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -47,19 +47,28 @@ function circleDiameter(radiusKm: number) {
   return 56 + t * 120;
 }
 
-function staticMapUri(center: MapCoords, radiusKm: number) {
+/** Google Static Maps — precisa de Maps Static API + key no bundle JS. */
+function googleStaticMapUri(center: MapCoords, radiusKm: number) {
   if (!MAPS_KEY) return null;
   const zoom = zoomForRadius(radiusKm);
-  const params = new URLSearchParams({
-    center: `${center.latitude},${center.longitude}`,
-    zoom: String(zoom),
-    size: "640x360",
-    scale: "2",
-    maptype: "roadmap",
-    markers: `color:0xF2B705|${center.latitude},${center.longitude}`,
-    key: MAPS_KEY,
-  });
-  return `https://maps.googleapis.com/maps/api/staticmap?${params.toString()}`;
+  return (
+    `https://maps.googleapis.com/maps/api/staticmap` +
+    `?center=${center.latitude},${center.longitude}` +
+    `&zoom=${zoom}&size=640x360&scale=2&maptype=roadmap` +
+    `&markers=color:0xF2B705%7C${center.latitude},${center.longitude}` +
+    `&key=${encodeURIComponent(MAPS_KEY)}`
+  );
+}
+
+/** OpenStreetMap estático — funciona sem API key (fallback Android). */
+function osmStaticMapUri(center: MapCoords, radiusKm: number) {
+  const zoom = zoomForRadius(radiusKm);
+  return (
+    `https://staticmap.openstreetmap.de/staticmap.php` +
+    `?center=${center.latitude},${center.longitude}` +
+    `&zoom=${zoom}&size=640x360&maptype=mapnik` +
+    `&markers=${center.latitude},${center.longitude},lightblue1`
+  );
 }
 
 class MapErrorBoundary extends Component<
@@ -118,9 +127,8 @@ function MapChrome({
 }
 
 /**
- * Android: Static Maps + círculo overlay.
- * Evita crash do MapView quando a API key não está no AndroidManifest
- * (comum em APKs gerados antes do app.config injetar a key).
+ * Android: imagem estática (Google → OSM) + círculo do raio.
+ * Não usa MapView — evita crash quando a key não está no AndroidManifest.
  */
 function AndroidStaticMapsPreview({
   radiusKm,
@@ -130,8 +138,17 @@ function AndroidStaticMapsPreview({
   height = 180,
 }: RadiusMapPreviewProps) {
   const center = coords || FOZ_COORDS;
-  const uri = staticMapUri(center, radiusKm);
   const diameter = circleDiameter(radiusKm);
+  const candidates = useMemo(() => {
+    const list: string[] = [];
+    const g = googleStaticMapUri(center, radiusKm);
+    if (g) list.push(g);
+    list.push(osmStaticMapUri(center, radiusKm));
+    return list;
+  }, [center.latitude, center.longitude, radiusKm]);
+
+  const [uriIndex, setUriIndex] = useState(0);
+  const uri = candidates[Math.min(uriIndex, candidates.length - 1)] || null;
 
   return (
     <MapChrome
@@ -143,7 +160,15 @@ function AndroidStaticMapsPreview({
     >
       <View style={styles.staticMap}>
         {uri ? (
-          <Image source={{ uri }} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+          <Image
+            key={uri}
+            source={{ uri }}
+            style={StyleSheet.absoluteFillObject}
+            resizeMode="cover"
+            onError={() => {
+              setUriIndex((i) => (i + 1 < candidates.length ? i + 1 : i));
+            }}
+          />
         ) : null}
         <View
           pointerEvents="none"
@@ -156,7 +181,6 @@ function AndroidStaticMapsPreview({
             },
           ]}
         />
-        {!uri ? <View style={styles.staticPin} /> : null}
       </View>
     </MapChrome>
   );
@@ -204,12 +228,6 @@ function NativeInteractiveMap({
   );
 }
 
-/**
- * Mapa nativo:
- * - iOS → MapView (Apple Maps)
- * - Android → Static Maps via HTTP (não depende da key no AndroidManifest)
- * - Se MapView falhar no JS → cai no Static Maps
- */
 export function RadiusMapPreview(props: RadiusMapPreviewProps) {
   if (Platform.OS === "android") {
     return <AndroidStaticMapsPreview {...props} />;
@@ -276,13 +294,5 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(242, 183, 5, 0.22)",
     borderWidth: 2,
     borderColor: colors.brand,
-  },
-  staticPin: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: colors.brand,
-    borderWidth: 2,
-    borderColor: colors.white,
   },
 });

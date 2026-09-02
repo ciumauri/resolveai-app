@@ -114,6 +114,8 @@ class ServiceRequestOut(BaseModel):
     category_name: str | None = None
     notified_count: int = 0
     quotes_count: int = 0
+    quoted_by_me: bool = False
+    my_quote_id: UUID | None = None
     photos: list[ServiceMediaOut] = Field(default_factory=list)
 
 

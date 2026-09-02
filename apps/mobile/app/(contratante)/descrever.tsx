@@ -60,6 +60,7 @@ export default function DescreverScreen() {
   const [locationHint, setLocationHint] = useState<string | null>(null);
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
   const [gpsCoords, setGpsCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [gpsFromDevice, setGpsFromDevice] = useState(false);
 
   const resetDraftFields = useCallback(() => {
     setTitle("");
@@ -92,7 +93,14 @@ export default function DescreverScreen() {
       setLocating(true);
       try {
         const loc = await resolveServiceAddress();
-        if (loc.coords) setGpsCoords(loc.coords);
+        /** Só grava lat/lng real — fallback da cidade não deve ativar filtro de raio no matching. */
+        if (loc.fromGps && loc.coords) {
+          setGpsCoords(loc.coords);
+          setGpsFromDevice(true);
+        } else {
+          setGpsCoords(null);
+          setGpsFromDevice(false);
+        }
         if (!loc.fromGps) {
           setLocationHint("Permissão de localização negada — preencha o endereço manualmente.");
           return;
@@ -119,6 +127,8 @@ export default function DescreverScreen() {
           );
         }
       } catch {
+        setGpsCoords(null);
+        setGpsFromDevice(false);
         setLocationHint("Não foi possível obter a localização.");
       } finally {
         setLocating(false);
@@ -198,8 +208,8 @@ export default function DescreverScreen() {
         title: title || undefined,
         neighborhood: neighborhood || undefined,
         urgency,
-        lat: gpsCoords?.latitude,
-        lng: gpsCoords?.longitude,
+        lat: gpsFromDevice ? gpsCoords?.latitude : undefined,
+        lng: gpsFromDevice ? gpsCoords?.longitude : undefined,
       });
       for (const uri of photos) {
         try {
