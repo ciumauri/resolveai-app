@@ -13,7 +13,7 @@ npm start
 
 Variáveis:
 - `EXPO_PUBLIC_API_URL` — produção: `https://api-resolveai.registraae.com` (também setado em `eas.json` preview/production). Dev local: `http://<LAN-IP>:8000`
-- `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` — mapa do raio (B8); no web habilita Maps JS com círculo real; sem chave cai no embed do Google + overlay
+- `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` — mapa do raio (B8). No **web**, habilita Maps JS (senão usa embed). No **Android**, tenta Google Static Maps e, se falhar/sem key, usa **OpenStreetMap** (sempre mostra mapa). Ative Maps Static API no Cloud Console para a key. Em builds EAS, defina o secret `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` (ou confie no fallback OSM).
 
 ### Push (expo-notifications + Expo Push Service)
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { submitVerification, updatePayout } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -34,39 +34,52 @@ function looksLikePix(type: "CPF" | "PHONE" | "EMAIL" | "RANDOM", key: string) {
   return k.length >= 8;
 }
 
+function digitsOnly(value: string) {
+  return value.replace(/\D/g, "");
+}
+
 /** B9 — Chave PIX · 4 de 4 · envia KYC à API */
 export default function OnboardingPix() {
   const { user, refresh } = useAuth();
   const [pixType, setPixType] = useState<"CPF" | "PHONE" | "EMAIL" | "RANDOM">("CPF");
   const [pixKey, setPixKey] = useState("");
   const [holder, setHolder] = useState("");
+  const [cpf, setCpf] = useState("");
+  const [docsReady, setDocsReady] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
 
   useEffect(() => {
     getOnboarding().then((s) => {
-      if (!s) return;
+      if (!s) {
+        setDocsReady(false);
+        if (user?.full_name) setHolder(user.full_name);
+        return;
+      }
       if (s.pixType) setPixType(s.pixType);
       if (s.pixKey) setPixKey(s.pixKey);
-      if (s.fullName) setHolder(s.fullName);
+      setHolder(s.fullName || user?.full_name || "");
+      setCpf(s.cpf || "");
+      setDocsReady(Boolean(s.docFront && s.docBack && s.selfie));
     });
-  }, []);
+  }, [user?.full_name]);
 
   const submit = async () => {
     setBusy(true);
     setError(null);
     try {
       const draft = (await getOnboarding()) || { step: "docs" as const };
-      const fullName = (holder.trim() || draft.fullName || "").trim();
-      const cpf = (draft.cpf || "").trim();
-      if (!fullName || !cpf) {
-        setError("Volte e preencha nome e CPF nos documentos.");
+      const fullName = (holder.trim() || draft.fullName || user?.full_name || "").trim();
+      const cpfValue = digitsOnly(cpf || draft.cpf || "");
+      if (!fullName || cpfValue.length !== 11) {
+        setError("Informe nome completo e um CPF válido (11 dígitos) para concluir o cadastro.");
         setBusy(false);
         return;
       }
       if (!(draft.docFront && draft.docBack && draft.selfie)) {
         setError("Volte e confirme frente, verso e selfie do documento.");
+        setDocsReady(false);
         setBusy(false);
         return;
       }
@@ -75,6 +88,11 @@ export default function OnboardingPix() {
         setBusy(false);
         return;
       }
+
+      await saveOnboarding({
+        fullName,
+        cpf: cpfValue,
+      });
 
       await updatePayout({
         payout_pix_key: pixKey.trim(),
@@ -86,7 +104,7 @@ export default function OnboardingPix() {
       if (status !== "PENDING") {
         await submitVerification({
           full_name: fullName,
-          cpf,
+          cpf: cpfValue,
           birth_date: draft.birthDate || undefined,
           doc_front: true,
           doc_back: true,
@@ -99,6 +117,7 @@ export default function OnboardingPix() {
         pixType,
         pixKey: pixKey.trim(),
         fullName,
+        cpf: cpfValue,
         submittedAt: new Date().toISOString(),
       });
       await refresh();
@@ -139,6 +158,27 @@ export default function OnboardingPix() {
         Cadastre a chave PIX da sua conta. Sem ela, o saldo fica na carteira mas o saque não abre.
       </Subtitle>
 
+      {!docsReady ? (
+        <Pressable
+          onPress={() => router.push("/onboarding/documentos")}
+          style={{
+            backgroundColor: colors.errorBg,
+            borderWidth: 1,
+            borderColor: colors.error,
+            borderRadius: 12,
+            padding: 14,
+            marginBottom: spacing.md,
+          }}
+        >
+          <Text style={{ fontFamily: fonts.bodySemi, color: colors.error, marginBottom: 4 }}>
+            Documentos incompletos
+          </Text>
+          <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.mutedDark, lineHeight: 18 }}>
+            Toque para voltar e enviar frente, verso e selfie do documento.
+          </Text>
+        </Pressable>
+      ) : null}
+
       <Label>Tipo de chave</Label>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: spacing.md }}>
         {(["CPF", "PHONE", "EMAIL", "RANDOM"] as const).map((t) => (
@@ -175,6 +215,18 @@ export default function OnboardingPix() {
 
       <Label>Nome do titular</Label>
       <Field value={holder} onChangeText={setHolder} placeholder="Como no documento" />
+
+      <Label>CPF</Label>
+      <Field
+        value={cpf}
+        onChangeText={setCpf}
+        placeholder="000.000.000-00"
+        keyboardType="number-pad"
+        style={{ marginBottom: spacing.sm }}
+      />
+      <Text style={{ fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginBottom: spacing.md }}>
+        Usado na verificação do cadastro. Pode ser o mesmo da chave PIX se for CPF.
+      </Text>
 
       {error ? (
         <Text style={{ fontFamily: fonts.body, color: colors.error, marginBottom: spacing.sm, fontSize: 14 }}>

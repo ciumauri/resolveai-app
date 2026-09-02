@@ -64,6 +64,8 @@ export type ServiceRequest = {
   category_name?: string | null;
   notified_count?: number;
   quotes_count?: number;
+  quoted_by_me?: boolean;
+  my_quote_id?: string | null;
   photos?: ServiceMedia[];
 };
 
@@ -678,3 +680,5 @@ export const setMyCategories = (categoryIds: string[]) =>
     method: "PUT",
     body: JSON.stringify({ category_ids: categoryIds }),
   });
+
+export const getMyCategories = () => api<string[]>("/api/me/prestador-categories");

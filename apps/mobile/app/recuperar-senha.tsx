@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, Text } from "react-native";
 import { router } from "expo-router";
 import { forgotPassword } from "@/lib/api";
-import { AlertPopup, Field, PrimaryButton, Screen } from "@/components/ui";
+import { AlertPopup, BackButton, Field, PrimaryButton, Screen } from "@/components/ui";
 import { colors, fonts, spacing } from "@/lib/theme";
 
 /** Recuperação por e-mail (substitui A15 SMS no produto) */
@@ -38,9 +38,7 @@ export default function RecuperarSenhaScreen() {
 
   return (
     <Screen scroll>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ marginBottom: 28 }}>
-        <Text style={{ fontSize: 22, color: colors.ink }}>←</Text>
-      </Pressable>
+      <BackButton style={{ marginBottom: 28 }} />
 
       <Text
         style={{
