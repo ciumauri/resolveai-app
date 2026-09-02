@@ -13,7 +13,7 @@ npm start
 
 Variáveis:
 - `EXPO_PUBLIC_API_URL` — produção: `https://api-resolveai.registraae.com` (também setado em `eas.json` preview/production). Dev local: `http://<LAN-IP>:8000`
-- `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` — mapa do raio (B8); no web habilita Maps JS com círculo real; sem chave cai no embed do Google + overlay
+- `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` — mapa do raio (B8). No **web**, habilita Maps JS (senão usa embed). No **Android**, a tela de categorias usa **Maps Static API** (imagem) com essa key no JS — não depende da key no `AndroidManifest`, então não crasha. No **iOS**, usa MapView/Apple Maps. Ative no Google Cloud: Maps JavaScript API (web) + Maps Static API (Android). Para MapView nativo no Android no futuro: `npx expo prebuild --platform android` (o `app.config.ts` injeta a key no manifest).
 
 ### Push (expo-notifications + Expo Push Service)
 
